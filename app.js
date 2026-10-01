@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '1.1.1';
+const GAME_VERSION = '1.2.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -43,15 +43,15 @@ const LAST_NAMES = [
   'Alder','Bell','Briar','Cobb','Dove','Everly','Finch','Fox','Graves','Green','Hawthorne','Holloway','Keen','Lake','Marsh','Mills','Moon','Morrow','North','Page','Pike','Quill','Reed','Rosewood','Sage','Snow','Stone','Thorne','Vale','Wells','West','Wilde','Willow','Wood','Wren','Yarrow'
 ];
 const ROLES = [
-  'bibliotecaria','panadero','jardinera','relojero','cartero','pintora','maestra','anticuario','violinista','florista','cocinera','fotógrafo','librera','sombrerera','guardabosques','periodista','ceramista','barista','costurera','boticario','conserje','historiadora','apicultora','ebanista','pastelera','músico','veterinaria','archivero','ilustradora','guía local','tendera','restauradora'
+  'trabaja en la biblioteca','trabaja en la panadería','cuida los jardines','repara relojes','reparte el correo','pinta y restaura','da clases','vende antigüedades','toca el violín','trabaja en la floristería','cocina en el hotel','hace fotografía','trabaja en la librería','confecciona sombreros','cuida el bosque','trabaja en prensa','hace cerámica','trabaja en el café','trabaja en costura','trabaja en la botica','cuida el edificio','investiga la historia local','cuida colmenas','trabaja la madera','hace pastelería','trabaja con música','cuida animales','trabaja en el archivo','ilustra libros','hace visitas guiadas','atiende una tienda','restaura obras'
 ];
-const PERSONALITIES = ['metódica','impulsivo','reservada','encantador','curiosa','competitiva','sereno','despistada','perfeccionista','sociable','prudente','dramática','observador','tozuda','amable','ambicioso'];
+const PERSONALITIES = ['perfil metódico','perfil impulsivo','perfil reservado','perfil encantador','perfil curioso','perfil competitivo','perfil sereno','perfil despistado','perfil perfeccionista','perfil sociable','perfil prudente','perfil dramático','perfil observador','perfil tozudo','perfil amable','perfil ambicioso'];
 const ACCESS = ['llave maestra','pase del ayuntamiento','llave de servicio','credencial del museo','código del almacén','permiso de archivo','llave del invernadero','pase de mantenimiento','llave de la estación','tarjeta del hotel'];
 const ITEMS = ['paraguas rojo','guantes verdes','cuaderno azul','broche de plata','bufanda amarilla','linterna pequeña','cámara antigua','termo de té','cesta de mimbre','reloj de bolsillo','bolsa de tela','sombrero marrón','pluma estilográfica','caja de cerillas','llavero de gato','pañuelo violeta'];
 const TRACES = ['polen de lavanda','harina fina','barro rojizo','pintura azul','hilo dorado','serrín de roble','ceniza de chimenea','tiza blanca','hojas de helecho','purpurina plateada','cera de vela','arena húmeda'];
 const LOCATIONS = ['Biblioteca','Jardín de Invierno','Café Bellota','Estación','Museo Local','Invernadero','Ayuntamiento','Tienda de Antigüedades','Plaza del Reloj','Panadería','Casa del Lago','Galería','Archivo Municipal','Hotel Mirlo','Taller del Relojero','Mercado Cubierto','Teatro','Puente Viejo','Parque de los Sauces','Salón de Té'];
 const MOTIVES = ['ocultar una deuda','evitar que saliera a la luz un secreto','ganar un concurso local','recuperar algo que consideraba suyo','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','quedarse con un puesto codiciado','vengarse por una humillación','evitar que cancelaran un proyecto'];
-const METHODS = ['una llave copiada','un acceso de servicio','una nota falsa','un cambio de etiquetas','una distracción durante el evento','un escondite preparado','una coartada fabricada','un intercambio de paquetes','un corte de luz oportuno','una puerta dejada sin cerrar'];
+const METHODS = ['una llave copiada','un acceso de servicio','una nota falsa','un cambio de etiquetas','una distracción durante el evento','un escondite preparado','una coartada fabricada','un intercambio de paquetes','un corte de luz oportuno','una puerta dejada sin cerrar','una sustitución preparada de antemano','una manipulación durante una revisión','un documento rehecho','una herramienta escondida cerca'];
 
 const METHOD_EVIDENCE = {
   'una llave copiada':'La cerradura no fue forzada, pero el cilindro conserva microarañazos recientes compatibles con una copia imperfecta de la llave.',
@@ -63,7 +63,11 @@ const METHOD_EVIDENCE = {
   'una coartada fabricada':'Un recibo que parecía situar a alguien lejos de la escena fue emitido a una hora distinta de la que figura impresa.',
   'un intercambio de paquetes':'Dos envoltorios de peso parecido muestran cierres abiertos y rehechos en direcciones opuestas, como si sus contenidos hubieran cambiado de lugar.',
   'un corte de luz oportuno':'El cuadro eléctrico no falló: una palanca fue bajada manualmente y vuelta a subir pocos minutos después.',
-  'una puerta dejada sin cerrar':'El pestillo funciona correctamente, pero quedó colocado deliberadamente en una posición que impedía que la puerta cerrara del todo.'
+  'una puerta dejada sin cerrar':'El pestillo funciona correctamente, pero quedó colocado deliberadamente en una posición que impedía que la puerta cerrara del todo.',
+  'una sustitución preparada de antemano':'Las marcas de embalaje y colocación indican que el reemplazo ya estaba preparado antes del momento del incidente y solo tuvo que intercambiarse.',
+  'una manipulación durante una revisión':'El objeto fue alterado en una intervención breve que podía confundirse con una comprobación rutinaria o una revisión normal.',
+  'un documento rehecho':'El soporte original fue reemplazado por una copia rehecha con materiales correctos, pero pequeños detalles de impresión delatan la sustitución.',
+  'una herramienta escondida cerca':'A pocos metros apareció una herramienta compatible con la alteración, colocada en un escondite fácil de recuperar y abandonar sin llamar la atención.'
 };
 
 const MOTIVE_EVIDENCE = {
@@ -81,52 +85,88 @@ const MOTIVE_EVIDENCE = {
   'evitar que cancelaran un proyecto':'La desaparición o manipulación beneficiaba directamente a un proyecto amenazado con ser suspendido al día siguiente.'
 };
 
+
+const METHODS_BY_KIND = {
+  'Robo':['una llave copiada','un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una puerta dejada sin cerrar','una sustitución preparada de antemano'],
+  'Desaparición':['una llave copiada','un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un intercambio de paquetes','una puerta dejada sin cerrar','una sustitución preparada de antemano'],
+  'Sabotaje':['un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una manipulación durante una revisión','una herramienta escondida cerca','una puerta dejada sin cerrar'],
+  'Daños':['un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una manipulación durante una revisión','una herramienta escondida cerca','una puerta dejada sin cerrar'],
+  'Manipulación':['un acceso de servicio','una nota falsa','un cambio de etiquetas','una distracción durante el evento','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','una manipulación durante una revisión'],
+  'Intercambio':['una nota falsa','un cambio de etiquetas','una distracción durante el evento','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un acceso de servicio','un escondite preparado'],
+  'Falsificación':['una nota falsa','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un documento rehecho','un acceso de servicio','una distracción durante el evento','una manipulación durante una revisión'],
+  'Fraude':['una nota falsa','un cambio de etiquetas','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un documento rehecho','un acceso de servicio','una distracción durante el evento']
+};
+const MOTIVES_BY_KIND = {
+  'Robo':['ocultar una deuda','evitar que saliera a la luz un secreto','recuperar algo que consideraba suyo','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','vengarse por una humillación'],
+  'Desaparición':['evitar que saliera a la luz un secreto','recuperar algo que consideraba suyo','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','vengarse por una humillación'],
+  'Sabotaje':['ganar un concurso local','proteger a una amistad','evitar una sanción','cubrir un error profesional','quedarse con un puesto codiciado','vengarse por una humillación','evitar que cancelaran un proyecto','evitar que saliera a la luz un secreto'],
+  'Daños':['proteger a una amistad','evitar una sanción','cubrir un error profesional','quedarse con un puesto codiciado','vengarse por una humillación','evitar que cancelaran un proyecto','evitar que saliera a la luz un secreto','ganar un concurso local'],
+  'Manipulación':['evitar que saliera a la luz un secreto','ganar un concurso local','impedir una venta','proteger a una amistad','evitar una sanción','cubrir un error profesional','quedarse con un puesto codiciado','evitar que cancelaran un proyecto'],
+  'Intercambio':['recuperar algo que consideraba suyo','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','vengarse por una humillación','evitar que saliera a la luz un secreto'],
+  'Falsificación':['ocultar una deuda','evitar que saliera a la luz un secreto','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','vengarse por una humillación'],
+  'Fraude':['ocultar una deuda','evitar que saliera a la luz un secreto','ganar un concurso local','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','quedarse con un puesto codiciado']
+};
+function compatibleMethods(kind){ return METHODS_BY_KIND[kind] || METHODS; }
+function compatibleMotives(kind){ return MOTIVES_BY_KIND[kind] || MOTIVES; }
+function roleGroup(role){
+  if (/biblioteca|librería|archivo|historia|prensa|ilustra|visitas/.test(role)) return 'cultura, información o archivo';
+  if (/panadería|cocina|café|pastelería|tienda|floristería|antigüedades/.test(role)) return 'comercio o atención al público';
+  if (/jardines|bosque|colmenas|animales/.test(role)) return 'naturaleza o cuidado';
+  if (/relojes|restaura|cerámica|costura|madera|sombreros|pinta/.test(role)) return 'oficio manual o artesanal';
+  return 'servicios y vida del pueblo';
+}
+function itemCategory(item){
+  if (/guantes|bufanda|sombrero|pañuelo/.test(item)) return 'prenda o accesorio';
+  if (/cuaderno|pluma|cámara|reloj|linterna/.test(item)) return 'herramienta u objeto de trabajo';
+  return 'objeto personal';
+}
+
 const CASE_TEMPLATES = [
   { id:'necklace', kind:'Robo', title:'El collar desaparecido', object:'un collar de zafiros', intro:'Durante una recepción tranquila, una pieza prestada desapareció de una vitrina cerrada.', scenePool:['Museo Local','Hotel Mirlo','Galería'], stakes:'La pieza debe recuperarse antes de que llegue la aseguradora.' },
   { id:'recipe', kind:'Sabotaje', title:'La receta cambiada', object:'la receta del concurso', intro:'La receta favorita del pueblo apareció alterada justo antes de la final gastronómica.', scenePool:['Panadería','Mercado Cubierto','Café Bellota'], stakes:'Si no se descubre quién la cambió, el concurso tendrá que cancelarse.' },
   { id:'letter', kind:'Falsificación', title:'La carta imposible', object:'una carta histórica', intro:'Una carta recién hallada podría reescribir la historia local, pero alguien parece haberla falsificado.', scenePool:['Archivo Municipal','Biblioteca','Museo Local'], stakes:'El ayuntamiento necesita una respuesta antes de exhibirla.' },
   { id:'parcel', kind:'Intercambio', title:'El paquete equivocado', object:'un paquete sellado', intro:'Un paquete importante cambió de manos durante una mañana caótica en la estación.', scenePool:['Estación','Hotel Mirlo','Mercado Cubierto'], stakes:'Dentro hay algo que debe llegar hoy a su destinatario.' },
   { id:'painting', kind:'Daños', title:'El cuadro arruinado', object:'un cuadro recién restaurado', intro:'Una obra preparada para la inauguración apareció manchada horas antes de abrir la exposición.', scenePool:['Galería','Museo Local','Taller del Relojero'], stakes:'La exposición abre esta noche.' },
-  { id:'trophy', kind:'Robo', title:'El trofeo de otoño', object:'el trofeo del festival', intro:'El trofeo del festival desapareció de la sala de actos cuando todos estaban ocupados con los preparativos.', scenePool:['Ayuntamiento','Teatro','Plaza del Reloj'], stakes:'La ceremonia empieza en unas horas.' },
+  { id:'trophy', kind:'Robo', title:'El trofeo desaparecido', object:'el trofeo del festival', intro:'El trofeo del festival desapareció de la sala de actos cuando todos estaban ocupados con los preparativos.', scenePool:['Ayuntamiento','Teatro','Plaza del Reloj'], stakes:'La ceremonia empieza en unas horas.' },
   { id:'garden', kind:'Sabotaje', title:'Las rosas cortadas', object:'las rosas del concurso', intro:'La colección favorita del jurado amaneció arruinada justo antes de la visita oficial.', scenePool:['Jardín de Invierno','Invernadero','Parque de los Sauces'], stakes:'El concurso floral depende de encontrar al responsable.' },
   { id:'clock', kind:'Sabotaje', title:'El reloj detenido', object:'el mecanismo del reloj', intro:'El gran reloj de la plaza se detuvo exactamente antes de un acto importante. No fue una avería.', scenePool:['Plaza del Reloj','Taller del Relojero','Ayuntamiento'], stakes:'Sin el reloj, el evento no puede comenzar con normalidad.' },
   { id:'book', kind:'Desaparición', title:'El manuscrito perdido', object:'un manuscrito único', intro:'Un manuscrito reservado desapareció de una sala en la que solo entraron unas pocas personas.', scenePool:['Biblioteca','Archivo Municipal','Casa del Lago'], stakes:'La autora llega mañana para consultarlo.' },
   { id:'cat', kind:'Desaparición', title:'El gato del hotel', object:'el gato residente', intro:'El célebre gato del hotel desapareció durante una jornada llena de huéspedes y recados.', scenePool:['Hotel Mirlo','Parque de los Sauces','Estación'], stakes:'Todo Bramblewick está preguntando por él.' },
   { id:'tea', kind:'Manipulación', title:'La mezcla de té cambiada', object:'una mezcla exclusiva', intro:'La mezcla especial del salón de té fue sustituida por otra justo antes de una degustación.', scenePool:['Salón de Té','Mercado Cubierto','Jardín de Invierno'], stakes:'La degustación es esta tarde.' },
-  { id:'bell', kind:'Robo', title:'La campana de plata', object:'una campana ceremonial', intro:'La pequeña campana que abre el festival ha desaparecido de un armario cerrado.', scenePool:['Ayuntamiento','Teatro','Plaza del Reloj'], stakes:'Sin ella no puede comenzar la ceremonia.' },
-  { id:'prize', kind:'Fraude', title:'El sobre del jurado', object:'las puntuaciones del jurado', intro:'Alguien sustituyó el sobre con las puntuaciones antes de anunciar el resultado.', scenePool:['Teatro','Ayuntamiento','Galería'], stakes:'El resultado del certamen está en duda.' },
-  { id:'map', kind:'Robo', title:'El mapa del fundador', object:'un mapa antiguo', intro:'Un mapa del fundador de Bramblewick desapareció durante una visita privada.', scenePool:['Museo Local','Biblioteca','Casa del Lago'], stakes:'Puede contener la localización de una pieza histórica.' },
+  { id:'bell', kind:'Robo', title:'La campana de plata desaparecida', object:'una campana ceremonial', intro:'La pequeña campana que abre el festival ha desaparecido de un armario cerrado.', scenePool:['Ayuntamiento','Teatro','Plaza del Reloj'], stakes:'Sin ella no puede comenzar la ceremonia.' },
+  { id:'prize', kind:'Fraude', title:'El sobre del jurado manipulado', object:'las puntuaciones del jurado', intro:'Alguien sustituyó el sobre con las puntuaciones antes de anunciar el resultado.', scenePool:['Teatro','Ayuntamiento','Galería'], stakes:'El resultado del certamen está en duda.' },
+  { id:'map', kind:'Robo', title:'El mapa del fundador desaparecido', object:'un mapa antiguo', intro:'Un mapa del fundador de Bramblewick desapareció durante una visita privada.', scenePool:['Museo Local','Biblioteca','Casa del Lago'], stakes:'Puede contener la localización de una pieza histórica.' },
   { id:'pastry', kind:'Sabotaje', title:'Los pasteles salados', object:'la bandeja del concurso', intro:'La bandeja estrella del concurso fue alterada con sal minutos antes de presentarla.', scenePool:['Panadería','Café Bellota','Mercado Cubierto'], stakes:'La pastelera necesita limpiar su nombre.' },
   { id:'lanterns', kind:'Sabotaje', title:'Las linternas apagadas', object:'las linternas del desfile', intro:'Alguien manipuló las linternas preparadas para el desfile nocturno y varias dejaron de funcionar.', scenePool:['Plaza del Reloj','Teatro','Ayuntamiento'], stakes:'El desfile empieza al caer la tarde.' },
   { id:'photo', kind:'Falsificación', title:'La fotografía retocada', object:'una fotografía histórica', intro:'Una fotografía presentada como prueba de un viejo suceso contiene una alteración deliberada.', scenePool:['Galería','Archivo Municipal','Museo Local'], stakes:'La imagen iba a publicarse en el periódico local.' },
-  { id:'seeds', kind:'Robo', title:'Las semillas premiadas', object:'un sobre de semillas raras', intro:'Un sobre con semillas de concurso desapareció del invernadero sin forzar ninguna puerta.', scenePool:['Invernadero','Jardín de Invierno','Mercado Cubierto'], stakes:'La siembra debe hacerse esta misma semana.' },
+  { id:'seeds', kind:'Robo', title:'Las semillas premiadas desaparecidas', object:'un sobre de semillas raras', intro:'Un sobre con semillas de concurso desapareció del invernadero sin forzar ninguna puerta.', scenePool:['Invernadero','Jardín de Invierno','Mercado Cubierto'], stakes:'La siembra debe hacerse esta misma semana.' },
   { id:'violin', kind:'Sabotaje', title:'La cuerda cortada', object:'un violín de concierto', intro:'Una cuerda fue cortada a propósito poco antes del recital del pueblo.', scenePool:['Teatro','Hotel Mirlo','Casa del Lago'], stakes:'El recital empieza en pocas horas.' },
   { id:'raffle', kind:'Fraude', title:'La papeleta duplicada', object:'la papeleta ganadora', intro:'Han aparecido dos papeletas con el mismo número ganador en la rifa benéfica.', scenePool:['Ayuntamiento','Mercado Cubierto','Plaza del Reloj'], stakes:'El premio no puede entregarse hasta aclararlo.' },
-  { id:'keys', kind:'Desaparición', title:'El manojo de llaves', object:'las llaves de servicio', intro:'El manojo que abre varias dependencias públicas desapareció durante el cambio de turno.', scenePool:['Ayuntamiento','Hotel Mirlo','Museo Local'], stakes:'Varias salas deben abrir antes del siguiente evento.' },
+  { id:'keys', kind:'Desaparición', title:'El manojo de llaves desaparecido', object:'las llaves de servicio', intro:'El manojo que abre varias dependencias públicas desapareció durante el cambio de turno.', scenePool:['Ayuntamiento','Hotel Mirlo','Museo Local'], stakes:'Varias salas deben abrir antes del siguiente evento.' },
   { id:'bookplate', kind:'Intercambio', title:'El libro cambiado', object:'una primera edición', intro:'Una primera edición fue sustituida por una copia casi idéntica en una estantería cerrada.', scenePool:['Biblioteca','Tienda de Antigüedades','Casa del Lago'], stakes:'La propietaria viene mañana a recogerla.' },
-  { id:'honey', kind:'Manipulación', title:'La miel etiquetada', object:'los tarros del concurso', intro:'Alguien cambió las etiquetas de varios tarros antes de que llegara el jurado.', scenePool:['Mercado Cubierto','Café Bellota','Ayuntamiento'], stakes:'La apicultora exige que se repita la clasificación.' },
+  { id:'honey', kind:'Manipulación', title:'Las etiquetas de la miel cambiadas', object:'los tarros del concurso', intro:'Alguien cambió las etiquetas de varios tarros antes de que llegara el jurado.', scenePool:['Mercado Cubierto','Café Bellota','Ayuntamiento'], stakes:'La apicultora exige que se repita la clasificación.' },
   { id:'timetable', kind:'Falsificación', title:'El horario alterado', object:'el horario de trenes', intro:'Un horario impreso fue modificado y provocó que varias personas llegaran al andén equivocado.', scenePool:['Estación','Hotel Mirlo','Café Bellota'], stakes:'Hay que saber si fue una broma o algo intencionado.' },
   { id:'mural', kind:'Daños', title:'El mural borrado', object:'el mural del festival', intro:'Una parte importante del mural comunitario apareció cubierta justo antes de su presentación.', scenePool:['Plaza del Reloj','Galería','Teatro'], stakes:'La inauguración es esta tarde.' },
-  { id:'medal', kind:'Robo', title:'La medalla del fundador', object:'una medalla conmemorativa', intro:'La medalla que preside la ceremonia anual desapareció de su caja.', scenePool:['Museo Local','Ayuntamiento','Archivo Municipal'], stakes:'La ceremonia no puede celebrarse sin ella.' },
-  { id:'menu', kind:'Intercambio', title:'El menú secreto', object:'el menú de degustación', intro:'Las hojas con el menú final fueron sustituidas por una versión antigua justo antes de abrir puertas.', scenePool:['Café Bellota','Hotel Mirlo','Salón de Té'], stakes:'El equipo necesita recuperar la versión correcta.' },
-  { id:'umbrella', kind:'Desaparición', title:'El paraguas de la alcaldesa', object:'un paraguas antiguo', intro:'Un paraguas muy reconocible desapareció durante una tarde de lluvia y reuniones.', scenePool:['Ayuntamiento','Café Bellota','Estación'], stakes:'No vale mucho dinero, pero tiene un enorme valor sentimental.' },
-  { id:'chess', kind:'Sabotaje', title:'La pieza de ajedrez', object:'la reina del tablero', intro:'La pieza principal del tablero ceremonial fue reemplazada por una imitación ligera.', scenePool:['Hotel Mirlo','Biblioteca','Salón de Té'], stakes:'La partida de exhibición empieza pronto.' },
+  { id:'medal', kind:'Robo', title:'La medalla del fundador desaparecida', object:'una medalla conmemorativa', intro:'La medalla que preside la ceremonia anual desapareció de su caja.', scenePool:['Museo Local','Ayuntamiento','Archivo Municipal'], stakes:'La ceremonia no puede celebrarse sin ella.' },
+  { id:'menu', kind:'Intercambio', title:'El menú de degustación cambiado', object:'el menú de degustación', intro:'Las hojas con el menú final fueron sustituidas por una versión antigua justo antes de abrir puertas.', scenePool:['Café Bellota','Hotel Mirlo','Salón de Té'], stakes:'El equipo necesita recuperar la versión correcta.' },
+  { id:'umbrella', kind:'Desaparición', title:'El paraguas desaparecido', object:'un paraguas antiguo', intro:'Un paraguas muy reconocible desapareció durante una tarde de lluvia y reuniones.', scenePool:['Ayuntamiento','Café Bellota','Estación'], stakes:'No vale mucho dinero, pero tiene un enorme valor sentimental.' },
+  { id:'chess', kind:'Sabotaje', title:'La reina de ajedrez sustituida', object:'la reina del tablero', intro:'La pieza principal del tablero ceremonial fue reemplazada por una imitación ligera.', scenePool:['Hotel Mirlo','Biblioteca','Salón de Té'], stakes:'La partida de exhibición empieza pronto.' },
   { id:'bellrope', kind:'Daños', title:'La cuerda de la campana', object:'la cuerda ceremonial', intro:'La cuerda apareció cortada con precisión durante los preparativos de la fiesta.', scenePool:['Plaza del Reloj','Ayuntamiento','Teatro'], stakes:'La campana marca oficialmente el inicio de las fiestas.' },
   { id:'ink', kind:'Manipulación', title:'La tinta equivocada', object:'el tintero de firmas', intro:'El tintero preparado para una firma oficial fue sustituido por uno de tinta borrable.', scenePool:['Ayuntamiento','Archivo Municipal','Hotel Mirlo'], stakes:'El documento debe firmarse hoy.' },
   { id:'ticket', kind:'Fraude', title:'La entrada número 27', object:'una entrada duplicada', intro:'Dos visitantes han llegado con entradas auténticas que comparten exactamente el mismo número.', scenePool:['Teatro','Museo Local','Galería'], stakes:'Solo uno de los registros puede ser correcto.' },
-  { id:'scarf', kind:'Desaparición', title:'La bufanda del escenario', object:'una bufanda de vestuario', intro:'Una pieza esencial del vestuario desapareció entre el ensayo y la función.', scenePool:['Teatro','Hotel Mirlo','Tienda de Antigüedades'], stakes:'La función empieza esta noche.' },
-  { id:'stamp', kind:'Robo', title:'El sello municipal', object:'el sello del ayuntamiento', intro:'El sello usado para validar documentos desapareció de un cajón que debía permanecer cerrado.', scenePool:['Ayuntamiento','Archivo Municipal','Biblioteca'], stakes:'Sin él no puede tramitarse una autorización urgente.' },
-  { id:'mapleaves', kind:'Sabotaje', title:'Las hojas del herbario', object:'un herbario centenario', intro:'Varias páginas del herbario fueron reordenadas y una muestra importante terminó dañada.', scenePool:['Biblioteca','Invernadero','Archivo Municipal'], stakes:'La colección iba a ser fotografiada mañana.' },
+  { id:'scarf', kind:'Desaparición', title:'La bufanda de vestuario desaparecida', object:'una bufanda de vestuario', intro:'Una pieza esencial del vestuario desapareció entre el ensayo y la función.', scenePool:['Teatro','Hotel Mirlo','Tienda de Antigüedades'], stakes:'La función empieza esta noche.' },
+  { id:'stamp', kind:'Robo', title:'El sello municipal desaparecido', object:'el sello del ayuntamiento', intro:'El sello usado para validar documentos desapareció de un cajón que debía permanecer cerrado.', scenePool:['Ayuntamiento','Archivo Municipal','Biblioteca'], stakes:'Sin él no puede tramitarse una autorización urgente.' },
+  { id:'mapleaves', kind:'Sabotaje', title:'El herbario saboteado', object:'un herbario centenario', intro:'Varias páginas del herbario fueron reordenadas y una muestra importante terminó dañada.', scenePool:['Biblioteca','Invernadero','Archivo Municipal'], stakes:'La colección iba a ser fotografiada mañana.' },
   { id:'phonograph', kind:'Daños', title:'El disco rayado', object:'una grabación histórica', intro:'La única copia reproducible de una grabación local apareció rayada de forma intencionada.', scenePool:['Museo Local','Tienda de Antigüedades','Casa del Lago'], stakes:'Iba a escucharse por primera vez en décadas.' },
   { id:'flowers', kind:'Intercambio', title:'El ramo equivocado', object:'el ramo de ceremonia', intro:'El ramo preparado para una ceremonia fue cambiado por otro casi idéntico con flores distintas.', scenePool:['Jardín de Invierno','Hotel Mirlo','Ayuntamiento'], stakes:'La persona que lo encargó insiste en recuperar el original.' },
-  { id:'notebook', kind:'Desaparición', title:'El cuaderno de campo', object:'un cuaderno de investigación', intro:'Un cuaderno lleno de observaciones desapareció después de una charla pública.', scenePool:['Biblioteca','Parque de los Sauces','Casa del Lago'], stakes:'Contiene meses de trabajo que no están copiados en ningún sitio.' },
+  { id:'notebook', kind:'Desaparición', title:'El cuaderno de campo desaparecido', object:'un cuaderno de investigación', intro:'Un cuaderno lleno de observaciones desapareció después de una charla pública.', scenePool:['Biblioteca','Parque de los Sauces','Casa del Lago'], stakes:'Contiene meses de trabajo que no están copiados en ningún sitio.' },
   { id:'cake', kind:'Sabotaje', title:'La tarta inclinada', object:'la tarta del festival', intro:'La estructura interna de la tarta fue manipulada para que cediera al moverla.', scenePool:['Panadería','Hotel Mirlo','Mercado Cubierto'], stakes:'La presentación es en menos de una hora.' },
   { id:'poster', kind:'Falsificación', title:'El cartel falso', object:'el cartel del festival', intro:'Un cartel con una hora equivocada apareció pegado por todo el centro del pueblo.', scenePool:['Plaza del Reloj','Estación','Mercado Cubierto'], stakes:'Si no se aclara rápido, media ciudad llegará tarde.' },
   { id:'coin', kind:'Intercambio', title:'La moneda sustituida', object:'una moneda antigua', intro:'Una moneda de una colección privada fue cambiada por una réplica muy convincente.', scenePool:['Tienda de Antigüedades','Museo Local','Hotel Mirlo'], stakes:'El dueño ha pedido una investigación discreta.' },
-  { id:'blueprint', kind:'Robo', title:'Los planos del puente', object:'unos planos antiguos', intro:'Un juego de planos desapareció del archivo antes de una revisión de conservación.', scenePool:['Archivo Municipal','Ayuntamiento','Puente Viejo'], stakes:'Los ingenieros los necesitan mañana por la mañana.' },
+  { id:'blueprint', kind:'Robo', title:'Los planos del puente desaparecidos', object:'unos planos antiguos', intro:'Un juego de planos desapareció del archivo antes de una revisión de conservación.', scenePool:['Archivo Municipal','Ayuntamiento','Puente Viejo'], stakes:'Los ingenieros los necesitan mañana por la mañana.' },
   { id:'tea-cup', kind:'Daños', title:'La taza agrietada', object:'una taza de porcelana', intro:'Una pieza de porcelana expuesta apareció agrietada tras una visita privada.', scenePool:['Salón de Té','Tienda de Antigüedades','Museo Local'], stakes:'La dueña quiere saber si fue accidente o sabotaje.' },
-  { id:'ledger', kind:'Falsificación', title:'El libro de cuentas', object:'un libro de cuentas', intro:'Varias cifras fueron modificadas a mano en un registro comercial del mercado.', scenePool:['Mercado Cubierto','Ayuntamiento','Café Bellota'], stakes:'El cierre de cuentas depende de saber quién hizo los cambios.' },
-  { id:'ribbon', kind:'Fraude', title:'La cinta ganadora', object:'la cinta del primer premio', intro:'La cinta del primer premio apareció antes de tiempo en un lugar donde nadie debía tener acceso.', scenePool:['Jardín de Invierno','Ayuntamiento','Mercado Cubierto'], stakes:'El jurado teme que alguien conociera el resultado.' }
+  { id:'ledger', kind:'Falsificación', title:'Las cuentas manipuladas', object:'un libro de cuentas', intro:'Varias cifras fueron modificadas a mano en un registro comercial del mercado.', scenePool:['Mercado Cubierto','Ayuntamiento','Café Bellota'], stakes:'El cierre de cuentas depende de saber quién hizo los cambios.' },
+  { id:'ribbon', kind:'Fraude', title:'La cinta ganadora filtrada', object:'la cinta del primer premio', intro:'La cinta del primer premio apareció antes de tiempo en un lugar donde nadie debía tener acceso.', scenePool:['Jardín de Invierno','Ayuntamiento','Mercado Cubierto'], stakes:'El jurado teme que alguien conociera el resultado.' }
 ];
 
 const DECOR = [
@@ -226,7 +266,7 @@ function buildSuspects(rng, count, scene, culpritIndex, times) {
       trace:traceAssignments[i],
       route,
       motiveStrength:int(rng,1,3),
-      relation:pick(rng,['amistad antigua','rivalidad reciente','relación profesional','vecindad cordial','desacuerdo pendiente','favor personal','conocidos del pueblo'])
+      relation:pick(rng,['amistad antigua con otra persona implicada','rivalidad reciente dentro del pueblo','relación profesional con el asunto','vecindad cordial con las personas afectadas','desacuerdo pendiente relacionado con el caso','favor personal que todavía estaba por devolver','conocidos del pueblo con trato frecuente'])
     });
   }
 
@@ -258,39 +298,31 @@ function makePredicatePool(caseData, culprit, suspects, rng) {
   const pool = [];
   const add = (key, label, text, test, weight=1) => pool.push({key,label,text,test,weight});
 
-  add('scene','Ubicación',`La persona responsable estuvo en **${scene}** a las **${crimeTime}**.`, s => s.route[crimeTime] === scene, 3);
+  add('scene','Presencia en el lugar',`Los registros sitúan a la persona responsable en **${scene}** a las **${crimeTime}**, justo dentro de la ventana del incidente.`, s => s.route[crimeTime] === scene, 3);
 
   const beforeTimes = Object.keys(culprit.route).filter(t=>t<crimeTime);
   const afterTimes = Object.keys(culprit.route).filter(t=>t>crimeTime);
   if (beforeTimes.length) {
     const t = pick(rng,beforeTimes); const loc = culprit.route[t];
-    add(`route-${t}`,'Recorrido',`Un testigo fiable vio a la persona responsable cerca de **${loc}** a las **${t}**.`, s=>s.route[t]===loc, 2);
+    add(`route-${t}`,'Movimiento anterior',`Un testigo fiable vio a la persona responsable cerca de **${loc}** a las **${t}**. Cruza ese dato con la cronología verificada.`, s=>s.route[t]===loc, 2);
   }
   if (afterTimes.length) {
     const t = pick(rng,afterTimes); const loc = culprit.route[t];
-    add(`route-${t}`,'Recorrido',`Poco después, la persona responsable pasó por **${loc}** alrededor de las **${t}**.`, s=>s.route[t]===loc, 2);
+    add(`route-${t}`,'Movimiento posterior',`Poco después del incidente, la persona responsable pasó por **${loc}** alrededor de las **${t}**.`, s=>s.route[t]===loc, 2);
   }
 
-  // Attribute clues, sometimes exact and sometimes grouped to avoid trivial single-clue solves.
-  const sameInitial = culprit.item.charAt(0).toLowerCase();
-  add('item-initial','Objeto',`Se encontró una fibra vinculada a un objeto cuyo nombre empieza por **${sameInitial.toUpperCase()}**.`, s=>s.item.charAt(0).toLowerCase()===sameInitial, 1);
-  add('access','Acceso',`El método empleado requería acceso compatible con **${culprit.access}**.`, s=>s.access===culprit.access, 2);
-  add('trace','Rastro',`En la escena apareció **${culprit.trace}**.`, s=>s.trace===culprit.trace, 2);
+  // Physical/profile clues. Each is written as an in-world finding and must match more than one suspect to be selected.
+  add('access','Llave o credencial',`Para actuar sin forzar nada hacía falta disponer de **${culprit.access}**. Más de una persona del expediente podía tener ese acceso.`, s=>s.access===culprit.access, 2);
+  add('trace','Rastro material',`En la zona relevante apareció **${culprit.trace}**. El rastro no identifica a una sola persona por sí mismo, pero sí permite reducir el grupo.`, s=>s.trace===culprit.trace, 2);
 
-  const roleLen = culprit.role.length;
-  const roleBand = roleLen <= 8 ? 'corto' : roleLen <= 11 ? 'medio' : 'largo';
-  add('role-length','Perfil',`El oficio de la persona responsable tiene un nombre de longitud **${roleBand}**.`, s=>{
-    const l=s.role.length; return (roleBand==='corto'&&l<=8)||(roleBand==='medio'&&l>=9&&l<=11)||(roleBand==='largo'&&l>=12);
-  }, 1);
+  const group = roleGroup(culprit.role);
+  add('role-group','Tipo de actividad',`Una comprobación externa sitúa a la persona responsable en un trabajo relacionado con **${group}**.`, s=>roleGroup(s.role)===group, 1);
 
-  const itemKind = /guantes|bufanda|sombrero|pañuelo/.test(culprit.item) ? 'prenda' : /cuaderno|pluma|cámara|reloj|linterna/.test(culprit.item) ? 'herramienta' : 'objeto personal';
-  add('item-kind','Objeto',`El rastro apunta a alguien que llevaba una **${itemKind}**.`, s=>{
-    const k = /guantes|bufanda|sombrero|pañuelo/.test(s.item) ? 'prenda' : /cuaderno|pluma|cámara|reloj|linterna/.test(s.item) ? 'herramienta' : 'objeto personal';
-    return k===itemKind;
-  }, 1);
+  const itemKind = itemCategory(culprit.item);
+  add('item-kind','Objeto asociado',`El indicio recuperado encaja con alguien que llevaba una **${itemKind}** en ese tramo horario.`, s=>itemCategory(s.item)===itemKind, 1);
 
-  const parity = culprit.motiveStrength % 2;
-  add('motive','Motivo',`La investigación descarta a quienes tenían un motivo ${parity===0?'débil':'moderado o fuerte'}.`, s => parity===0 ? s.motiveStrength<=2 : s.motiveStrength>=2, 1);
+  const level = culprit.motiveStrength;
+  add('motive','Interés en el asunto',`Las conversaciones previas indican que la persona responsable tenía un interés **${level===1?'débil':level===2?'moderado':'fuerte'}** en que el asunto terminara de otra manera. Ese dato aparece al entrevistar a los sospechosos.`, s=>s.motiveStrength===level, 1);
 
   return shuffle(rng,pool).filter(p => predicateCandidates(suspects,p).includes(culprit.id));
 }
@@ -327,14 +359,14 @@ function selectUniqueClues(suspects, culprit, pool, targetCount, rng) {
     const outsider = suspects.find(s=>s.id!==culprit.id && !candidates.includes(s.id));
     if (outsider) {
       chosen.push({
-        key:'fallback-pair', label:'Objeto decisivo',
-        text:`Un testigo solo pudo acotar el objeto a **${culprit.item}** o **${outsider.item}**.`,
+        key:'fallback-pair', label:'Detalle del objeto visto',
+        text:`Un testigo no vio bien a la persona, pero sí pudo reducir el objeto que llevaba a dos posibilidades: **${culprit.item}** o **${outsider.item}**.`,
         test:s=>s.item===culprit.item || s.item===outsider.item, weight:4
       });
     } else {
       chosen.push({
-        key:'fallback-item', label:'Objeto decisivo',
-        text:`La marca hallada coincide exactamente con el objeto descrito como **${culprit.item}**.`,
+        key:'fallback-item', label:'Detalle del objeto visto',
+        text:`La marca recuperada coincide con el objeto descrito como **${culprit.item}**.`,
         test:s=>s.item===culprit.item, weight:4
       });
     }
@@ -423,8 +455,8 @@ function generateCase(seed, mode='standard', meta={}) {
     scene,
     crimeTime,
     times,
-    motive:pick(rng,MOTIVES),
-    method:pick(rng,METHODS),
+    motive:pick(rng,compatibleMotives(template.kind)),
+    method:pick(rng,compatibleMethods(template.kind)),
     suspects,
     culpritId:culprit.id,
     focusMax:modeCfg.focus,
@@ -447,7 +479,10 @@ function generateCase(seed, mode='standard', meta={}) {
     {label:'Escena',text:`La inspección de **${scene}** no encontró señales de intervención de una persona ajena al grupo de sospechosos.`},
     {label:'Objeto',text:`El objeto relacionado con el caso —**${caseData.object}**— estaba en su lugar durante la comprobación previa al incidente.`},
     {label:'Participación',text:'No hay indicios fiables de que actuaran dos personas coordinadas; la reconstrucción apunta a una única responsable.'},
-    {label:'Registro',text:'Los horarios recogidos en la cronología proceden de fuentes independientes y pueden usarse como hechos objetivos.'}
+    {label:'Registro',text:'Los horarios recogidos en la cronología proceden de fuentes independientes y pueden usarse como hechos objetivos.'},
+    {label:'Acceso a la escena',text:`No se detectó una entrada forzada reciente en **${scene}**; cualquier acceso relevante debe encajar con los datos del expediente.`},
+    {label:'Estado previo',text:`La última comprobación fiable sitúa **${caseData.object}** en condiciones normales antes de la ventana investigada.`},
+    {label:'Una sola acción',text:'Los tiempos y registros no sostienen una cadena de acciones de varias personas; el expediente se ha construido alrededor de una única responsable.'}
   ]);
   let supportIndex=0;
   while(suspectClues.length<modeCfg.clues){
@@ -458,15 +493,15 @@ function generateCase(seed, mode='standard', meta={}) {
 
   // Final reconstruction uses an independent RNG so adding it never changes an existing daily's core case.
   const theoryRng = mulberry32(hashString(`${seed >>> 0}|reconstruction-v2`));
-  const methodDecoys = sample(theoryRng, METHODS.filter(x=>x!==caseData.method), 3);
-  const motiveDecoys = sample(theoryRng, MOTIVES.filter(x=>x!==caseData.motive), 3);
+  const methodDecoys = sample(theoryRng, compatibleMethods(caseData.kind).filter(x=>x!==caseData.method), 3);
+  const motiveDecoys = sample(theoryRng, compatibleMotives(caseData.kind).filter(x=>x!==caseData.motive), 3);
   caseData.methodOptions = shuffle(theoryRng,[caseData.method,...methodDecoys]);
   caseData.motiveOptions = shuffle(theoryRng,[caseData.motive,...motiveDecoys]);
   const allSuspectIds = suspects.map(s=>s.id);
   const reconstructionClues = shuffle(theoryRng,[
     {
       id:'theory-method',
-      label:'Mecánica del incidente',
+      label:'Cómo se cometió',
       text:METHOD_EVIDENCE[caseData.method],
       source:'Análisis técnico',
       predicateKey:'theory-method',
@@ -475,7 +510,7 @@ function generateCase(seed, mode='standard', meta={}) {
     },
     {
       id:'theory-motive',
-      label:'Contexto del motivo',
+      label:'Qué estaba en juego',
       text:MOTIVE_EVIDENCE[caseData.motive],
       source:'Documentación cruzada',
       predicateKey:'theory-motive',
@@ -490,7 +525,7 @@ function generateCase(seed, mode='standard', meta={}) {
     culpritName:culprit.name,
     method:caseData.method,
     motive:caseData.motive,
-    explanation:`${culprit.name} es la única persona compatible con el conjunto completo de recorrido, acceso, objeto y rastros objetivos.`
+    explanation:`Al cruzar horarios, presencia, accesos, objetos y rastros, ${culprit.name} es la única persona que sigue siendo compatible con todas las pruebas del expediente.`
   };
   caseData.signature = `${template.id}|${scene}|${culprit.name}|${caseData.method}|${caseData.motive}|${suspects.map(s=>s.name).join(',')}`;
   return caseData;
@@ -531,7 +566,7 @@ function achievementDefinitions() {
     {id:'ten', name:'Detective habitual', desc:'Resuelve 10 casos.', test:s=>s.solved>=10},
     {id:'fifty', name:'Nombre conocido', desc:'Resuelve 50 casos.', test:s=>s.solved>=50},
     {id:'century', name:'Leyenda de Bramblewick', desc:'Resuelve 100 casos.', test:s=>s.solved>=100},
-    {id:'perfect5', name:'Ojo clínico', desc:'Consigue 5 casos perfectos.', test:s=>s.perfect>=5},
+    {id:'perfect5', name:'Ojo clínico', desc:'Resuelve 5 casos sin ningún intento fallido.', test:s=>s.perfect>=5},
     {id:'daily7', name:'Archivo semanal', desc:'Resuelve 7 casos diarios distintos.', test:s=>Object.keys(s.dailySolved||{}).length>=7},
     {id:'daily30', name:'Archivista', desc:'Resuelve 30 casos diarios distintos.', test:s=>Object.keys(s.dailySolved||{}).length>=30},
     {id:'decor5', name:'Oficina acogedora', desc:'Compra 5 decoraciones.', test:s=>(s.ownedDecor||[]).length>=5}
@@ -555,7 +590,6 @@ function dailyArchiveKeys(days=120, now=new Date()) {
   return out;
 }
 
-
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const view = $('#view');
@@ -572,6 +606,7 @@ let toastTimer = null;
 function esc(v='') { return String(v).replace(/[&<>'"]/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c])); }
 function fmt(v='') { return esc(v).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'); }
 function cap(s='') { return s ? s[0].toUpperCase()+s.slice(1) : ''; }
+function modeLabel(mode){ return mode==='quick'?'rápido':mode==='long'?'largo':'normal'; }
 function dateLabel(key) { return new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).format(new Date(`${key}T12:00:00`)); }
 
 function loadSave() {
@@ -603,7 +638,7 @@ function setRoute(next) {
 
 function activeCase() { return save.activeCase; }
 function makeCaseState(caseData, replay=false) {
-  return { caseData, revealed:[], interviewed:[], marks:{}, wrongCount:0, focus:caseData.focusMax, solved:false, reward:0, replay, startedAt:Date.now(), finishedAt:null };
+  return { caseData, revealed:[], interviewed:[], marks:{}, wrongCount:0, focus:caseData.focusMax, solved:false, reward:0, replay, resolutionDraft:{culpritId:'',method:'',motive:''}, startedAt:Date.now(), finishedAt:null };
 }
 function startCase(caseData, replay=false) {
   if (save.activeCase && !save.activeCase.solved) {
@@ -634,7 +669,7 @@ function renderHome() {
     <section class="hero">
       <div class="eyebrow">Agencia de investigación • Bramblewick</div>
       <h1>Un pequeño misterio nunca viene solo.</h1>
-      <p>Casos cozy de deducción, sin rachas obligatorias. Entra diez minutos o quédate con un expediente largo; nada se estropea si desapareces una semana.</p>
+      <p>Misterios de deducción tranquilos, sin rachas obligatorias. Puedes resolver uno en diez minutos o quedarte con un expediente largo; nada se pierde si dejas de jugar unos días.</p>
       <div class="btn-row">${continueBtn}<button class="btn secondary" data-action="start-daily" data-date="${today}">${dailyDone?'Repetir caso de hoy':'Resolver caso de hoy'}</button><button class="btn secondary" data-action="help">Cómo jugar</button></div>
     </section>
 
@@ -648,24 +683,24 @@ function renderHome() {
         <button class="btn" data-action="start-daily" data-date="${today}">${dailyDone?'Jugar de nuevo':'Abrir expediente'}</button>
       </article>
       <article class="card half">
-        <h3>🗂️ Tus dailies no caducan</h3>
+        <h3>🗂️ Tus casos diarios no caducan</h3>
         <p>Puedes volver a cualquier fecha anterior y resolver ese expediente cuando te apetezca. No hay fuego, racha ni penalización por saltarte un día.</p>
-        <div class="meta-row"><span class="tag">${Object.keys(save.dailySolved).length} dailies resueltos</span><span class="tag">Archivo por fecha</span></div>
+        <div class="meta-row"><span class="tag">${Object.keys(save.dailySolved).length} casos diarios resueltos</span><span class="tag">Archivo por fecha</span></div>
         <button class="btn secondary" data-route="archive">Abrir archivo</button>
       </article>
     </section>
 
-    <div class="section-title"><h2>🔎 Casos libres</h2><p>Generación procedural validada</p></div>
+    <div class="section-title"><h2>🔎 Casos libres</h2><p>Un expediente nuevo cada vez</p></div>
     <section class="grid">
       ${modeCard('quick','⚡','Caso rápido','4 sospechosos · 6 pruebas','5–10 min','Para una deducción corta entre cosas.')}
       ${modeCard('standard','🫖','Caso normal','5 sospechosos · 7 pruebas','10–20 min','El equilibrio principal del juego.')}
       ${modeCard('long','🌧️','Expediente largo','7 sospechosos · 9 pruebas','20–35 min','Más recorrido, más cruces y más sospechosos.')}
     </section>
 
-    <div class="section-title"><h2>🏅 Tu agencia</h2><p>Progreso sin presión</p></div>
+    <div class="section-title"><h2>🏅 Tu agencia</h2><p>Progreso sin obligaciones</p></div>
     <section class="grid">
       <article class="card half level-card"><div class="level-badge">${lv.level}</div><div style="flex:1"><h3>Nivel de reputación</h3><p>${save.reputation} puntos de reputación</p><div class="bar"><span style="width:${Math.max(0,Math.min(100,lv.progress*100))}%"></span></div></div></article>
-      <article class="card half"><h3>📌 Expedientes cerrados</h3><p><strong style="font-size:30px;color:var(--ink)">${save.solved}</strong> casos resueltos · ${save.perfect} sin acusaciones fallidas.</p><div class="btn-row"><button class="btn ghost" data-route="stats">Ver progreso</button></div></article>
+      <article class="card half"><h3>📌 Expedientes cerrados</h3><p><strong style="font-size:30px;color:var(--ink)">${save.solved}</strong> casos resueltos · ${save.perfect} resueltos sin ningún intento fallido.</p><div class="btn-row"><button class="btn ghost" data-route="stats">Ver progreso</button></div></article>
     </section>
   `;
 }
@@ -674,35 +709,36 @@ function modeCard(mode,icon,title,meta,time,desc){return `<article class="card t
 function renderCase() {
   const ac=activeCase();
   if (!ac) {
-    view.innerHTML=`<div class="empty"><div class="emoji">🗃️</div><h2>No tienes un caso abierto</h2><p>Empieza un daily o genera un expediente libre.</p><div class="btn-row" style="justify-content:center"><button class="btn" data-route="home">Buscar un caso</button></div></div>`;
+    view.innerHTML=`<div class="empty"><div class="emoji">🗃️</div><h2>No tienes un caso abierto</h2><p>Empieza un caso diario o genera un expediente libre.</p><div class="btn-row" style="justify-content:center"><button class="btn" data-route="home">Buscar un caso</button></div></div>`;
     return;
   }
   const c=ac.caseData;
   const resultBlock=ac.solved ? renderResult(ac) : '';
   view.innerHTML=`
     <section class="case-header">
-      <div class="eyebrow">${c.isDaily?`Caso diario · ${esc(dateLabel(c.dateKey))}`:`Caso ${cap(c.mode)}`} · ${esc(c.kind)}</div>
+      <div class="eyebrow">${c.isDaily?`Caso diario · ${esc(dateLabel(c.dateKey))}`:`Caso ${modeLabel(c.mode)}`} · ${esc(c.kind)}</div>
       <h1>${esc(c.title)}</h1>
       <p>${esc(c.intro)} ${esc(c.stakes)}</p>
       <div class="case-summary">
-        <div class="fact"><small>Escena</small><strong>${esc(c.scene)}</strong></div>
-        <div class="fact"><small>Hora clave</small><strong>${esc(c.crimeTime)}</strong></div>
-        <div class="fact"><small>Objeto</small><strong>${esc(c.object)}</strong></div>
-        <div class="fact"><small>Dificultad</small><strong>${c.mode==='quick'?'Rápida':c.mode==='long'?'Larga':'Normal'}</strong></div>
+        <div class="fact"><small>Lugar del incidente</small><strong>${esc(c.scene)}</strong></div>
+        <div class="fact"><small>Momento clave</small><strong>${esc(c.crimeTime)}</strong></div>
+        <div class="fact"><small>Elemento afectado</small><strong>${esc(c.object)}</strong></div>
+        <div class="fact"><small>Duración aproximada</small><strong>${c.mode==='quick'?'5–10 min':c.mode==='long'?'20–35 min':'10–20 min'}</strong></div>
       </div>
+      ${!ac.solved?`<div class="case-goal"><strong>Tu objetivo</strong><span>Identifica <b>quién</b> fue, <b>cómo</b> lo hizo y <b>por qué</b>. Ninguna pista aislada debería bastar: cruza varias.</span></div>`:''}
     </section>
     <div class="progress-strip">
-      <div class="progress-stat"><strong>${ac.revealed.length}/${c.clues.length}</strong><small>Pistas abiertas</small></div>
-      <div class="progress-stat"><strong>${ac.interviewed.length}/${c.suspects.length}</strong><small>Entrevistas</small></div>
-      <div class="progress-stat"><strong>${'●'.repeat(ac.focus)}${'○'.repeat(Math.max(0,c.focusMax-ac.focus))}</strong><small>Foco</small></div>
+      <div class="progress-stat"><strong>${ac.revealed.length}/${c.clues.length}</strong><small>Pruebas examinadas</small></div>
+      <div class="progress-stat"><strong>${ac.interviewed.length}/${c.suspects.length}</strong><small>Personas entrevistadas</small></div>
+      <div class="progress-stat"><strong>${'●'.repeat(ac.focus)}${'○'.repeat(Math.max(0,c.focusMax-ac.focus))}</strong><small>Margen de error</small></div>
     </div>
     ${resultBlock}
-    <div class="section-title"><h2>Investigación</h2><p>Marca, compara y acusa cuando quieras</p></div>
+    <div class="section-title"><h2>Investigación</h2><p>Compara hechos, marca personas y reconstruye el caso cuando estés listo</p></div>
     <div class="case-tabs">
-      <button data-case-tab="suspects" class="${caseTab==='suspects'?'active':''}">👥 Sospechosos</button>
+      <button data-case-tab="suspects" class="${caseTab==='suspects'?'active':''}">👥 Personas</button>
       <button data-case-tab="evidence" class="${caseTab==='evidence'?'active':''}">🧷 Pruebas ${ac.revealed.length}/${c.clues.length}</button>
       <button data-case-tab="timeline" class="${caseTab==='timeline'?'active':''}">🕰️ Cronología</button>
-      <button data-case-tab="notes" class="${caseTab==='notes'?'active':''}">📌 Notas</button>
+      <button data-case-tab="notes" class="${caseTab==='notes'?'active':''}">📌 Cuaderno</button>
     </div>
     <section id="case-panel">${renderCasePanel(ac)}</section>
     ${!ac.solved?renderResolveCTA():''}
@@ -710,54 +746,66 @@ function renderCase() {
 }
 
 function motiveLabel(n){return n===1?'débil':n===2?'moderado':'fuerte';}
-function markLabel(m){return m==='clear'?'✓ Descartado':m==='suspect'?'! Sospechoso':'○ Sin marcar';}
+function motiveExplanation(n){return n===1?'El asunto apenas le afectaba personalmente.':n===2?'Tenía algo que ganar o evitar, aunque no era decisivo.':'Se jugaba una consecuencia importante: dinero, reputación, puesto o una decisión relevante.';}
+function markLabel(m){return m==='clear'?'✓ Descartada':m==='suspect'?'! Vigilar':'○ Sin clasificar';}
 function renderSuspects(ac) {
   const c=ac.caseData;
   return `<div class="suspect-grid">${c.suspects.map((s,i)=>{
     const interviewed=ac.interviewed.includes(s.id); const mark=ac.marks[s.id]||'';
     return `<article class="suspect-card ${mark?`mark-${mark}`:''}">
-      <div class="suspect-head"><div class="suspect-name"><div class="suspect-avatar">${['🧑','👩','🧔','👵','👨','🧑‍🦱','👩‍🦰'][i%7]}</div><div><h3>${esc(s.name)}</h3><small>${esc(s.role)} · ${esc(s.personality)}</small></div></div><button class="btn ghost" data-action="cycle-mark" data-id="${s.id}">${markLabel(mark)}</button></div>
-      <div class="suspect-facts"><div><small>Llevaba</small><span>${esc(s.item)}</span></div><div><small>Acceso</small><span>${esc(s.access)}</span></div><div><small>Rastro habitual</small><span>${esc(s.trace)}</span></div><div><small>Motivo</small><span>${motiveLabel(s.motiveStrength)}</span></div></div>
-      ${interviewed?`<div class="statement"><strong>Relación:</strong> ${esc(s.relation)}<br>${esc(c.statements.find(x=>x.suspectId===s.id)?.text||'')}</div>`:`<div class="btn-row"><button class="btn secondary" data-action="interview" data-id="${s.id}">Entrevistar</button></div>`}
+      <div class="suspect-head"><div class="suspect-name"><div class="suspect-avatar">${['🧑','👩','🧔','👵','👨','🧑‍🦱','👩‍🦰'][i%7]}</div><div><h3>${esc(s.name)}</h3><small>${esc(s.role)} · ${esc(s.personality)}</small></div></div><button class="btn ghost mark-btn" data-action="cycle-mark" data-id="${s.id}" title="Toca para alternar entre vigilar, descartar y sin clasificar">${markLabel(mark)}</button></div>
+      <div class="suspect-facts"><div><small>Objeto que llevaba</small><span>${esc(s.item)}</span></div><div><small>Llave o credencial disponible</small><span>${esc(s.access)}</span></div><div><small>Rastro asociado</small><span>${esc(s.trace)}</span></div><div><small>Entrevista</small><span>${interviewed?'Hecha':'Pendiente'}</span></div></div>
+      ${interviewed?`<div class="statement"><strong>Vínculo con el asunto:</strong> ${esc(s.relation)}.<br><strong>Interés aparente:</strong> ${motiveLabel(s.motiveStrength)} — ${esc(motiveExplanation(s.motiveStrength))}<br><strong>Declaración:</strong> ${esc(c.statements.find(x=>x.suspectId===s.id)?.text||'')}</div>`:`<div class="btn-row"><button class="btn secondary" data-action="interview" data-id="${s.id}">Entrevistar y ver su contexto</button></div>`}
     </article>`;
   }).join('')}</div>`;
 }
 function renderEvidence(ac) {
   const c=ac.caseData;
-  return `<div class="clue-list">${c.clues.map(cl=>ac.revealed.includes(cl.id)?`<article class="clue"><div class="source">${esc(cl.source)} · ${esc(cl.label)}</div><p>${fmt(cl.text)}</p></article>`:`<article class="clue hidden"><div class="source">Prueba sin examinar</div><p>Hay información que todavía no has añadido al expediente.</p><div class="btn-row" style="justify-content:center"><button class="btn secondary" data-action="reveal-clue" data-id="${cl.id}">Examinar prueba</button></div></article>`).join('')}</div>`;
+  return `<div class="clue-list">${c.clues.map((cl,i)=>ac.revealed.includes(cl.id)?`<article class="clue"><div class="source">Prueba ${i+1} · ${esc(cl.label)}</div><p>${fmt(cl.text)}</p><div class="clue-origin">Fuente: ${esc(cl.source)}</div></article>`:`<article class="clue hidden"><div class="source">Prueba ${i+1} sin examinar</div><p>Aún no sabes qué contiene esta parte del expediente.</p><div class="btn-row" style="justify-content:center"><button class="btn secondary" data-action="reveal-clue" data-id="${cl.id}">Examinar prueba ${i+1}</button></div></article>`).join('')}</div>`;
 }
 function renderTimeline(ac) {
   const c=ac.caseData;
-  return `<div class="card" style="overflow:auto"><p style="margin-bottom:12px">Movimientos verificados por registros, recibos o testigos. Úsalos junto a las pistas del expediente.</p><table class="timeline"><thead><tr><th>Persona</th>${c.times.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${c.suspects.map(s=>`<tr><td>${esc(s.name.split(' ')[0])}</td>${c.times.map(t=>`<td>${esc(s.route[t])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="card" style="overflow:auto"><h3>Movimientos verificados</h3><p style="margin-bottom:12px">Estos lugares están confirmados por registros, recibos o testigos independientes. Busca coincidencias con las pruebas: estar en un lugar concreto por sí solo no basta.</p><table class="timeline"><thead><tr><th>Persona</th>${c.times.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${c.suspects.map(s=>`<tr><td>${esc(s.name.split(' ')[0])}</td>${c.times.map(t=>`<td>${esc(s.route[t])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function renderNotes(ac) {
   const groups={suspect:[],clear:[],none:[]};
   ac.caseData.suspects.forEach(s=>groups[ac.marks[s.id]||'none'].push(s));
   const group=(title,emoji,arr)=>`<article class="card"><h3>${emoji} ${title}</h3>${arr.length?`<div class="meta-row">${arr.map(s=>`<span class="tag">${esc(s.name)}</span>`).join('')}</div>`:'<p>Nadie todavía.</p>'}</article>`;
-  return `<section class="grid">${group('Sospechosos','!',groups.suspect)}${group('Descartados','✓',groups.clear)}${group('Sin marcar','○',groups.none)}<article class="card"><h3>💡 Cómo deducir</h3><p>No necesitas abrir todas las pruebas. Cruza la cronología con acceso, objeto, rastro y motivo. El motor garantiza que el conjunto de pistas tiene una única solución.</p></article></section>`;
+  return `<section class="grid">${group('Personas a vigilar','!',groups.suspect)}${group('Personas descartadas','✓',groups.clear)}${group('Sin clasificar','○',groups.none)}<article class="card"><h3>💡 Qué significa cada dato</h3><p><strong>Objeto, acceso y rastro</strong> son hechos asociados a cada persona. <strong>La cronología</strong> muestra movimientos verificados. <strong>La entrevista</strong> revela su vínculo y cuánto le afectaba el asunto. Las pruebas te indican qué características debe cumplir la persona responsable.</p></article><article class="card"><h3>🧩 Cómo cerrar el caso</h3><p>Al pulsar <strong>Resolver el caso</strong> tendrás que elegir responsable, método y motivo. Un intento incorrecto reduce tu margen de error; cuando llegue a cero, el juego abrirá todas las pruebas restantes como ayuda, pero podrás seguir intentando.</p></article></section>`;
 }
 function renderCasePanel(ac){if(caseTab==='evidence')return renderEvidence(ac);if(caseTab==='timeline')return renderTimeline(ac);if(caseTab==='notes')return renderNotes(ac);return renderSuspects(ac);}
-function renderResolveCTA(){return `<div class="resolve-cta"><button class="btn danger" data-action="open-resolution">🧩 Resolver el caso</button></div>`;}
-function renderAccuse(ac){const c=ac.caseData;const feedback=ac.lastAttempt?`<div class="attempt-feedback"><strong>${ac.lastAttempt.correctCount}/3 piezas encajan.</strong> ${ac.lastAttempt.correctCount===2?'Estás muy cerca.':ac.lastAttempt.correctCount===1?'Hay una parte correcta, pero la reconstrucción no cierra.':'La reconstrucción no encaja con el expediente.'}</div>`:'';return `<div class="resolution-sheet"><div class="accuse-heading"><strong>🧩 Reconstrucción final</strong><span>Las tres respuestas deben encajar</span></div><label class="accuse-label" for="accuse-select">1. ¿Quién fue?</label><select id="accuse-select"><option value="">Selecciona responsable</option>${c.suspects.map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(s.role)}</option>`).join('')}</select><label class="accuse-label" for="method-select">2. ¿Cómo lo hizo?</label><select id="method-select"><option value="">Selecciona el método</option>${c.methodOptions.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select><label class="accuse-label" for="motive-select">3. ¿Por qué?</label><select id="motive-select"><option value="">Selecciona el motivo</option>${c.motiveOptions.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>${feedback}<button class="btn danger" style="width:100%" data-action="accuse">Presentar reconstrucción</button><button class="btn ghost" style="width:100%;margin-top:8px" data-action="close-modal">Seguir investigando</button><div class="small" style="margin-top:7px;text-align:center">Si fallas, sabrás cuántas de las 3 piezas encajan, pero no cuáles. Cada intento incorrecto consume 1 punto de foco.</div></div>`;}
-function openResolution(){const ac=activeCase();if(!ac||ac.solved)return;modalRoot.innerHTML=`<div class="modal-backdrop resolution-backdrop" data-action="close-modal"><div class="modal resolution-modal" onclick="event.stopPropagation()">${renderAccuse(ac)}</div></div>`;}
-function renderResult(ac){const c=ac.caseData;return `<section class="result" style="margin-top:12px"><div class="eyebrow">Expediente cerrado</div><h2>✅ Caso reconstruido</h2><div class="solution-grid"><div><small>Responsable</small><strong>${esc(c.solution.culpritName)}</strong></div><div><small>Método</small><strong>${esc(c.solution.method)}</strong></div><div><small>Motivo</small><strong>${esc(c.solution.motive)}</strong></div></div><p>${esc(c.solution.explanation)}</p>${ac.reward>0?`<div class="reward">+${ac.reward} 🪙</div>`:`<p><strong>Modo repetición:</strong> este expediente ya había dado recompensa.</p>`}<div class="btn-row"><button class="btn" data-action="share-result">Compartir resultado</button><button class="btn secondary" data-route="home">Otro caso</button></div></section>`;}
+function renderResolveCTA(){return `<div class="resolve-cta"><button class="btn danger" data-action="open-resolution">🧩 Reconstruir y resolver el caso</button></div>`;}
+function optionSelected(value,current){return value===current?' selected':'';}
+function renderAccuse(ac){
+  const c=ac.caseData; const draft=ac.resolutionDraft||{};
+  const feedback=ac.lastAttempt?`<div class="attempt-feedback"><strong>${ac.lastAttempt.correctCount}/3 respuestas eran correctas.</strong> ${ac.lastAttempt.correctCount===2?'Solo una parte de tu teoría falla.':ac.lastAttempt.correctCount===1?'Una parte encaja, pero las otras dos contradicen el expediente.':'Ninguna de las tres partes encaja con la solución.'}</div>`:'';
+  return `<div class="resolution-sheet"><div class="modal-title-row"><div class="accuse-heading"><strong>🧩 Reconstrucción final</strong><span>Debes acertar las tres partes</span></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>
+  <p class="resolution-intro">Usa lo que has visto en las personas, las pruebas y la cronología. Si fallas, te diremos cuántas respuestas eran correctas, pero no cuáles.</p>
+  <label class="accuse-label" for="accuse-select">1. Persona responsable</label><select id="accuse-select"><option value="">Elige una persona</option>${c.suspects.map(s=>`<option value="${s.id}"${optionSelected(s.id,draft.culpritId)}>${esc(s.name)} — ${esc(s.role)}</option>`).join('')}</select>
+  <label class="accuse-label" for="method-select">2. Método empleado</label><select id="method-select"><option value="">Elige cómo se cometió</option>${c.methodOptions.map(x=>`<option value="${esc(x)}"${optionSelected(x,draft.method)}>${esc(x)}</option>`).join('')}</select>
+  <label class="accuse-label" for="motive-select">3. Motivo principal</label><select id="motive-select"><option value="">Elige por qué lo hizo</option>${c.motiveOptions.map(x=>`<option value="${esc(x)}"${optionSelected(x,draft.motive)}>${esc(x)}</option>`).join('')}</select>
+  ${feedback}<button class="btn danger" style="width:100%" data-action="accuse">Comprobar reconstrucción</button><button class="btn ghost" style="width:100%;margin-top:8px" data-action="close-modal">Volver a investigar</button><div class="small resolution-hint">Un error consume 1 punto de margen. Al agotarlo se revelan las pruebas que falten; nunca bloquea la partida.</div></div>`;
+}
+function openResolution(){const ac=activeCase();if(!ac||ac.solved)return;modalRoot.innerHTML=`<div class="modal-backdrop resolution-backdrop"><div class="modal resolution-modal" role="dialog" aria-modal="true" aria-label="Reconstrucción final">${renderAccuse(ac)}</div></div>`;}
+
+function renderResult(ac){const c=ac.caseData;const methodClue=c.clues.find(x=>x.theoryType==='method');const motiveClue=c.clues.find(x=>x.theoryType==='motive');return `<section class="result" style="margin-top:12px"><div class="eyebrow">Expediente cerrado</div><h2>✅ Caso reconstruido</h2><div class="solution-grid"><div><small>Persona responsable</small><strong>${esc(c.solution.culpritName)}</strong></div><div><small>Método empleado</small><strong>${esc(c.solution.method)}</strong></div><div><small>Motivo principal</small><strong>${esc(c.solution.motive)}</strong></div></div><div class="solution-reasoning"><h3>Por qué encaja</h3><p>${esc(c.solution.explanation)}</p>${methodClue?`<p><strong>Método:</strong> ${fmt(methodClue.text)}</p>`:''}${motiveClue?`<p><strong>Motivo:</strong> ${fmt(motiveClue.text)}</p>`:''}</div>${ac.reward>0?`<div class="reward">+${ac.reward} 🪙</div><p class="small">Las monedas sirven para personalizar la oficina; la reputación aumenta tu nivel.</p>`:`<p><strong>Modo repetición:</strong> este expediente ya había dado recompensa.</p>`}<div class="btn-row"><button class="btn" data-action="share-result">Compartir resultado</button><button class="btn secondary" data-route="home">Elegir otro caso</button></div></section>`;}
 
 function renderArchive() {
   const keys=dailyArchiveKeys(archiveDays);
   const today=dateKeyLocal();
-  view.innerHTML=`<div class="section-title"><h2>🗂️ Archivo diario</h2><p>Ningún caso caduca</p></div><article class="card" style="margin-bottom:12px"><h3>Ir a una fecha</h3><p>Los dailies son deterministas: una fecha siempre abre el mismo expediente.</p><div class="btn-row"><input id="archive-date" type="date" max="${today}" value="${today}" style="border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--card);color:var(--ink)"><button class="btn secondary" data-action="open-archive-date">Abrir fecha</button></div></article><div class="archive-controls"><p class="small">Expedientes recientes</p><select id="archive-range"><option value="30" ${archiveDays===30?'selected':''}>30 días</option><option value="90" ${archiveDays===90?'selected':''}>90 días</option><option value="365" ${archiveDays===365?'selected':''}>365 días</option></select></div><div class="archive-list">${keys.map(key=>{const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key});const done=!!save.dailySolved[key];return `<article class="archive-item"><span class="status-dot ${done?'done':''}"></span><div class="left" style="flex:1"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)} ${done?'· resuelto':''}</small></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}">${done?'Repetir':'Abrir'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="section-title"><h2>🗂️ Archivo diario</h2><p>Ningún caso caduca</p></div><article class="card" style="margin-bottom:12px"><h3>Ir a una fecha</h3><p>Cada fecha tiene su propio expediente: volver al mismo día abre el mismo caso.</p><div class="btn-row"><input id="archive-date" type="date" max="${today}" value="${today}" style="border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--card);color:var(--ink)"><button class="btn secondary" data-action="open-archive-date">Abrir fecha</button></div></article><div class="archive-controls"><p class="small">Expedientes recientes</p><select id="archive-range"><option value="30" ${archiveDays===30?'selected':''}>30 días</option><option value="90" ${archiveDays===90?'selected':''}>90 días</option><option value="365" ${archiveDays===365?'selected':''}>365 días</option></select></div><div class="archive-list">${keys.map(key=>{const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key});const done=!!save.dailySolved[key];return `<article class="archive-item"><span class="status-dot ${done?'done':''}"></span><div class="left" style="flex:1"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)} ${done?'· resuelto':''}</small></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}">${done?'Repetir':'Abrir'}</button></article>`;}).join('')}</div>`;
 }
 
 function renderOffice() {
   const eq=save.equippedDecor.map(id=>catalog.find(x=>x.id===id)).filter(Boolean);
   const rain=save.equippedDecor.includes('window'), fire=save.equippedDecor.includes('fireplace');
-  view.innerHTML=`<div class="section-title"><h2>🪴 Oficina</h2><p>Cosmética, sin obligaciones</p></div><div class="office-scene ${rain?'rain':''} ${fire?'fire':''}"><span class="decor-icon">🕵️</span>${eq.map(x=>`<span class="decor-icon" title="${esc(x.name)}">${x.icon}</span>`).join('')}</div><div class="section-title"><h2>Tienda del pueblo</h2><p>🪙 ${save.coins}</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id), equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item"><div class="big">${x.icon}</div><h3>${esc(x.name)}</h3><small>${owned?x.perk:`${x.price} 🪙`}</small><button class="btn ${owned?'secondary':''}" data-action="${owned?'toggle-decor':'buy-decor'}" data-id="${x.id}">${owned?(equipped?'Guardar':'Colocar'):'Comprar'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="section-title"><h2>🪴 Oficina</h2><p>Personaliza tu agencia a tu ritmo</p></div><div class="office-scene ${rain?'rain':''} ${fire?'fire':''}"><span class="decor-icon">🕵️</span>${eq.map(x=>`<span class="decor-icon" title="${esc(x.name)}">${x.icon}</span>`).join('')}</div><div class="section-title"><h2>Tienda del pueblo</h2><p>🪙 ${save.coins}</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id), equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item"><div class="big">${x.icon}</div><h3>${esc(x.name)}</h3><small>${owned?x.perk:`${x.price} 🪙`}</small><button class="btn ${owned?'secondary':''}" data-action="${owned?'toggle-decor':'buy-decor'}" data-id="${x.id}">${owned?(equipped?'Guardar':'Colocar'):'Comprar'}</button></article>`;}).join('')}</div>`;
 }
 
 function renderStats() {
   const lv=levelFromReputation(save.reputation); const achievements=achievementDefinitions();
   const kinds=Object.entries(save.statsByKind||{}).sort((a,b)=>b[1]-a[1]);
-  view.innerHTML=`<div class="section-title"><h2>🏅 Progreso</h2><p>Versión ${GAME_VERSION}</p></div><section class="grid"><article class="card half level-card"><div class="level-badge">${lv.level}</div><div style="flex:1"><h3>Nivel ${lv.level}</h3><p>${save.reputation} reputación</p><div class="bar"><span style="width:${Math.max(0,Math.min(100,lv.progress*100))}%"></span></div></div></article><article class="card half"><h3>Estadísticas</h3><div class="meta-row"><span class="tag">${save.solved} resueltos</span><span class="tag">${save.perfect} perfectos</span><span class="tag">${save.wrongAccusations} acusaciones fallidas</span><span class="tag">${Object.keys(save.dailySolved).length} dailies</span></div>${kinds.length?`<p>${kinds.map(([k,v])=>`${esc(k)}: <strong>${v}</strong>`).join(' · ')}</p>`:''}</article></section><div class="section-title"><h2>Medallas</h2><p>${Object.keys(save.achievements).length}/${achievements.length}</p></div><section class="grid">${achievements.map(a=>{const on=!!save.achievements[a.id];return `<article class="card half achievement ${on?'':'locked'}"><div class="medal">${on?'🏅':'🔒'}</div><div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></article>`;}).join('')}</section><div class="section-title"><h2>Datos</h2><p>Guardado local automático</p></div><article class="card"><p>La partida se guarda en este navegador después de cada acción. No necesitas cuenta ni servidor.</p><div class="btn-row"><button class="btn ghost" data-action="export-save">Exportar partida</button><button class="btn ghost" data-action="import-save">Importar</button><button class="btn danger" data-action="reset-save">Borrar partida</button></div><input id="import-file" type="file" accept="application/json" hidden></article>`;
+  view.innerHTML=`<div class="section-title"><h2>🏅 Progreso</h2><p>Versión ${GAME_VERSION}</p></div><section class="grid"><article class="card half level-card"><div class="level-badge">${lv.level}</div><div style="flex:1"><h3>Nivel ${lv.level}</h3><p>${save.reputation} reputación</p><div class="bar"><span style="width:${Math.max(0,Math.min(100,lv.progress*100))}%"></span></div></div></article><article class="card half"><h3>Estadísticas</h3><div class="meta-row"><span class="tag">${save.solved} casos cerrados</span><span class="tag">${save.perfect} sin errores</span><span class="tag">${save.wrongAccusations} teorías fallidas</span><span class="tag">${Object.keys(save.dailySolved).length} casos diarios</span></div>${kinds.length?`<p>${kinds.map(([k,v])=>`${esc(k)}: <strong>${v}</strong>`).join(' · ')}</p>`:''}</article></section><div class="section-title"><h2>Medallas</h2><p>${Object.keys(save.achievements).length}/${achievements.length}</p></div><section class="grid">${achievements.map(a=>{const on=!!save.achievements[a.id];return `<article class="card half achievement ${on?'':'locked'}"><div class="medal">${on?'🏅':'🔒'}</div><div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></article>`;}).join('')}</section><div class="section-title"><h2>Datos</h2><p>Guardado local automático</p></div><article class="card"><p>La partida se guarda en este navegador después de cada acción. No necesitas cuenta ni servidor.</p><div class="btn-row"><button class="btn ghost" data-action="export-save">Exportar partida</button><button class="btn ghost" data-action="import-save">Importar</button><button class="btn danger" data-action="reset-save">Borrar partida</button></div><input id="import-file" type="file" accept="application/json" hidden></article>`;
 }
 
 function render() {
@@ -772,18 +820,19 @@ function cycleMark(id){const ac=activeCase();if(!ac)return;const cur=ac.marks[id
 function accuse(){
   const ac=activeCase();if(!ac||ac.solved)return;
   const id=$('#accuse-select')?.value; const method=$('#method-select')?.value; const motive=$('#motive-select')?.value;
-  if(!id||!method||!motive){showToast('Completa responsable, método y motivo antes de presentar la reconstrucción.');return;}
+  ac.resolutionDraft={culpritId:id||'',method:method||'',motive:motive||''};
+  if(!id||!method||!motive){persist();showToast('Completa persona responsable, método y motivo antes de comprobar la teoría.');return;}
   const checks=[id===ac.caseData.culpritId,method===ac.caseData.method,motive===ac.caseData.motive];
   const correctCount=checks.filter(Boolean).length;
   if(correctCount===3){ac.lastAttempt={correctCount:3};closeModal();solveCase(ac);return;}
   ac.lastAttempt={correctCount,at:Date.now()}; ac.wrongCount++; ac.focus=Math.max(0,ac.focus-1); save.wrongAccusations++;
-  if(ac.focus===0){ac.revealed=ac.caseData.clues.map(c=>c.id);showToast(`${correctCount}/3 encajan. Sin foco: he abierto todas las pruebas para que puedas reconstruirlo.`);} else showToast(`${correctCount}/3 encajan. Te quedan ${ac.focus} puntos de foco.`);
+  if(ac.focus===0){ac.revealed=ac.caseData.clues.map(c=>c.id);showToast(`${correctCount}/3 correctas. Se agotó tu margen: he abierto todas las pruebas restantes como ayuda.`);} else showToast(`${correctCount}/3 correctas. Te quedan ${ac.focus} puntos de margen antes de recibir ayuda.`);
   persist();renderCase();openResolution();
 }
 function solveCase(ac){
   const c=ac.caseData; const already=ac.replay || (c.isDaily && !!save.dailySolved[c.dateKey]);
   const reward=already?0:rewardForResult(c,ac.wrongCount,ac.revealed.length);
-  ac.solved=true; ac.reward=reward; ac.finishedAt=Date.now();
+  ac.solved=true; ac.reward=reward; ac.resolutionDraft={culpritId:'',method:'',motive:''}; ac.finishedAt=Date.now();
   if(!already){
     save.coins+=reward; save.reputation+=reward; save.solved++; if(ac.wrongCount===0){save.perfect++;}
     save.statsByKind[c.kind]=(save.statsByKind[c.kind]||0)+1;
@@ -793,17 +842,18 @@ function solveCase(ac){
   persist();renderCase();window.scrollTo({top:0,behavior:'smooth'});
 }
 async function shareResult(){const ac=activeCase();if(!ac?.solved)return;const c=ac.caseData;const text=`🔎 Misterios de Bramblewick\n${c.title}\n✅ Caso reconstruido: ${c.solution.culpritName} · ${c.solution.method} · ${c.solution.motive}\n${ac.wrongCount} intento${ac.wrongCount===1?'':'s'} fallido${ac.wrongCount===1?'':'s'} · ${ac.revealed.length}/${c.clues.length} pruebas abiertas.`;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);showToast('Resultado copiado.');}}catch{} }
-function buyDecor(id){const x=catalog.find(d=>d.id===id);if(!x||save.ownedDecor.includes(id))return;if(save.coins<x.price){showToast('No tienes suficientes monedas.');return;}save.coins-=x.price;save.ownedDecor.push(id);save.equippedDecor.push(id);checkAchievements(save);persist();renderOffice();}
+function buyDecor(id){const x=catalog.find(d=>d.id===id);if(!x||save.ownedDecor.includes(id))return;if(save.coins<x.price){showToast('No tienes suficientes monedas.');return;}save.coins-=x.price;save.ownedDecor.push(id);if(save.equippedDecor.length<6)save.equippedDecor.push(id);else showToast('Objeto comprado y guardado: ya tienes 6 decoraciones colocadas.');checkAchievements(save);persist();renderOffice();}
 function toggleDecor(id){if(!save.ownedDecor.includes(id))return;const on=save.equippedDecor.includes(id);if(on)save.equippedDecor=save.equippedDecor.filter(x=>x!==id);else{if(save.equippedDecor.length>=6){showToast('La oficina admite hasta 6 objetos colocados.');return;}save.equippedDecor.push(id);}persist();renderOffice();}
 function exportSave(){const blob=new Blob([JSON.stringify(save,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bramblewick-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function importSave(){const input=$('#import-file');if(!input)return;input.value='';input.click();input.onchange=()=>{const file=input.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const parsed=normalizeSave(JSON.parse(r.result));if(parsed.activeCase?.caseData&&!verifyCase(parsed.activeCase.caseData).ok)throw new Error('Caso activo inválido');save=parsed;persist();showToast('Partida importada.');render();}catch{showToast('Ese archivo no parece una partida válida.');}};r.readAsText(file);};}
 function resetSave(){if(!confirm('¿Borrar toda la partida local? Esta acción no se puede deshacer.'))return;save=defaultSave();persist();setRoute('home');showToast('Partida nueva creada.');}
 
-function openHelp(){modalRoot.innerHTML=`<div class="modal-backdrop" data-action="close-modal"><div class="modal" onclick="event.stopPropagation()"><h2>Cómo investigar</h2><p>1. Revisa a los sospechosos y sus datos objetivos.</p><p>2. Abre pruebas y cruza sus condiciones con la cronología.</p><p>3. Marca personas como sospechosas o descartadas.</p><p>4. Cuando tengas una teoría, reconstruye <strong>responsable + método + motivo</strong>. Las tres piezas deben encajar.</p><p><strong>Importante:</strong> los dailies no crean racha. Si no juegas hoy, el caso queda en el archivo.</p><button class="btn" data-action="close-modal">Entendido</button></div></div>`;}
+function openHelp(){modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="Cómo jugar"><div class="modal-title-row"><h2>Cómo investigar</h2><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><p><strong>1. Personas.</strong> Compara el objeto que llevaba cada una, sus llaves o credenciales y los rastros asociados. Entrevistar revela su vínculo con el asunto y la intensidad de su interés.</p><p><strong>2. Pruebas.</strong> Cada prueba añade una condición real: lugar, recorrido, acceso, rastro, perfil, método o motivo. Ninguna pista individual está pensada para resolver todo el caso.</p><p><strong>3. Cronología.</strong> Son movimientos verificados. Úsalos para comprobar quién podía estar donde indican las pruebas.</p><p><strong>4. Cuaderno.</strong> Marca personas a vigilar o descártalas. Tus marcas no cambian la solución: son solo tus notas.</p><p><strong>5. Reconstrucción.</strong> Para cerrar el expediente debes acertar persona responsable + método + motivo. Un fallo reduce el margen de error; al agotarlo se abren las pruebas restantes como ayuda, pero puedes seguir jugando.</p><p><strong>Casos diarios:</strong> no hay racha ni penalización. Si hoy no juegas, el expediente seguirá disponible en el archivo.</p><button class="btn" data-action="close-modal">Entendido</button></div></div>`;}
 function closeModal(){modalRoot.innerHTML='';}
 
 document.addEventListener('click',e=>{
-  const btn=e.target.closest('[data-route],[data-action],[data-case-tab]');if(!btn)return;
+  if(e.target?.classList?.contains('modal-backdrop')){closeModal();return;}
+  const btn=e.target.closest?.('[data-route],[data-action],[data-case-tab]');if(!btn)return;
   if(btn.dataset.route){setRoute(btn.dataset.route);return;}
   if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();return;}
   const a=btn.dataset.action;

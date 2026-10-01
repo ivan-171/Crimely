@@ -4,6 +4,18 @@ import {
   normalizeSave, rewardForResult, levelFromReputation, dailyArchiveKeys
 } from './engine.js';
 
+
+const METHOD_COMPAT = {
+  Robo:new Set(['una llave copiada','un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una puerta dejada sin cerrar','una sustitución preparada de antemano']),
+  Desaparición:new Set(['una llave copiada','un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un intercambio de paquetes','una puerta dejada sin cerrar','una sustitución preparada de antemano']),
+  Sabotaje:new Set(['un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una manipulación durante una revisión','una herramienta escondida cerca','una puerta dejada sin cerrar']),
+  Daños:new Set(['un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una manipulación durante una revisión','una herramienta escondida cerca','una puerta dejada sin cerrar']),
+  Manipulación:new Set(['un acceso de servicio','una nota falsa','un cambio de etiquetas','una distracción durante el evento','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','una manipulación durante una revisión']),
+  Intercambio:new Set(['una nota falsa','un cambio de etiquetas','una distracción durante el evento','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un acceso de servicio','un escondite preparado']),
+  Falsificación:new Set(['una nota falsa','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un documento rehecho','un acceso de servicio','una distracción durante el evento','una manipulación durante una revisión']),
+  Fraude:new Set(['una nota falsa','un cambio de etiquetas','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un documento rehecho','un acceso de servicio','una distracción durante el evento'])
+};
+
 let signatures = new Set();
 let collisions = 0;
 for (const mode of ['quick','standard','long']) {
@@ -14,6 +26,9 @@ for (const mode of ['quick','standard','long']) {
     assert.equal(c.suspects.length, mode==='quick'?4:mode==='standard'?5:7);
     assert.ok(c.clues.length>=6);
     assert.ok(c.solution.culpritName.length>0);
+    assert.ok(METHOD_COMPAT[c.kind]?.has(c.method),`method ${c.method} should fit ${c.kind}`);
+    assert.ok(c.clues.every(x=>x.text.length>=35),'clue text should be explanatory, not a terse label');
+    assert.ok(!c.clues.some(x=>['Perfil','Objeto decisivo'].includes(x.label)),'artificial legacy clue labels must not return');
     assert.equal(c.methodOptions.length,4);
     assert.equal(c.motiveOptions.length,4);
     assert.equal(c.methodOptions.filter(x=>x===c.method).length,1);
@@ -61,3 +76,10 @@ assert.equal(dailyArchiveKeys(30).length,30);
 console.log(`PASS: 15,000 procedural cases validated; ${signatures.size} unique signatures; ${collisions} exact signature collisions.`);
 console.log(`PASS: ${daily.size} consecutive deterministic daily cases checked across 2026-2036 with zero exact repeats.`);
 console.log('PASS: save normalization, deterministic generation, 3-part reconstruction options/evidence, rewards, levels, archive helpers.');
+
+
+// Regression guard: modal content must not stop bubbling, because actions are delegated on document.
+const gameSource = await (await import('node:fs/promises')).readFile(new URL('./game.js', import.meta.url), 'utf8');
+assert.ok(!gameSource.includes('event.stopPropagation()'), 'modal must not swallow delegated button clicks');
+assert.match(gameSource, /classList\?\.contains\('modal-backdrop'\)/, 'backdrop click should close without blocking inner controls');
+console.log('PASS: modal event-delegation regression guard.');

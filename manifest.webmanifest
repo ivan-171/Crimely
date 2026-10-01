@@ -6,7 +6,7 @@
   "background_color": "#f7f1e3",
   "theme_color": "#496a59",
   "lang": "es",
-  "description": "Casos cozy de deducción con dailies, archivo y una oficina de detective.",
+  "description": "Misterios de deducción con casos diarios, archivo y una oficina de detective.",
   "icons": [
     {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
     {"src":"icon-512.png","sizes":"512x512","type":"image/png"}

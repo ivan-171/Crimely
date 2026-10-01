@@ -5,11 +5,11 @@ Juego web cozy de deducción pensado para sesiones de 5–35 minutos. No tiene b
 ## Qué incluye
 
 - **Caso diario determinista**: una fecha siempre produce el mismo expediente.
-- **Archivo por fecha sin caducidad**: abre cualquier daily anterior; no hay rachas ni castigo por saltarse días.
+- **Archivo por fecha sin caducidad**: abre cualquier caso diario anterior; no hay rachas ni castigo por saltarse días.
 - **Casos infinitos** en tres tamaños: rápido, normal y largo.
 - **45 tipos de incidente narrativo** combinados con escenas, sospechosos, motivos, métodos, objetos y recorridos procedurales.
 - **Motor procedural validado**: cada caso se genera con una única solución lógica según el conjunto completo de pistas.
-- Sospechosos con profesión, objeto, acceso, rastro, motivo y cronología.
+- Personas sospechosas con actividad, objeto, acceso, rastro, contexto de entrevista y cronología.
 - Pistas revelables, entrevistas, marcas personales y **reconstrucción final en 3 partes: responsable + método + motivo**. Un intento incorrecto informa solo de cuántas piezas encajan, no de cuáles.
 - Economía ligera, reputación, niveles, estadísticas, medallas y decoración de oficina.
 - Guardado automático tras cada acción.
@@ -46,7 +46,7 @@ Requiere Node 18+.
 npm test
 ```
 
-La suite incluida genera y valida **15.000 casos procedurales** (5.000 por modo), comprueba unicidad lógica, determinismo y colisiones de firmas; además valida **4.018 dailies consecutivos entre 2026 y 2036 sin repeticiones exactas**. `smoke-ui.mjs` prueba arranque, navegación, creación de caso, autosave, pista, entrevista, que **acertar solo al culpable no resuelva el caso**, reconstrucción completa y recompensa.
+La suite incluida genera y valida **15.000 casos procedurales** (5.000 por modo), comprueba unicidad lógica, determinismo y colisiones de firmas; además valida **4.018 casos diarios consecutivos entre 2026 y 2036 sin repeticiones exactas**. `smoke-ui.mjs` prueba arranque, navegación, creación de caso, autosave, pista, entrevista, que **acertar solo al culpable no resuelva el caso**, reconstrucción completa y recompensa.
 
 ## Estructura
 
@@ -64,7 +64,7 @@ La suite incluida genera y valida **15.000 casos procedurales** (5.000 por modo)
 
 Los casos parten de una semilla numérica. El motor construye sospechosos, cronologías, atributos y un culpable; después genera predicados de pista compatibles con ese culpable. Los accesos, rastros y recorridos tienen coincidencias deliberadas para que ninguna pista aislada identifique por sí sola al culpable. El motor selecciona un conjunto cuya intersección deja exactamente una solución y `verifyCase()` vuelve a resolver el expediente automáticamente antes de considerarlo válido.
 
-Los dailies usan una semilla derivada de `fecha + versión fija del generador`, así que una actualización de interfaz o reglas de resolución no cambia retrospectivamente el caso de una fecha. Los casos libres usan un contador persistente; al crear uno nuevo avanza al siguiente seed.
+Los casos diarios usan una semilla derivada de `fecha + versión fija del generador`, así que una actualización de interfaz o reglas de resolución no cambia retrospectivamente el caso de una fecha. Los casos libres usan un contador persistente; al crear uno nuevo avanza al siguiente seed.
 
 ## Guardado
 
@@ -81,3 +81,15 @@ Todo se guarda localmente en el navegador. Si se borran los datos de Safari/Chro
 Esta versión también funciona haciendo doble clic en `index.html` (`file://`). La interfaz usa `app.js`, un bundle sin imports de módulos, precisamente para evitar el bloqueo de JavaScript que algunos navegadores aplican a módulos locales.
 
 Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa además la PWA/service worker.
+
+
+## Cambios de la v1.2.0
+
+- Corregido el sistema de modales: los botones de cerrar y comprobar la reconstrucción vuelven a responder correctamente en móvil y escritorio.
+- La reconstrucción conserva tus selecciones tras un intento fallido.
+- Textos y etiquetas reescritos para explicar mejor qué significa cada dato del expediente.
+- Los oficios se muestran con descripciones neutrales y más naturales en español.
+- Eliminadas pistas demasiado artificiales (por ejemplo, deducir por la longitud del nombre del oficio).
+- Métodos y motivos ahora se eligen según el tipo de caso para evitar combinaciones narrativamente absurdas.
+- Resultado final ampliado con explicación de por qué encajan responsable, método y motivo.
+- Mejoras de accesibilidad táctil y de lectura en la hoja de resolución móvil.

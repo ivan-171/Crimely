@@ -1,4 +1,4 @@
-export const GAME_VERSION = '1.1.1';
+export const GAME_VERSION = '1.2.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -42,15 +42,15 @@ const LAST_NAMES = [
   'Alder','Bell','Briar','Cobb','Dove','Everly','Finch','Fox','Graves','Green','Hawthorne','Holloway','Keen','Lake','Marsh','Mills','Moon','Morrow','North','Page','Pike','Quill','Reed','Rosewood','Sage','Snow','Stone','Thorne','Vale','Wells','West','Wilde','Willow','Wood','Wren','Yarrow'
 ];
 const ROLES = [
-  'bibliotecaria','panadero','jardinera','relojero','cartero','pintora','maestra','anticuario','violinista','florista','cocinera','fotógrafo','librera','sombrerera','guardabosques','periodista','ceramista','barista','costurera','boticario','conserje','historiadora','apicultora','ebanista','pastelera','músico','veterinaria','archivero','ilustradora','guía local','tendera','restauradora'
+  'trabaja en la biblioteca','trabaja en la panadería','cuida los jardines','repara relojes','reparte el correo','pinta y restaura','da clases','vende antigüedades','toca el violín','trabaja en la floristería','cocina en el hotel','hace fotografía','trabaja en la librería','confecciona sombreros','cuida el bosque','trabaja en prensa','hace cerámica','trabaja en el café','trabaja en costura','trabaja en la botica','cuida el edificio','investiga la historia local','cuida colmenas','trabaja la madera','hace pastelería','trabaja con música','cuida animales','trabaja en el archivo','ilustra libros','hace visitas guiadas','atiende una tienda','restaura obras'
 ];
-const PERSONALITIES = ['metódica','impulsivo','reservada','encantador','curiosa','competitiva','sereno','despistada','perfeccionista','sociable','prudente','dramática','observador','tozuda','amable','ambicioso'];
+const PERSONALITIES = ['perfil metódico','perfil impulsivo','perfil reservado','perfil encantador','perfil curioso','perfil competitivo','perfil sereno','perfil despistado','perfil perfeccionista','perfil sociable','perfil prudente','perfil dramático','perfil observador','perfil tozudo','perfil amable','perfil ambicioso'];
 const ACCESS = ['llave maestra','pase del ayuntamiento','llave de servicio','credencial del museo','código del almacén','permiso de archivo','llave del invernadero','pase de mantenimiento','llave de la estación','tarjeta del hotel'];
 const ITEMS = ['paraguas rojo','guantes verdes','cuaderno azul','broche de plata','bufanda amarilla','linterna pequeña','cámara antigua','termo de té','cesta de mimbre','reloj de bolsillo','bolsa de tela','sombrero marrón','pluma estilográfica','caja de cerillas','llavero de gato','pañuelo violeta'];
 const TRACES = ['polen de lavanda','harina fina','barro rojizo','pintura azul','hilo dorado','serrín de roble','ceniza de chimenea','tiza blanca','hojas de helecho','purpurina plateada','cera de vela','arena húmeda'];
 const LOCATIONS = ['Biblioteca','Jardín de Invierno','Café Bellota','Estación','Museo Local','Invernadero','Ayuntamiento','Tienda de Antigüedades','Plaza del Reloj','Panadería','Casa del Lago','Galería','Archivo Municipal','Hotel Mirlo','Taller del Relojero','Mercado Cubierto','Teatro','Puente Viejo','Parque de los Sauces','Salón de Té'];
 const MOTIVES = ['ocultar una deuda','evitar que saliera a la luz un secreto','ganar un concurso local','recuperar algo que consideraba suyo','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','quedarse con un puesto codiciado','vengarse por una humillación','evitar que cancelaran un proyecto'];
-const METHODS = ['una llave copiada','un acceso de servicio','una nota falsa','un cambio de etiquetas','una distracción durante el evento','un escondite preparado','una coartada fabricada','un intercambio de paquetes','un corte de luz oportuno','una puerta dejada sin cerrar'];
+const METHODS = ['una llave copiada','un acceso de servicio','una nota falsa','un cambio de etiquetas','una distracción durante el evento','un escondite preparado','una coartada fabricada','un intercambio de paquetes','un corte de luz oportuno','una puerta dejada sin cerrar','una sustitución preparada de antemano','una manipulación durante una revisión','un documento rehecho','una herramienta escondida cerca'];
 
 const METHOD_EVIDENCE = {
   'una llave copiada':'La cerradura no fue forzada, pero el cilindro conserva microarañazos recientes compatibles con una copia imperfecta de la llave.',
@@ -62,7 +62,11 @@ const METHOD_EVIDENCE = {
   'una coartada fabricada':'Un recibo que parecía situar a alguien lejos de la escena fue emitido a una hora distinta de la que figura impresa.',
   'un intercambio de paquetes':'Dos envoltorios de peso parecido muestran cierres abiertos y rehechos en direcciones opuestas, como si sus contenidos hubieran cambiado de lugar.',
   'un corte de luz oportuno':'El cuadro eléctrico no falló: una palanca fue bajada manualmente y vuelta a subir pocos minutos después.',
-  'una puerta dejada sin cerrar':'El pestillo funciona correctamente, pero quedó colocado deliberadamente en una posición que impedía que la puerta cerrara del todo.'
+  'una puerta dejada sin cerrar':'El pestillo funciona correctamente, pero quedó colocado deliberadamente en una posición que impedía que la puerta cerrara del todo.',
+  'una sustitución preparada de antemano':'Las marcas de embalaje y colocación indican que el reemplazo ya estaba preparado antes del momento del incidente y solo tuvo que intercambiarse.',
+  'una manipulación durante una revisión':'El objeto fue alterado en una intervención breve que podía confundirse con una comprobación rutinaria o una revisión normal.',
+  'un documento rehecho':'El soporte original fue reemplazado por una copia rehecha con materiales correctos, pero pequeños detalles de impresión delatan la sustitución.',
+  'una herramienta escondida cerca':'A pocos metros apareció una herramienta compatible con la alteración, colocada en un escondite fácil de recuperar y abandonar sin llamar la atención.'
 };
 
 const MOTIVE_EVIDENCE = {
@@ -80,52 +84,88 @@ const MOTIVE_EVIDENCE = {
   'evitar que cancelaran un proyecto':'La desaparición o manipulación beneficiaba directamente a un proyecto amenazado con ser suspendido al día siguiente.'
 };
 
+
+const METHODS_BY_KIND = {
+  'Robo':['una llave copiada','un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una puerta dejada sin cerrar','una sustitución preparada de antemano'],
+  'Desaparición':['una llave copiada','un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un intercambio de paquetes','una puerta dejada sin cerrar','una sustitución preparada de antemano'],
+  'Sabotaje':['un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una manipulación durante una revisión','una herramienta escondida cerca','una puerta dejada sin cerrar'],
+  'Daños':['un acceso de servicio','una distracción durante el evento','un escondite preparado','una coartada fabricada','un corte de luz oportuno','una manipulación durante una revisión','una herramienta escondida cerca','una puerta dejada sin cerrar'],
+  'Manipulación':['un acceso de servicio','una nota falsa','un cambio de etiquetas','una distracción durante el evento','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','una manipulación durante una revisión'],
+  'Intercambio':['una nota falsa','un cambio de etiquetas','una distracción durante el evento','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un acceso de servicio','un escondite preparado'],
+  'Falsificación':['una nota falsa','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un documento rehecho','un acceso de servicio','una distracción durante el evento','una manipulación durante una revisión'],
+  'Fraude':['una nota falsa','un cambio de etiquetas','una coartada fabricada','un intercambio de paquetes','una sustitución preparada de antemano','un documento rehecho','un acceso de servicio','una distracción durante el evento']
+};
+const MOTIVES_BY_KIND = {
+  'Robo':['ocultar una deuda','evitar que saliera a la luz un secreto','recuperar algo que consideraba suyo','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','vengarse por una humillación'],
+  'Desaparición':['evitar que saliera a la luz un secreto','recuperar algo que consideraba suyo','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','vengarse por una humillación'],
+  'Sabotaje':['ganar un concurso local','proteger a una amistad','evitar una sanción','cubrir un error profesional','quedarse con un puesto codiciado','vengarse por una humillación','evitar que cancelaran un proyecto','evitar que saliera a la luz un secreto'],
+  'Daños':['proteger a una amistad','evitar una sanción','cubrir un error profesional','quedarse con un puesto codiciado','vengarse por una humillación','evitar que cancelaran un proyecto','evitar que saliera a la luz un secreto','ganar un concurso local'],
+  'Manipulación':['evitar que saliera a la luz un secreto','ganar un concurso local','impedir una venta','proteger a una amistad','evitar una sanción','cubrir un error profesional','quedarse con un puesto codiciado','evitar que cancelaran un proyecto'],
+  'Intercambio':['recuperar algo que consideraba suyo','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','vengarse por una humillación','evitar que saliera a la luz un secreto'],
+  'Falsificación':['ocultar una deuda','evitar que saliera a la luz un secreto','impedir una venta','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','vengarse por una humillación'],
+  'Fraude':['ocultar una deuda','evitar que saliera a la luz un secreto','ganar un concurso local','proteger a una amistad','evitar una sanción','conseguir dinero rápido','cubrir un error profesional','quedarse con un puesto codiciado']
+};
+function compatibleMethods(kind){ return METHODS_BY_KIND[kind] || METHODS; }
+function compatibleMotives(kind){ return MOTIVES_BY_KIND[kind] || MOTIVES; }
+function roleGroup(role){
+  if (/biblioteca|librería|archivo|historia|prensa|ilustra|visitas/.test(role)) return 'cultura, información o archivo';
+  if (/panadería|cocina|café|pastelería|tienda|floristería|antigüedades/.test(role)) return 'comercio o atención al público';
+  if (/jardines|bosque|colmenas|animales/.test(role)) return 'naturaleza o cuidado';
+  if (/relojes|restaura|cerámica|costura|madera|sombreros|pinta/.test(role)) return 'oficio manual o artesanal';
+  return 'servicios y vida del pueblo';
+}
+function itemCategory(item){
+  if (/guantes|bufanda|sombrero|pañuelo/.test(item)) return 'prenda o accesorio';
+  if (/cuaderno|pluma|cámara|reloj|linterna/.test(item)) return 'herramienta u objeto de trabajo';
+  return 'objeto personal';
+}
+
 const CASE_TEMPLATES = [
   { id:'necklace', kind:'Robo', title:'El collar desaparecido', object:'un collar de zafiros', intro:'Durante una recepción tranquila, una pieza prestada desapareció de una vitrina cerrada.', scenePool:['Museo Local','Hotel Mirlo','Galería'], stakes:'La pieza debe recuperarse antes de que llegue la aseguradora.' },
   { id:'recipe', kind:'Sabotaje', title:'La receta cambiada', object:'la receta del concurso', intro:'La receta favorita del pueblo apareció alterada justo antes de la final gastronómica.', scenePool:['Panadería','Mercado Cubierto','Café Bellota'], stakes:'Si no se descubre quién la cambió, el concurso tendrá que cancelarse.' },
   { id:'letter', kind:'Falsificación', title:'La carta imposible', object:'una carta histórica', intro:'Una carta recién hallada podría reescribir la historia local, pero alguien parece haberla falsificado.', scenePool:['Archivo Municipal','Biblioteca','Museo Local'], stakes:'El ayuntamiento necesita una respuesta antes de exhibirla.' },
   { id:'parcel', kind:'Intercambio', title:'El paquete equivocado', object:'un paquete sellado', intro:'Un paquete importante cambió de manos durante una mañana caótica en la estación.', scenePool:['Estación','Hotel Mirlo','Mercado Cubierto'], stakes:'Dentro hay algo que debe llegar hoy a su destinatario.' },
   { id:'painting', kind:'Daños', title:'El cuadro arruinado', object:'un cuadro recién restaurado', intro:'Una obra preparada para la inauguración apareció manchada horas antes de abrir la exposición.', scenePool:['Galería','Museo Local','Taller del Relojero'], stakes:'La exposición abre esta noche.' },
-  { id:'trophy', kind:'Robo', title:'El trofeo de otoño', object:'el trofeo del festival', intro:'El trofeo del festival desapareció de la sala de actos cuando todos estaban ocupados con los preparativos.', scenePool:['Ayuntamiento','Teatro','Plaza del Reloj'], stakes:'La ceremonia empieza en unas horas.' },
+  { id:'trophy', kind:'Robo', title:'El trofeo desaparecido', object:'el trofeo del festival', intro:'El trofeo del festival desapareció de la sala de actos cuando todos estaban ocupados con los preparativos.', scenePool:['Ayuntamiento','Teatro','Plaza del Reloj'], stakes:'La ceremonia empieza en unas horas.' },
   { id:'garden', kind:'Sabotaje', title:'Las rosas cortadas', object:'las rosas del concurso', intro:'La colección favorita del jurado amaneció arruinada justo antes de la visita oficial.', scenePool:['Jardín de Invierno','Invernadero','Parque de los Sauces'], stakes:'El concurso floral depende de encontrar al responsable.' },
   { id:'clock', kind:'Sabotaje', title:'El reloj detenido', object:'el mecanismo del reloj', intro:'El gran reloj de la plaza se detuvo exactamente antes de un acto importante. No fue una avería.', scenePool:['Plaza del Reloj','Taller del Relojero','Ayuntamiento'], stakes:'Sin el reloj, el evento no puede comenzar con normalidad.' },
   { id:'book', kind:'Desaparición', title:'El manuscrito perdido', object:'un manuscrito único', intro:'Un manuscrito reservado desapareció de una sala en la que solo entraron unas pocas personas.', scenePool:['Biblioteca','Archivo Municipal','Casa del Lago'], stakes:'La autora llega mañana para consultarlo.' },
   { id:'cat', kind:'Desaparición', title:'El gato del hotel', object:'el gato residente', intro:'El célebre gato del hotel desapareció durante una jornada llena de huéspedes y recados.', scenePool:['Hotel Mirlo','Parque de los Sauces','Estación'], stakes:'Todo Bramblewick está preguntando por él.' },
   { id:'tea', kind:'Manipulación', title:'La mezcla de té cambiada', object:'una mezcla exclusiva', intro:'La mezcla especial del salón de té fue sustituida por otra justo antes de una degustación.', scenePool:['Salón de Té','Mercado Cubierto','Jardín de Invierno'], stakes:'La degustación es esta tarde.' },
-  { id:'bell', kind:'Robo', title:'La campana de plata', object:'una campana ceremonial', intro:'La pequeña campana que abre el festival ha desaparecido de un armario cerrado.', scenePool:['Ayuntamiento','Teatro','Plaza del Reloj'], stakes:'Sin ella no puede comenzar la ceremonia.' },
-  { id:'prize', kind:'Fraude', title:'El sobre del jurado', object:'las puntuaciones del jurado', intro:'Alguien sustituyó el sobre con las puntuaciones antes de anunciar el resultado.', scenePool:['Teatro','Ayuntamiento','Galería'], stakes:'El resultado del certamen está en duda.' },
-  { id:'map', kind:'Robo', title:'El mapa del fundador', object:'un mapa antiguo', intro:'Un mapa del fundador de Bramblewick desapareció durante una visita privada.', scenePool:['Museo Local','Biblioteca','Casa del Lago'], stakes:'Puede contener la localización de una pieza histórica.' },
+  { id:'bell', kind:'Robo', title:'La campana de plata desaparecida', object:'una campana ceremonial', intro:'La pequeña campana que abre el festival ha desaparecido de un armario cerrado.', scenePool:['Ayuntamiento','Teatro','Plaza del Reloj'], stakes:'Sin ella no puede comenzar la ceremonia.' },
+  { id:'prize', kind:'Fraude', title:'El sobre del jurado manipulado', object:'las puntuaciones del jurado', intro:'Alguien sustituyó el sobre con las puntuaciones antes de anunciar el resultado.', scenePool:['Teatro','Ayuntamiento','Galería'], stakes:'El resultado del certamen está en duda.' },
+  { id:'map', kind:'Robo', title:'El mapa del fundador desaparecido', object:'un mapa antiguo', intro:'Un mapa del fundador de Bramblewick desapareció durante una visita privada.', scenePool:['Museo Local','Biblioteca','Casa del Lago'], stakes:'Puede contener la localización de una pieza histórica.' },
   { id:'pastry', kind:'Sabotaje', title:'Los pasteles salados', object:'la bandeja del concurso', intro:'La bandeja estrella del concurso fue alterada con sal minutos antes de presentarla.', scenePool:['Panadería','Café Bellota','Mercado Cubierto'], stakes:'La pastelera necesita limpiar su nombre.' },
   { id:'lanterns', kind:'Sabotaje', title:'Las linternas apagadas', object:'las linternas del desfile', intro:'Alguien manipuló las linternas preparadas para el desfile nocturno y varias dejaron de funcionar.', scenePool:['Plaza del Reloj','Teatro','Ayuntamiento'], stakes:'El desfile empieza al caer la tarde.' },
   { id:'photo', kind:'Falsificación', title:'La fotografía retocada', object:'una fotografía histórica', intro:'Una fotografía presentada como prueba de un viejo suceso contiene una alteración deliberada.', scenePool:['Galería','Archivo Municipal','Museo Local'], stakes:'La imagen iba a publicarse en el periódico local.' },
-  { id:'seeds', kind:'Robo', title:'Las semillas premiadas', object:'un sobre de semillas raras', intro:'Un sobre con semillas de concurso desapareció del invernadero sin forzar ninguna puerta.', scenePool:['Invernadero','Jardín de Invierno','Mercado Cubierto'], stakes:'La siembra debe hacerse esta misma semana.' },
+  { id:'seeds', kind:'Robo', title:'Las semillas premiadas desaparecidas', object:'un sobre de semillas raras', intro:'Un sobre con semillas de concurso desapareció del invernadero sin forzar ninguna puerta.', scenePool:['Invernadero','Jardín de Invierno','Mercado Cubierto'], stakes:'La siembra debe hacerse esta misma semana.' },
   { id:'violin', kind:'Sabotaje', title:'La cuerda cortada', object:'un violín de concierto', intro:'Una cuerda fue cortada a propósito poco antes del recital del pueblo.', scenePool:['Teatro','Hotel Mirlo','Casa del Lago'], stakes:'El recital empieza en pocas horas.' },
   { id:'raffle', kind:'Fraude', title:'La papeleta duplicada', object:'la papeleta ganadora', intro:'Han aparecido dos papeletas con el mismo número ganador en la rifa benéfica.', scenePool:['Ayuntamiento','Mercado Cubierto','Plaza del Reloj'], stakes:'El premio no puede entregarse hasta aclararlo.' },
-  { id:'keys', kind:'Desaparición', title:'El manojo de llaves', object:'las llaves de servicio', intro:'El manojo que abre varias dependencias públicas desapareció durante el cambio de turno.', scenePool:['Ayuntamiento','Hotel Mirlo','Museo Local'], stakes:'Varias salas deben abrir antes del siguiente evento.' },
+  { id:'keys', kind:'Desaparición', title:'El manojo de llaves desaparecido', object:'las llaves de servicio', intro:'El manojo que abre varias dependencias públicas desapareció durante el cambio de turno.', scenePool:['Ayuntamiento','Hotel Mirlo','Museo Local'], stakes:'Varias salas deben abrir antes del siguiente evento.' },
   { id:'bookplate', kind:'Intercambio', title:'El libro cambiado', object:'una primera edición', intro:'Una primera edición fue sustituida por una copia casi idéntica en una estantería cerrada.', scenePool:['Biblioteca','Tienda de Antigüedades','Casa del Lago'], stakes:'La propietaria viene mañana a recogerla.' },
-  { id:'honey', kind:'Manipulación', title:'La miel etiquetada', object:'los tarros del concurso', intro:'Alguien cambió las etiquetas de varios tarros antes de que llegara el jurado.', scenePool:['Mercado Cubierto','Café Bellota','Ayuntamiento'], stakes:'La apicultora exige que se repita la clasificación.' },
+  { id:'honey', kind:'Manipulación', title:'Las etiquetas de la miel cambiadas', object:'los tarros del concurso', intro:'Alguien cambió las etiquetas de varios tarros antes de que llegara el jurado.', scenePool:['Mercado Cubierto','Café Bellota','Ayuntamiento'], stakes:'La apicultora exige que se repita la clasificación.' },
   { id:'timetable', kind:'Falsificación', title:'El horario alterado', object:'el horario de trenes', intro:'Un horario impreso fue modificado y provocó que varias personas llegaran al andén equivocado.', scenePool:['Estación','Hotel Mirlo','Café Bellota'], stakes:'Hay que saber si fue una broma o algo intencionado.' },
   { id:'mural', kind:'Daños', title:'El mural borrado', object:'el mural del festival', intro:'Una parte importante del mural comunitario apareció cubierta justo antes de su presentación.', scenePool:['Plaza del Reloj','Galería','Teatro'], stakes:'La inauguración es esta tarde.' },
-  { id:'medal', kind:'Robo', title:'La medalla del fundador', object:'una medalla conmemorativa', intro:'La medalla que preside la ceremonia anual desapareció de su caja.', scenePool:['Museo Local','Ayuntamiento','Archivo Municipal'], stakes:'La ceremonia no puede celebrarse sin ella.' },
-  { id:'menu', kind:'Intercambio', title:'El menú secreto', object:'el menú de degustación', intro:'Las hojas con el menú final fueron sustituidas por una versión antigua justo antes de abrir puertas.', scenePool:['Café Bellota','Hotel Mirlo','Salón de Té'], stakes:'El equipo necesita recuperar la versión correcta.' },
-  { id:'umbrella', kind:'Desaparición', title:'El paraguas de la alcaldesa', object:'un paraguas antiguo', intro:'Un paraguas muy reconocible desapareció durante una tarde de lluvia y reuniones.', scenePool:['Ayuntamiento','Café Bellota','Estación'], stakes:'No vale mucho dinero, pero tiene un enorme valor sentimental.' },
-  { id:'chess', kind:'Sabotaje', title:'La pieza de ajedrez', object:'la reina del tablero', intro:'La pieza principal del tablero ceremonial fue reemplazada por una imitación ligera.', scenePool:['Hotel Mirlo','Biblioteca','Salón de Té'], stakes:'La partida de exhibición empieza pronto.' },
+  { id:'medal', kind:'Robo', title:'La medalla del fundador desaparecida', object:'una medalla conmemorativa', intro:'La medalla que preside la ceremonia anual desapareció de su caja.', scenePool:['Museo Local','Ayuntamiento','Archivo Municipal'], stakes:'La ceremonia no puede celebrarse sin ella.' },
+  { id:'menu', kind:'Intercambio', title:'El menú de degustación cambiado', object:'el menú de degustación', intro:'Las hojas con el menú final fueron sustituidas por una versión antigua justo antes de abrir puertas.', scenePool:['Café Bellota','Hotel Mirlo','Salón de Té'], stakes:'El equipo necesita recuperar la versión correcta.' },
+  { id:'umbrella', kind:'Desaparición', title:'El paraguas desaparecido', object:'un paraguas antiguo', intro:'Un paraguas muy reconocible desapareció durante una tarde de lluvia y reuniones.', scenePool:['Ayuntamiento','Café Bellota','Estación'], stakes:'No vale mucho dinero, pero tiene un enorme valor sentimental.' },
+  { id:'chess', kind:'Sabotaje', title:'La reina de ajedrez sustituida', object:'la reina del tablero', intro:'La pieza principal del tablero ceremonial fue reemplazada por una imitación ligera.', scenePool:['Hotel Mirlo','Biblioteca','Salón de Té'], stakes:'La partida de exhibición empieza pronto.' },
   { id:'bellrope', kind:'Daños', title:'La cuerda de la campana', object:'la cuerda ceremonial', intro:'La cuerda apareció cortada con precisión durante los preparativos de la fiesta.', scenePool:['Plaza del Reloj','Ayuntamiento','Teatro'], stakes:'La campana marca oficialmente el inicio de las fiestas.' },
   { id:'ink', kind:'Manipulación', title:'La tinta equivocada', object:'el tintero de firmas', intro:'El tintero preparado para una firma oficial fue sustituido por uno de tinta borrable.', scenePool:['Ayuntamiento','Archivo Municipal','Hotel Mirlo'], stakes:'El documento debe firmarse hoy.' },
   { id:'ticket', kind:'Fraude', title:'La entrada número 27', object:'una entrada duplicada', intro:'Dos visitantes han llegado con entradas auténticas que comparten exactamente el mismo número.', scenePool:['Teatro','Museo Local','Galería'], stakes:'Solo uno de los registros puede ser correcto.' },
-  { id:'scarf', kind:'Desaparición', title:'La bufanda del escenario', object:'una bufanda de vestuario', intro:'Una pieza esencial del vestuario desapareció entre el ensayo y la función.', scenePool:['Teatro','Hotel Mirlo','Tienda de Antigüedades'], stakes:'La función empieza esta noche.' },
-  { id:'stamp', kind:'Robo', title:'El sello municipal', object:'el sello del ayuntamiento', intro:'El sello usado para validar documentos desapareció de un cajón que debía permanecer cerrado.', scenePool:['Ayuntamiento','Archivo Municipal','Biblioteca'], stakes:'Sin él no puede tramitarse una autorización urgente.' },
-  { id:'mapleaves', kind:'Sabotaje', title:'Las hojas del herbario', object:'un herbario centenario', intro:'Varias páginas del herbario fueron reordenadas y una muestra importante terminó dañada.', scenePool:['Biblioteca','Invernadero','Archivo Municipal'], stakes:'La colección iba a ser fotografiada mañana.' },
+  { id:'scarf', kind:'Desaparición', title:'La bufanda de vestuario desaparecida', object:'una bufanda de vestuario', intro:'Una pieza esencial del vestuario desapareció entre el ensayo y la función.', scenePool:['Teatro','Hotel Mirlo','Tienda de Antigüedades'], stakes:'La función empieza esta noche.' },
+  { id:'stamp', kind:'Robo', title:'El sello municipal desaparecido', object:'el sello del ayuntamiento', intro:'El sello usado para validar documentos desapareció de un cajón que debía permanecer cerrado.', scenePool:['Ayuntamiento','Archivo Municipal','Biblioteca'], stakes:'Sin él no puede tramitarse una autorización urgente.' },
+  { id:'mapleaves', kind:'Sabotaje', title:'El herbario saboteado', object:'un herbario centenario', intro:'Varias páginas del herbario fueron reordenadas y una muestra importante terminó dañada.', scenePool:['Biblioteca','Invernadero','Archivo Municipal'], stakes:'La colección iba a ser fotografiada mañana.' },
   { id:'phonograph', kind:'Daños', title:'El disco rayado', object:'una grabación histórica', intro:'La única copia reproducible de una grabación local apareció rayada de forma intencionada.', scenePool:['Museo Local','Tienda de Antigüedades','Casa del Lago'], stakes:'Iba a escucharse por primera vez en décadas.' },
   { id:'flowers', kind:'Intercambio', title:'El ramo equivocado', object:'el ramo de ceremonia', intro:'El ramo preparado para una ceremonia fue cambiado por otro casi idéntico con flores distintas.', scenePool:['Jardín de Invierno','Hotel Mirlo','Ayuntamiento'], stakes:'La persona que lo encargó insiste en recuperar el original.' },
-  { id:'notebook', kind:'Desaparición', title:'El cuaderno de campo', object:'un cuaderno de investigación', intro:'Un cuaderno lleno de observaciones desapareció después de una charla pública.', scenePool:['Biblioteca','Parque de los Sauces','Casa del Lago'], stakes:'Contiene meses de trabajo que no están copiados en ningún sitio.' },
+  { id:'notebook', kind:'Desaparición', title:'El cuaderno de campo desaparecido', object:'un cuaderno de investigación', intro:'Un cuaderno lleno de observaciones desapareció después de una charla pública.', scenePool:['Biblioteca','Parque de los Sauces','Casa del Lago'], stakes:'Contiene meses de trabajo que no están copiados en ningún sitio.' },
   { id:'cake', kind:'Sabotaje', title:'La tarta inclinada', object:'la tarta del festival', intro:'La estructura interna de la tarta fue manipulada para que cediera al moverla.', scenePool:['Panadería','Hotel Mirlo','Mercado Cubierto'], stakes:'La presentación es en menos de una hora.' },
   { id:'poster', kind:'Falsificación', title:'El cartel falso', object:'el cartel del festival', intro:'Un cartel con una hora equivocada apareció pegado por todo el centro del pueblo.', scenePool:['Plaza del Reloj','Estación','Mercado Cubierto'], stakes:'Si no se aclara rápido, media ciudad llegará tarde.' },
   { id:'coin', kind:'Intercambio', title:'La moneda sustituida', object:'una moneda antigua', intro:'Una moneda de una colección privada fue cambiada por una réplica muy convincente.', scenePool:['Tienda de Antigüedades','Museo Local','Hotel Mirlo'], stakes:'El dueño ha pedido una investigación discreta.' },
-  { id:'blueprint', kind:'Robo', title:'Los planos del puente', object:'unos planos antiguos', intro:'Un juego de planos desapareció del archivo antes de una revisión de conservación.', scenePool:['Archivo Municipal','Ayuntamiento','Puente Viejo'], stakes:'Los ingenieros los necesitan mañana por la mañana.' },
+  { id:'blueprint', kind:'Robo', title:'Los planos del puente desaparecidos', object:'unos planos antiguos', intro:'Un juego de planos desapareció del archivo antes de una revisión de conservación.', scenePool:['Archivo Municipal','Ayuntamiento','Puente Viejo'], stakes:'Los ingenieros los necesitan mañana por la mañana.' },
   { id:'tea-cup', kind:'Daños', title:'La taza agrietada', object:'una taza de porcelana', intro:'Una pieza de porcelana expuesta apareció agrietada tras una visita privada.', scenePool:['Salón de Té','Tienda de Antigüedades','Museo Local'], stakes:'La dueña quiere saber si fue accidente o sabotaje.' },
-  { id:'ledger', kind:'Falsificación', title:'El libro de cuentas', object:'un libro de cuentas', intro:'Varias cifras fueron modificadas a mano en un registro comercial del mercado.', scenePool:['Mercado Cubierto','Ayuntamiento','Café Bellota'], stakes:'El cierre de cuentas depende de saber quién hizo los cambios.' },
-  { id:'ribbon', kind:'Fraude', title:'La cinta ganadora', object:'la cinta del primer premio', intro:'La cinta del primer premio apareció antes de tiempo en un lugar donde nadie debía tener acceso.', scenePool:['Jardín de Invierno','Ayuntamiento','Mercado Cubierto'], stakes:'El jurado teme que alguien conociera el resultado.' }
+  { id:'ledger', kind:'Falsificación', title:'Las cuentas manipuladas', object:'un libro de cuentas', intro:'Varias cifras fueron modificadas a mano en un registro comercial del mercado.', scenePool:['Mercado Cubierto','Ayuntamiento','Café Bellota'], stakes:'El cierre de cuentas depende de saber quién hizo los cambios.' },
+  { id:'ribbon', kind:'Fraude', title:'La cinta ganadora filtrada', object:'la cinta del primer premio', intro:'La cinta del primer premio apareció antes de tiempo en un lugar donde nadie debía tener acceso.', scenePool:['Jardín de Invierno','Ayuntamiento','Mercado Cubierto'], stakes:'El jurado teme que alguien conociera el resultado.' }
 ];
 
 const DECOR = [
@@ -225,7 +265,7 @@ function buildSuspects(rng, count, scene, culpritIndex, times) {
       trace:traceAssignments[i],
       route,
       motiveStrength:int(rng,1,3),
-      relation:pick(rng,['amistad antigua','rivalidad reciente','relación profesional','vecindad cordial','desacuerdo pendiente','favor personal','conocidos del pueblo'])
+      relation:pick(rng,['amistad antigua con otra persona implicada','rivalidad reciente dentro del pueblo','relación profesional con el asunto','vecindad cordial con las personas afectadas','desacuerdo pendiente relacionado con el caso','favor personal que todavía estaba por devolver','conocidos del pueblo con trato frecuente'])
     });
   }
 
@@ -257,39 +297,31 @@ function makePredicatePool(caseData, culprit, suspects, rng) {
   const pool = [];
   const add = (key, label, text, test, weight=1) => pool.push({key,label,text,test,weight});
 
-  add('scene','Ubicación',`La persona responsable estuvo en **${scene}** a las **${crimeTime}**.`, s => s.route[crimeTime] === scene, 3);
+  add('scene','Presencia en el lugar',`Los registros sitúan a la persona responsable en **${scene}** a las **${crimeTime}**, justo dentro de la ventana del incidente.`, s => s.route[crimeTime] === scene, 3);
 
   const beforeTimes = Object.keys(culprit.route).filter(t=>t<crimeTime);
   const afterTimes = Object.keys(culprit.route).filter(t=>t>crimeTime);
   if (beforeTimes.length) {
     const t = pick(rng,beforeTimes); const loc = culprit.route[t];
-    add(`route-${t}`,'Recorrido',`Un testigo fiable vio a la persona responsable cerca de **${loc}** a las **${t}**.`, s=>s.route[t]===loc, 2);
+    add(`route-${t}`,'Movimiento anterior',`Un testigo fiable vio a la persona responsable cerca de **${loc}** a las **${t}**. Cruza ese dato con la cronología verificada.`, s=>s.route[t]===loc, 2);
   }
   if (afterTimes.length) {
     const t = pick(rng,afterTimes); const loc = culprit.route[t];
-    add(`route-${t}`,'Recorrido',`Poco después, la persona responsable pasó por **${loc}** alrededor de las **${t}**.`, s=>s.route[t]===loc, 2);
+    add(`route-${t}`,'Movimiento posterior',`Poco después del incidente, la persona responsable pasó por **${loc}** alrededor de las **${t}**.`, s=>s.route[t]===loc, 2);
   }
 
-  // Attribute clues, sometimes exact and sometimes grouped to avoid trivial single-clue solves.
-  const sameInitial = culprit.item.charAt(0).toLowerCase();
-  add('item-initial','Objeto',`Se encontró una fibra vinculada a un objeto cuyo nombre empieza por **${sameInitial.toUpperCase()}**.`, s=>s.item.charAt(0).toLowerCase()===sameInitial, 1);
-  add('access','Acceso',`El método empleado requería acceso compatible con **${culprit.access}**.`, s=>s.access===culprit.access, 2);
-  add('trace','Rastro',`En la escena apareció **${culprit.trace}**.`, s=>s.trace===culprit.trace, 2);
+  // Physical/profile clues. Each is written as an in-world finding and must match more than one suspect to be selected.
+  add('access','Llave o credencial',`Para actuar sin forzar nada hacía falta disponer de **${culprit.access}**. Más de una persona del expediente podía tener ese acceso.`, s=>s.access===culprit.access, 2);
+  add('trace','Rastro material',`En la zona relevante apareció **${culprit.trace}**. El rastro no identifica a una sola persona por sí mismo, pero sí permite reducir el grupo.`, s=>s.trace===culprit.trace, 2);
 
-  const roleLen = culprit.role.length;
-  const roleBand = roleLen <= 8 ? 'corto' : roleLen <= 11 ? 'medio' : 'largo';
-  add('role-length','Perfil',`El oficio de la persona responsable tiene un nombre de longitud **${roleBand}**.`, s=>{
-    const l=s.role.length; return (roleBand==='corto'&&l<=8)||(roleBand==='medio'&&l>=9&&l<=11)||(roleBand==='largo'&&l>=12);
-  }, 1);
+  const group = roleGroup(culprit.role);
+  add('role-group','Tipo de actividad',`Una comprobación externa sitúa a la persona responsable en un trabajo relacionado con **${group}**.`, s=>roleGroup(s.role)===group, 1);
 
-  const itemKind = /guantes|bufanda|sombrero|pañuelo/.test(culprit.item) ? 'prenda' : /cuaderno|pluma|cámara|reloj|linterna/.test(culprit.item) ? 'herramienta' : 'objeto personal';
-  add('item-kind','Objeto',`El rastro apunta a alguien que llevaba una **${itemKind}**.`, s=>{
-    const k = /guantes|bufanda|sombrero|pañuelo/.test(s.item) ? 'prenda' : /cuaderno|pluma|cámara|reloj|linterna/.test(s.item) ? 'herramienta' : 'objeto personal';
-    return k===itemKind;
-  }, 1);
+  const itemKind = itemCategory(culprit.item);
+  add('item-kind','Objeto asociado',`El indicio recuperado encaja con alguien que llevaba una **${itemKind}** en ese tramo horario.`, s=>itemCategory(s.item)===itemKind, 1);
 
-  const parity = culprit.motiveStrength % 2;
-  add('motive','Motivo',`La investigación descarta a quienes tenían un motivo ${parity===0?'débil':'moderado o fuerte'}.`, s => parity===0 ? s.motiveStrength<=2 : s.motiveStrength>=2, 1);
+  const level = culprit.motiveStrength;
+  add('motive','Interés en el asunto',`Las conversaciones previas indican que la persona responsable tenía un interés **${level===1?'débil':level===2?'moderado':'fuerte'}** en que el asunto terminara de otra manera. Ese dato aparece al entrevistar a los sospechosos.`, s=>s.motiveStrength===level, 1);
 
   return shuffle(rng,pool).filter(p => predicateCandidates(suspects,p).includes(culprit.id));
 }
@@ -326,14 +358,14 @@ function selectUniqueClues(suspects, culprit, pool, targetCount, rng) {
     const outsider = suspects.find(s=>s.id!==culprit.id && !candidates.includes(s.id));
     if (outsider) {
       chosen.push({
-        key:'fallback-pair', label:'Objeto decisivo',
-        text:`Un testigo solo pudo acotar el objeto a **${culprit.item}** o **${outsider.item}**.`,
+        key:'fallback-pair', label:'Detalle del objeto visto',
+        text:`Un testigo no vio bien a la persona, pero sí pudo reducir el objeto que llevaba a dos posibilidades: **${culprit.item}** o **${outsider.item}**.`,
         test:s=>s.item===culprit.item || s.item===outsider.item, weight:4
       });
     } else {
       chosen.push({
-        key:'fallback-item', label:'Objeto decisivo',
-        text:`La marca hallada coincide exactamente con el objeto descrito como **${culprit.item}**.`,
+        key:'fallback-item', label:'Detalle del objeto visto',
+        text:`La marca recuperada coincide con el objeto descrito como **${culprit.item}**.`,
         test:s=>s.item===culprit.item, weight:4
       });
     }
@@ -422,8 +454,8 @@ export function generateCase(seed, mode='standard', meta={}) {
     scene,
     crimeTime,
     times,
-    motive:pick(rng,MOTIVES),
-    method:pick(rng,METHODS),
+    motive:pick(rng,compatibleMotives(template.kind)),
+    method:pick(rng,compatibleMethods(template.kind)),
     suspects,
     culpritId:culprit.id,
     focusMax:modeCfg.focus,
@@ -446,7 +478,10 @@ export function generateCase(seed, mode='standard', meta={}) {
     {label:'Escena',text:`La inspección de **${scene}** no encontró señales de intervención de una persona ajena al grupo de sospechosos.`},
     {label:'Objeto',text:`El objeto relacionado con el caso —**${caseData.object}**— estaba en su lugar durante la comprobación previa al incidente.`},
     {label:'Participación',text:'No hay indicios fiables de que actuaran dos personas coordinadas; la reconstrucción apunta a una única responsable.'},
-    {label:'Registro',text:'Los horarios recogidos en la cronología proceden de fuentes independientes y pueden usarse como hechos objetivos.'}
+    {label:'Registro',text:'Los horarios recogidos en la cronología proceden de fuentes independientes y pueden usarse como hechos objetivos.'},
+    {label:'Acceso a la escena',text:`No se detectó una entrada forzada reciente en **${scene}**; cualquier acceso relevante debe encajar con los datos del expediente.`},
+    {label:'Estado previo',text:`La última comprobación fiable sitúa **${caseData.object}** en condiciones normales antes de la ventana investigada.`},
+    {label:'Una sola acción',text:'Los tiempos y registros no sostienen una cadena de acciones de varias personas; el expediente se ha construido alrededor de una única responsable.'}
   ]);
   let supportIndex=0;
   while(suspectClues.length<modeCfg.clues){
@@ -457,15 +492,15 @@ export function generateCase(seed, mode='standard', meta={}) {
 
   // Final reconstruction uses an independent RNG so adding it never changes an existing daily's core case.
   const theoryRng = mulberry32(hashString(`${seed >>> 0}|reconstruction-v2`));
-  const methodDecoys = sample(theoryRng, METHODS.filter(x=>x!==caseData.method), 3);
-  const motiveDecoys = sample(theoryRng, MOTIVES.filter(x=>x!==caseData.motive), 3);
+  const methodDecoys = sample(theoryRng, compatibleMethods(caseData.kind).filter(x=>x!==caseData.method), 3);
+  const motiveDecoys = sample(theoryRng, compatibleMotives(caseData.kind).filter(x=>x!==caseData.motive), 3);
   caseData.methodOptions = shuffle(theoryRng,[caseData.method,...methodDecoys]);
   caseData.motiveOptions = shuffle(theoryRng,[caseData.motive,...motiveDecoys]);
   const allSuspectIds = suspects.map(s=>s.id);
   const reconstructionClues = shuffle(theoryRng,[
     {
       id:'theory-method',
-      label:'Mecánica del incidente',
+      label:'Cómo se cometió',
       text:METHOD_EVIDENCE[caseData.method],
       source:'Análisis técnico',
       predicateKey:'theory-method',
@@ -474,7 +509,7 @@ export function generateCase(seed, mode='standard', meta={}) {
     },
     {
       id:'theory-motive',
-      label:'Contexto del motivo',
+      label:'Qué estaba en juego',
       text:MOTIVE_EVIDENCE[caseData.motive],
       source:'Documentación cruzada',
       predicateKey:'theory-motive',
@@ -489,7 +524,7 @@ export function generateCase(seed, mode='standard', meta={}) {
     culpritName:culprit.name,
     method:caseData.method,
     motive:caseData.motive,
-    explanation:`${culprit.name} es la única persona compatible con el conjunto completo de recorrido, acceso, objeto y rastros objetivos.`
+    explanation:`Al cruzar horarios, presencia, accesos, objetos y rastros, ${culprit.name} es la única persona que sigue siendo compatible con todas las pruebas del expediente.`
   };
   caseData.signature = `${template.id}|${scene}|${culprit.name}|${caseData.method}|${caseData.motive}|${suspects.map(s=>s.name).join(',')}`;
   return caseData;
@@ -530,7 +565,7 @@ export function achievementDefinitions() {
     {id:'ten', name:'Detective habitual', desc:'Resuelve 10 casos.', test:s=>s.solved>=10},
     {id:'fifty', name:'Nombre conocido', desc:'Resuelve 50 casos.', test:s=>s.solved>=50},
     {id:'century', name:'Leyenda de Bramblewick', desc:'Resuelve 100 casos.', test:s=>s.solved>=100},
-    {id:'perfect5', name:'Ojo clínico', desc:'Consigue 5 casos perfectos.', test:s=>s.perfect>=5},
+    {id:'perfect5', name:'Ojo clínico', desc:'Resuelve 5 casos sin ningún intento fallido.', test:s=>s.perfect>=5},
     {id:'daily7', name:'Archivo semanal', desc:'Resuelve 7 casos diarios distintos.', test:s=>Object.keys(s.dailySolved||{}).length>=7},
     {id:'daily30', name:'Archivista', desc:'Resuelve 30 casos diarios distintos.', test:s=>Object.keys(s.dailySolved||{}).length>=30},
     {id:'decor5', name:'Oficina acogedora', desc:'Compra 5 decoraciones.', test:s=>(s.ownedDecor||[]).length>=5}
