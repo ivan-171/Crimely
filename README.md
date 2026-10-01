@@ -1,0 +1,83 @@
+# 🔎 Misterios de Bramblewick
+
+Juego web cozy de deducción pensado para sesiones de 5–35 minutos. No tiene backend, cuentas ni dependencias externas: funciona como sitio estático en GitHub Pages y guarda automáticamente la partida en `localStorage`.
+
+## Qué incluye
+
+- **Caso diario determinista**: una fecha siempre produce el mismo expediente.
+- **Archivo por fecha sin caducidad**: abre cualquier daily anterior; no hay rachas ni castigo por saltarse días.
+- **Casos infinitos** en tres tamaños: rápido, normal y largo.
+- **45 tipos de incidente narrativo** combinados con escenas, sospechosos, motivos, métodos, objetos y recorridos procedurales.
+- **Motor procedural validado**: cada caso se genera con una única solución lógica según el conjunto completo de pistas.
+- Sospechosos con profesión, objeto, acceso, rastro, motivo y cronología.
+- Pistas revelables, entrevistas, marcas personales y **reconstrucción final en 3 partes: responsable + método + motivo**. Un intento incorrecto informa solo de cuántas piezas encajan, no de cuáles.
+- Economía ligera, reputación, niveles, estadísticas, medallas y decoración de oficina.
+- Guardado automático tras cada acción.
+- Exportar/importar partida en JSON.
+- PWA/offline: `manifest.webmanifest` + `sw.js`.
+- Responsive para móvil y escritorio, sin librerías externas.
+
+## Publicar en GitHub Pages
+
+1. Crea un repositorio nuevo en GitHub, por ejemplo `bramblewick-mysteries`.
+2. Sube **todo el contenido de esta carpeta a la raíz** del repositorio.
+3. En GitHub abre **Settings → Pages**.
+4. En **Build and deployment**, selecciona **Deploy from a branch**.
+5. Elige la rama `main` y la carpeta `/ (root)`.
+6. Guarda. GitHub te mostrará la URL pública cuando el despliegue esté listo.
+
+En iPhone, abre esa URL en Safari y usa **Compartir → Añadir a pantalla de inicio** para usarlo como una web app.
+
+## Ejecutar en local
+
+Puedes abrir `index.html` directamente con doble clic: la página carga `app.js`, un bundle autocontenido compatible con `file://`. Si prefieres probar exactamente como se servirá en GitHub Pages:
+
+```bash
+npm run serve
+```
+
+Luego abre `http://localhost:8080`.
+
+## Tests del motor
+
+Requiere Node 18+.
+
+```bash
+npm test
+```
+
+La suite incluida genera y valida **15.000 casos procedurales** (5.000 por modo), comprueba unicidad lógica, determinismo y colisiones de firmas; además valida **4.018 dailies consecutivos entre 2026 y 2036 sin repeticiones exactas**. `smoke-ui.mjs` prueba arranque, navegación, creación de caso, autosave, pista, entrevista, que **acertar solo al culpable no resuelva el caso**, reconstrucción completa y recompensa.
+
+## Estructura
+
+- `index.html` — shell de la aplicación.
+- `styles.css` — interfaz responsive.
+- `engine.js` — PRNG, generador procedural, validación, economía y progresión.
+- `game.js` — UI, navegación, guardado y acciones de juego.
+- `tests.mjs` — tests masivos del motor.
+- `smoke-ui.mjs` — smoke test de la interfaz y persistencia.
+- `sw.js` — caché offline.
+- `manifest.webmanifest` — instalación como PWA.
+- `icon-192.png`, `icon-512.png` — iconos de la app.
+
+## Cómo funciona la generación
+
+Los casos parten de una semilla numérica. El motor construye sospechosos, cronologías, atributos y un culpable; después genera predicados de pista compatibles con ese culpable. Los accesos, rastros y recorridos tienen coincidencias deliberadas para que ninguna pista aislada identifique por sí sola al culpable. El motor selecciona un conjunto cuya intersección deja exactamente una solución y `verifyCase()` vuelve a resolver el expediente automáticamente antes de considerarlo válido.
+
+Los dailies usan una semilla derivada de `fecha + versión fija del generador`, así que una actualización de interfaz o reglas de resolución no cambia retrospectivamente el caso de una fecha. Los casos libres usan un contador persistente; al crear uno nuevo avanza al siguiente seed.
+
+## Guardado
+
+La clave actual es:
+
+```text
+bramblewick_mysteries_save_v1
+```
+
+Todo se guarda localmente en el navegador. Si se borran los datos de Safari/Chrome, se borra la partida salvo que antes se haya exportado desde **Progreso → Exportar partida**.
+
+## Abrir directamente sin servidor
+
+Esta versión también funciona haciendo doble clic en `index.html` (`file://`). La interfaz usa `app.js`, un bundle sin imports de módulos, precisamente para evitar el bloqueo de JavaScript que algunos navegadores aplican a módulos locales.
+
+Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa además la PWA/service worker.
