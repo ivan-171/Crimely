@@ -128,3 +128,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Notas personales por sospechoso, guardadas automáticamente; sin efectos en reputación o recompensas. Las ilustraciones recrean el indicio y nunca añaden hechos.
 - `board.test.mjs` verifica vínculos válidos, notas, identidad de los casos, importación, rechazo de pistas ocultas y deduplicación.
 - Próxima fase: sesiones diarias de narración, mayor variedad de casos, audio original opcional y ambientación que cambia con el día.
+
+## v1.8.0 — La feria de invierno
+- Nuevo modo Historia, dos casos escritos a mano que comparten los cinco vecinos permanentes. En el primero se pierde la libreta de recetas, en el segundo una copia debe llegar a la feria de invierno.
+- Cada caso combina declaraciones únicas, cronología y pistas con una deducción de tres partes; ninguna pista de identidad aislada identifica al culpable. Finales narrativos y desbloqueo secuencial sin rachas ni espera.
+- Los casos se pueden repetir sin volver a recibir recompensa; fichas de los vecinos recuerdan la historia. La campaña se guarda independientemente de los diarios y casos libres.
+- `story.test.mjs` comprueba las dos soluciones, intersección lógica, declaración de cada personaje, identidades enlazadas, desbloqueo, recompensa única y compatibilidad de guardados.
+- Próximo: ampliar el relato con un tercer capítulo distinto, objetivos de la feria y ambientación audiovisual opcional.

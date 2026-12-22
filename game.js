@@ -1,7 +1,7 @@
 import {
   GAME_VERSION, SAVE_KEY, generateCase, verifyCase, dailySeed, endlessSeed,
   defaultSave, normalizeSave, dateKeyLocal, rewardForResult, levelFromReputation,
-  getDecorCatalog, checkAchievements, achievementDefinitions, dailyArchiveKeys, residentRoster, recordResidentCase, meetResident, dailyVisitor, residentLine, residentKey, normalizeBoard, setBoardLink, setBoardNote, emptyBoard
+  getDecorCatalog, checkAchievements, achievementDefinitions, dailyArchiveKeys, residentRoster, recordResidentCase, meetResident, dailyVisitor, residentLine, residentKey, normalizeBoard, setBoardLink, setBoardNote, emptyBoard, storyCatalog, storyUnlocked, generateStoryCase, completeStory
 } from './engine.js';
 
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -118,6 +118,25 @@ function visitResident(key){
   modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal resident-modal" role="dialog" aria-modal="true" aria-label="Visita a ${esc(r.name)}"><div class="modal-title-row"><div class="interview-avatar">${portrait(r)}</div><div><div class="eyebrow">${esc(r.fixed?r.home:'Bramblewick')}</div><h2>${esc(r.name)}</h2><small>${esc(r.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><blockquote class="dialogue">«${esc(residentLine(r))}»</blockquote><div class="resident-bond"><span>${esc(residentCount(r))}</span><span>${r.meetings} ${r.meetings===1?'encuentro':'encuentros'}</span></div>${fresh?'<p class="small encounter-note">Encuentro de hoy anotado en el cuaderno.</p>':''}${r.cases.length?`<h3>Recuerdos de expedientes</h3><div class="memory-list">${r.cases.map(c=>`<div class="memory-slip"><strong>${esc(c.title)}</strong><small>${esc(c.date)} · ${esc(c.scene)} · ${c.interviewed?'Hablaste con esta persona':'Consta en el expediente'}</small></div>`).join('')}</div>`:r.fixed?`<p>${esc(r.bio)}</p>`:''}${related.length?`<h3>${r.fixed?'Conoce a':'Compartió expedientes con'}</h3><div class="related-residents">${related.slice(0,6).map(q=>`<button data-action="resident-visit" data-id="${esc(q.key)}"><span>${portrait(q)}</span><small>${esc(q.name)}</small></button>`).join('')}</div>`:''}<p class="small">Las charlas del pueblo no forman parte de las pruebas de un caso.</p><button class="btn" data-action="close-modal">Hasta pronto</button></div></div>`;
 }
 
+function storyCover(){
+  const solved=Object.keys(save.storySolved||{}).length,total=storyCatalog().length;
+  const next=storyCatalog().find(e=>!save.storySolved?.[e.id])||storyCatalog()[0];
+  return `<section class="story-cover"><div class="story-cover-art">${placeArt('Café Bellota',true)}<div class="cover-stamp">CAPÍTULOS</div></div><div class="story-cover-info"><div class="eyebrow">MODO HISTORIA</div><h2>La feria de invierno</h2><p>Dos misterios conectados y cinco vecinos que conocerás de verdad.</p><div class="story-progress"><span>${solved}/${total} capítulos</span><div><i style="width:${solved/total*100}%"></i></div></div><button class="btn" data-route="story">${solved===total?'Volver al relato':solved?'Continuar historia':'Comenzar historia'}</button></div></section>`;
+}
+function renderStory(){
+  const eps=storyCatalog(),done=eps.filter(e=>save.storySolved?.[e.id]).length;
+  view.innerHTML=`<section class="story-hero">${townArt()}<div><div class="eyebrow">CRÓNICAS DE BRAMBLEWICK · TEMPORADA 1</div><h1>La feria de invierno</h1><p>Una historia breve de recetas extraviadas, cartas y pequeños secretos. Conoce a Mabel, Arlo, Elara, Briar y Jasper mientras te ganas un lugar en la comunidad.</p><p class="story-progress-line">${done}/${eps.length} capítulos resueltos • Puedes volver cuando quieras.</p></div></section><div class="chapter-track">${eps.map(e=>{const unlocked=storyUnlocked(save,e.id),complete=!!save.storySolved?.[e.id];return `<article class="chapter-card ${complete?'complete':unlocked?'available':'locked'}"><div class="chapter-art">${placeArt(e.scene,unlocked)}<span>CAPÍTULO ${e.number}</span></div><div class="chapter-body"><small>${complete?'EXPEDIENTE CERRADO':unlocked?'DISPONIBLE':'PENDIENTE DE DESBLOQUEAR'}</small><h2>${unlocked?esc(e.title):'Un asunto pendiente'}</h2><p>${unlocked?esc(e.intro):'Resuelve el capítulo anterior para descubrir cómo continúa la historia de la feria.'}</p><button class="btn ${complete?'secondary':''}" data-action="start-story" data-id="${esc(e.id)}" ${unlocked?'':'disabled'}>${complete?'Volver a jugar':unlocked?'Investigar':'Capítulo bloqueado'}</button></div></article>`}).join('')}</div><button class="btn ghost" data-route="home">Volver a la agencia</button>`;
+}
+function startStory(id){
+  if(!storyUnlocked(save,id)){showToast('Resuelve primero el capítulo anterior.');return;}
+  const c=generateStoryCase(id);if(c)startCase(c,!!save.storySolved?.[id]);
+}
+function storyEnding(c){
+  if(!c.storyId)return '';
+  const next=storyCatalog().find(e=>e.number===c.storyNumber+1);
+  return `<section class="chapter-ending"><div class="eyebrow">FIN DEL CAPÍTULO ${c.storyNumber}</div><div class="ending-art">${placeArt(c.scene,true)}</div><h3>${next?'Una cosa lleva a otra':'La feria puede comenzar'}</h3><p>${esc(c.ending)}</p><button class="btn" data-route="story">${next?'Ver siguiente capítulo':'Volver a la historia'}</button></section>`;
+}
+
 function renderHome() {
   const today=dateKeyLocal();
   const dailyDone=!!save.dailySolved[today];
@@ -135,6 +154,7 @@ function renderHome() {
       </div>
     </section>
 
+    ${storyCover()}
     <div class="neighborhood-home">${residentGuestCard()}<button class="btn ghost" data-route="residents">Abrir cuaderno del pueblo · ${residentRoster(save).length} caras</button></div>
     <div class="section-title"><h2>☕ Caso diario</h2><p>Se queda en tu archivo</p></div>
     <section class="grid">
@@ -180,9 +200,9 @@ function renderCase() {
   view.innerHTML=`
     <section class="case-header">
       <div class="file-tab">AGENCIA BRAMBLEWICK <span>${ac.solved?'CERRADO':'ABIERTO'}</span></div>
-      <div class="eyebrow">${c.isDaily?`Caso diario · ${esc(dateLabel(c.dateKey))}`:`Caso ${modeLabel(c.mode)}`} · ${esc(c.kind)}</div>
+      <div class="eyebrow">${c.storyId?`Historia · capítulo ${c.storyNumber}`:c.isDaily?`Caso diario · ${esc(dateLabel(c.dateKey))}`:`Caso ${modeLabel(c.mode)}`} · ${esc(c.kind)}</div>
       <h1>${esc(c.title)}</h1>
-      <p>${esc(c.intro)} ${esc(c.stakes)}</p>
+      <p>${esc(c.intro)} ${esc(c.stakes)}</p>${c.storyId?'<div class="story-brief"><span>'+portrait(c.suspects.find(s=>s.name==='Mabel Kettle')||c.suspects[0])+'</span><blockquote>'+esc(c.briefing)+'</blockquote></div>':''}
       <div class="case-summary">
         <div class="fact"><small>Lugar del incidente</small><strong>${esc(c.scene)}</strong></div>
         <div class="fact"><small>Momento clave</small><strong>${esc(c.crimeTime)}</strong></div>
@@ -333,7 +353,7 @@ function renderAccuse(ac){
 }
 function openResolution(){const ac=activeCase();if(!ac||ac.solved)return;modalRoot.innerHTML=`<div class="modal-backdrop resolution-backdrop"><div class="modal resolution-modal" role="dialog" aria-modal="true" aria-label="Reconstrucción final">${renderAccuse(ac)}</div></div>`;}
 
-function renderResult(ac){const c=ac.caseData;const methodClue=c.clues.find(x=>x.theoryType==='method');const motiveClue=c.clues.find(x=>x.theoryType==='motive');return `<section class="result" style="margin-top:12px"><div class="eyebrow">Expediente cerrado</div><h2>✅ Caso reconstruido</h2><div class="solution-grid"><div><small>Persona responsable</small><strong>${esc(c.solution.culpritName)}</strong></div><div><small>Método empleado</small><strong>${esc(c.solution.method)}</strong></div><div><small>Motivo principal</small><strong>${esc(c.solution.motive)}</strong></div></div><div class="solution-reasoning"><h3>Por qué encaja</h3><p>${esc(c.solution.explanation)}</p>${methodClue?`<p><strong>Método:</strong> ${fmt(methodClue.text)}</p>`:''}${motiveClue?`<p><strong>Motivo:</strong> ${fmt(motiveClue.text)}</p>`:''}</div>${ac.reward>0?`<div class="reward">+${ac.reward} 🪙</div><p class="small">Las monedas sirven para personalizar la oficina; la reputación aumenta tu nivel.</p>`:`<p><strong>Modo repetición:</strong> este expediente ya había dado recompensa.</p>`}<div class="btn-row"><button class="btn" data-action="share-result">Compartir resultado</button><button class="btn secondary" data-route="home">Elegir otro caso</button></div></section>`;}
+function renderResult(ac){const c=ac.caseData;const methodClue=c.clues.find(x=>x.theoryType==='method');const motiveClue=c.clues.find(x=>x.theoryType==='motive');return `<section class="result" style="margin-top:12px"><div class="eyebrow">Expediente cerrado</div><h2>✅ Caso reconstruido</h2><div class="solution-grid"><div><small>Persona responsable</small><strong>${esc(c.solution.culpritName)}</strong></div><div><small>Método empleado</small><strong>${esc(c.solution.method)}</strong></div><div><small>Motivo principal</small><strong>${esc(c.solution.motive)}</strong></div></div><div class="solution-reasoning"><h3>Por qué encaja</h3><p>${esc(c.solution.explanation)}</p>${methodClue?`<p><strong>Método:</strong> ${fmt(methodClue.text)}</p>`:''}${motiveClue?`<p><strong>Motivo:</strong> ${fmt(motiveClue.text)}</p>`:''}</div>${ac.reward>0?`<div class="reward">+${ac.reward} 🪙</div><p class="small">Las monedas sirven para personalizar la oficina; la reputación aumenta tu nivel.</p>`:`<p><strong>Modo repetición:</strong> este expediente ya había dado recompensa.</p>`}${storyEnding(c)}<div class="btn-row"><button class="btn" data-action="share-result">Compartir resultado</button><button class="btn secondary" data-route="home">Elegir otro caso</button></div></section>`;}
 
 function renderArchive() {
   const keys=dailyArchiveKeys(archiveDays);
@@ -394,7 +414,7 @@ function renderStats() {
 function render() {
   renderHud();
   $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||(route==='residents'&&b.dataset.route==='archive'))));
-  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else renderHome();
+  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory(); else renderHome();
 }
 
 function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);persist();renderCase();}}
@@ -413,10 +433,12 @@ function accuse(){
   persist();renderCase();openResolution();
 }
 function solveCase(ac){
-  const c=ac.caseData; const already=ac.replay || (c.isDaily && !!save.dailySolved[c.dateKey]);
+  clearTimeout(toastTimer); toast.classList.remove("show");
+  const c=ac.caseData; const already=ac.replay || (c.isDaily && !!save.dailySolved[c.dateKey]) || (c.storyId && !!save.storySolved?.[c.storyId]);
   const reward=already?0:rewardForResult(c,ac.wrongCount,ac.revealed.length);
   ac.solved=true; ac.reward=reward; ac.resolutionDraft={culpritId:'',method:'',motive:''}; ac.finishedAt=Date.now();
   if(!already){
+    if(c.storyId)completeStory(save,ac);
     recordResidentCase(save,ac);
     save.coins+=reward; save.reputation+=reward; save.solved++; if(ac.wrongCount===0){save.perfect++;}
     save.statsByKind[c.kind]=(save.statsByKind[c.kind]||0)+1;
@@ -443,6 +465,7 @@ document.addEventListener('click',e=>{
   const a=btn.dataset.action;
   if(a==='start-daily')startDaily(btn.dataset.date);
   else if(a==='start-endless')startEndless(btn.dataset.mode);
+  else if(a==='start-story')startStory(btn.dataset.id);
   else if(a==='open-archive-date'){const key=$('#archive-date')?.value;if(key&&key<=dateKeyLocal())startDaily(key);else showToast('Elige una fecha válida que no esté en el futuro.');}
   else if(a==='map-time'){const ac=activeCase();if(ac?.caseData.times.includes(btn.dataset.id)){mapTime=btn.dataset.id;renderCase();}}
   else if(a==='map-place'){const ac=activeCase();if(ac&&mapState(ac.caseData).places.includes(btn.dataset.id)){mapPlace=btn.dataset.id;renderCase();}}

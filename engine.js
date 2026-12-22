@@ -1,4 +1,4 @@
-export const GAME_VERSION = '1.7.0';
+export const GAME_VERSION = '1.8.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -256,6 +256,7 @@ export function dailyVisitor(save,date=dateKeyLocal()){
   return pool[hashString(date+'|bramblewick-visitor')%pool.length];
 }
 export function residentLine(r,date=dateKeyLocal()){
+  if(r.fixed&&r.cases?.[0]?.key.startsWith("story-")){const last=r.cases[0];return `Desde que resolviste «${last.title}», tenemos algo más que contar en el pueblo. ${r.lines[hashString(date+r.key)%r.lines.length]}`;}
   if(r.fixed)return r.lines[hashString(date+r.key)%r.lines.length];
   if(r.cases.length){
     const c=r.cases[0];
@@ -300,6 +301,93 @@ export function setBoardNote(ac,person,text){
   ac.board=board;return true;
 }
 
+// Authored campaign; it never changes the procedural generator or date seeds.
+const STORY_EPISODES=[
+  {id:'recipe',number:1,title:'La libreta de invierno',scene:'Café Bellota',object:'la libreta de recetas de invierno',kind:'Desaparición',
+   intro:'Mabel abre la puerta del café con harina en el delantal. Mañana se celebra la feria de invierno y su libreta de recetas familiar ha desaparecido de la mesa de trabajo.',
+   stakes:'Sin ella, la receta de los bollos de miel podría perderse. Averigua qué sucedió antes de que cierre el mercado.',
+   briefing:'Mabel: «La dejé sobre la mesa antes de atender a los clientes. No quiero acusar a nadie. Solo necesito recuperar la libreta.»',
+   ending:'Elara había puesto la libreta a salvo dentro de una caja del archivo cuando vio que el agua de la ventana alcanzaba la mesa. Su nota se cayó detrás del mostrador. Mabel vuelve a tener las recetas y prepara una tanda para toda la calle. Al despedirse, encarga a Arlo que lleve unas copias a la feria.',
+   crimeTime:'18:00',times:['17:10','17:40','18:00','18:30'],culprit:'elara',
+   method:'guardarla dentro de una caja de libros',motive:'proteger las páginas de la humedad',
+   methodOptions:['enviarla por correo','guardarla dentro de una caja de libros','ocultarla bajo un delantal','dejarla detrás de una estantería'],
+   motiveOptions:['quedarse con la receta','evitar que se organizara la feria','proteger las páginas de la humedad','vender el manuscrito'],
+   people:[
+     ['mabel','Mabel Kettle','delantal de lino','llave del café','harina fina',3,'la receta es un recuerdo familiar',['Panadería','Café Bellota','Café Bellota','Café Bellota'],'Estaba sirviendo a unos clientes cuando vi que la ventana goteaba. Dejé un paño en la mesa, pero tuve que volver al mostrador.'],
+     ['arlo','Arlo Tern','bolsa de correspondencia','pase de la estación','polen de lavanda',1,'debía recoger las invitaciones de la feria',['Estación','Plaza del Reloj','Café Bellota','Estación'],'Recogí una carta de la mesa junto a la puerta. Había una caja de libros en el otro extremo y el café estaba lleno. Después volví a la estación.'],
+     ['elara','Elara Wick','caja de cartón para libros','llave de servicio','cera de vela',2,'había catalogado recetas antiguas del pueblo',['Archivo Municipal','Plaza del Reloj','Café Bellota','Archivo Municipal'],'Pasé a consultar unas recetas. La libreta estaba cerca de la ventana que goteaba. Llevaba conmigo el material de archivo porque iba a ordenar los documentos al volver.'],
+     ['briar','Briar Huxley','cesta de mimbre','llave de servicio','polen de lavanda',1,'había preparado el puesto de flores de la feria',['Jardín de Invierno','Café Bellota','Jardín de Invierno','Plaza del Reloj'],'Estuve en el café un rato antes de volver al invernadero. Dejé las flores sobre una mesa seca, lejos de la ventana.'],
+     ['jasper','Jasper Rooke','estuche de herramientas','llave de servicio','cera de vela',1,'había reparado el pestillo de la ventana',['Taller del Relojero','Café Bellota','Taller del Relojero','Plaza del Reloj'],'Probé el cierre antes de las seis. No había podido cambiar la junta, así que avisé de que aún podía entrar agua. Terminé mi trabajo en el taller.']
+   ],
+   evidence:[
+     ['scene','Presencia en el café','Una testigo vio que alguien retiraba la libreta dentro de **Café Bellota** a las **18:00**. El reloj del recibo confirma la hora, pero la testigo no distinguió el rostro.','Registro de caja','route','Café Bellota'],
+     ['access','Acceso a la mesa de trabajo','La puerta interior se abrió con una **llave de servicio**, distinta de la llave del café y del pase de la estación. El pestillo no se forzó.','Registro del pestillo','access','llave de servicio'],
+     ['trace','Rastro en el papel','En la esquina del paño que quedó sobre la libreta hay **cera de vela**, la misma que aparece en las fichas de dos personas.','Inspección del paño','trace','cera de vela'],
+     ['theory-method','Caja de cartón','Se encontró en la mesa una marca rectangular y un resto de papel de embalaje de archivo. El registro de salida confirma una única caja de libros. No salió ningún sobre postal ni se movió la estantería.','Registro de salida','method','guardarla dentro de una caja de libros'],
+     ['theory-motive','Nota tras el mostrador','La nota caída, escrita a la hora del incidente, dice: **«El agua empieza a mojar las páginas. Las dejaré secas y a salvo.»** El análisis de la nota confirma que se refiere a la libreta y no a la organización de la feria.','Nota recuperada','motive','proteger las páginas de la humedad'],
+   ],
+   explanation:'A las 18:00 estaban Mabel, Arlo y Elara en el café. Solo Elara disponía de la llave de servicio entre esas tres personas. La cera concuerda con su ficha; la caja y la nota explican separadamente cómo y por qué actuó.'
+  },
+  {id:'parcel',number:2,title:'El paquete sin destinatario',scene:'Estación',object:'el paquete de copias para la feria',kind:'Envío extraviado',
+   intro:'La libreta está de vuelta y los bollos se enfrían sobre el mostrador. Pero al llegar a la estación, Mabel descubre que el paquete con las copias para la feria ya no está en el montón de salida.',
+   stakes:'El último tren está cerca. El paquete debe recuperarse para que las familias puedan llevarse una copia de la receta.',
+   briefing:'Mabel: «Gracias por recuperar la libreta. He hecho las copias y Arlo iba a enviarlas. Tenemos el recibo, pero no aparece el paquete en el casillero.»',
+   ending:'Arlo vio que la etiqueta impresa indicaba un destino equivocado. La sustituyó por una hoja provisional y dejó el paquete en la mesa de incidencias hasta que pudiera corregirlo. Jasper imprime una etiqueta nueva. El envío llega a tiempo y el pueblo comparte bollos de miel en la plaza.',
+   crimeTime:'16:30',times:['15:40','16:10','16:30','17:00'],culprit:'arlo',
+   method:'sustituir la etiqueta por una hoja provisional',motive:'ganar tiempo para corregir un error de impresión',
+   methodOptions:['esconder el paquete en un armario','llevarlo al café','sustituir la etiqueta por una hoja provisional','intercambiarlo con otro paquete'],
+   motiveOptions:['ganar tiempo para corregir un error de impresión','impedir que se compartiera la receta','recuperar un objeto familiar','cobrar una entrega adicional'],
+   people:[
+     ['mabel','Mabel Kettle','bandeja de bollos','llave del café','harina fina',3,'quería repartir las copias de su receta',['Café Bellota','Estación','Café Bellota','Plaza del Reloj'],'Dejé las copias en la estación a las cuatro y diez. La impresora del mostrador había dado problemas, pero el paquete estaba correctamente embalado.'],
+     ['arlo','Arlo Tern','bolsa de correspondencia','pase de mantenimiento de estación','tinta azul',2,'era responsable de tramitar el envío de la feria',['Estación','Plaza del Reloj','Estación','Estación'],'Volví para organizar las salidas. Había etiquetas borrosas y abrí el registro de incidencias antes de ordenar el montón. El paquete tenía el precinto intacto.'],
+     ['elara','Elara Wick','cuaderno de archivo','permiso de archivo','tinta azul',2,'había ayudado a reproducir la libreta',['Archivo Municipal','Estación','Estación','Café Bellota'],'Traje el recibo y unas copias extra. Me fijé en que nadie había roto el precinto. No tengo permiso para cambiar etiquetas en la zona de salidas.'],
+     ['briar','Briar Huxley','cesta de lavanda','llave del invernadero','polen de lavanda',1,'iba a montar una mesa junto al café',['Jardín de Invierno','Plaza del Reloj','Estación','Jardín de Invierno'],'Pasé a recoger unas semillas. Vi que habían movido una caja cerca del mostrador, pero desde la zona pública no podía entrar al registro de salidas.'],
+     ['jasper','Jasper Rooke','estuche de herramientas','pase de mantenimiento de estación','serrín de roble',2,'había revisado la impresora de etiquetas',['Estación','Taller del Relojero','Taller del Relojero','Estación'],'Probé la impresora antes de las cuatro. El rodillo se atascaba y dejaba letras borrosas. Volví al taller por uno de repuesto.']
+   ],
+   evidence:[
+     ['scene','Registro de salidas','El paquete se retiró del montón en **Estación** a las **16:30**. Los registros confirman que la persona estaba dentro del edificio en ese momento.','Hora del registro','route','Estación'],
+     ['access','Zona de incidencias','Para abrir el registro de incidencias era necesario un **pase de mantenimiento de estación**. El acceso se hizo con uno de los dos pases de los sospechosos.','Registro de acceso','access','pase de mantenimiento de estación'],
+     ['trace','Firma provisional','En el papel donde se anotó el cambio hay **tinta azul** fresca, no harina, serrín ni lavanda. Dos personas habían usado plumas del mismo tipo.','Papel de registro','trace','tinta azul'],
+     ['theory-method','Etiqueta bajo el recibo','El paquete conserva el precinto original. La etiqueta de salida está desprendida, y en su lugar hay una hoja de ruta provisional; no hay señales de intercambio, traslado a un armario ni salida del edificio.','Inspección del paquete','method','sustituir la etiqueta por una hoja provisional'],
+     ['theory-motive','Aviso de la impresora','El registro contemporáneo a la retirada dice: **«Destino incorrecto por impresión. Retener el envío hasta obtener etiqueta válida.»** El destino correcto es la feria; no consta pago adicional ni rechazo a compartir la receta.','Registro de incidencias','motive','ganar tiempo para corregir un error de impresión'],
+   ],
+   explanation:'A las 16:30 estaban Arlo, Elara y Briar en la estación. Solo Arlo llevaba el pase necesario. La tinta confirma el registro; la etiqueta provisional y el aviso de impresión separan claramente método y motivo.'
+  }
+];
+export function storyCatalog(){return STORY_EPISODES.map(({id,number,title,scene,kind,intro})=>({id,number,title,scene,kind,intro}));}
+export function storyUnlocked(save,id){
+  const index=STORY_EPISODES.findIndex(x=>x.id===id);
+  return index===0||(index>0&&STORY_EPISODES.slice(0,index).every(x=>!!save.storySolved?.[x.id]));
+}
+export function generateStoryCase(id){
+  const e=STORY_EPISODES.find(x=>x.id===id);if(!e)return null;
+  const suspects=e.people.map(([sid,name,item,access,trace,motiveStrength,relation,locations])=>{
+    const actor=TOWN_RESIDENTS.find(r=>r.name===name);
+    return {id:sid,name,role:actor.role,personality:'vecino de Bramblewick',item,access,trace,motiveStrength,relation,route:Object.fromEntries(e.times.map((t,i)=>[t,locations[i]]))};
+  });
+  const clues=e.evidence.map(([key,label,text,source,field,value],i)=>{
+    const theoryType=field==='method'||field==='motive'?field:undefined;
+    const matchedIds=suspects.filter(s=>theoryType||((field==='route'?s.route[e.crimeTime]:s[field])===value)).map(s=>s.id);
+    return {id:'story-clue-'+i,label,text,source,predicateKey:key,matchedIds,...(theoryType?{theoryType}:{})};
+  });
+  const responsible=suspects.find(s=>s.id===e.culprit);
+  return {id:'story-'+e.id,storyId:e.id,storyNumber:e.number,seed:hashString('story-v1|'+e.id),mode:'standard',isDaily:false,dateKey:null,templateId:'story-'+e.id,kind:e.kind,title:e.title,object:e.object,intro:e.intro,stakes:e.stakes,briefing:e.briefing,ending:e.ending,scene:e.scene,crimeTime:e.crimeTime,times:[...e.times],method:e.method,motive:e.motive,suspects,culpritId:e.culprit,focusMax:3,baseReward:110,clues,methodOptions:[...e.methodOptions],motiveOptions:[...e.motiveOptions],statements:e.people.map(row=>({suspectId:row[0],text:row[8]})),solution:{culpritId:e.culprit,culpritName:responsible.name,method:e.method,motive:e.motive,explanation:e.explanation},signature:'story-'+e.id};
+}
+export function completeStory(save,ac){
+  const id=ac?.caseData?.storyId;
+  if(!ac?.solved||!id||!storyUnlocked(save,id)||save.storySolved?.[id])return false;
+  (save.storySolved||(save.storySolved={}))[id]={solvedAt:ac.finishedAt||Date.now(),reward:Math.max(0,Number(ac.reward)||0)};
+  return true;
+}
+function normalizeStoryProgress(raw){
+  const out={};
+  for(const e of STORY_EPISODES){
+    const x=raw?.[e.id];if(!x||typeof x!=='object'||!Number.isFinite(x.solvedAt)||x.solvedAt<=0||!storyUnlocked({storySolved:out},e.id))break;
+    out[e.id]={solvedAt:x.solvedAt,reward:Math.max(0,Math.min(110,Number(x.reward)||0))};
+  }
+  return out;
+}
+
 export function defaultSave() {
   return {
     version: GAME_VERSION,
@@ -317,7 +405,8 @@ export function defaultSave() {
     activeCase: null,
     settings: { reducedMotion: false, sound: false },
     statsByKind: {},
-    residentJournal: {entries:[],seenCases:[]}
+    residentJournal: {entries:[],seenCases:[]},
+    storySolved: {}
   };
 }
 
@@ -333,6 +422,7 @@ export function normalizeSave(save) {
   merged.equippedDecor = Array.isArray(save.equippedDecor) ? save.equippedDecor : [];
   merged.version = GAME_VERSION;
   merged.residentJournal = normalizeResidentJournal(save.residentJournal);
+  merged.storySolved = normalizeStoryProgress(save.storySolved);
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
     const rebuilt = generateCase(oldCase.seed, oldCase.mode || 'standard', {isDaily:!!oldCase.isDaily,dateKey:oldCase.dateKey || null});
