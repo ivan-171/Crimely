@@ -108,3 +108,8 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Los edificios no son pistas inventadas: sus ocupantes proceden literalmente de la cronología del expediente, sin modificar el motor. La tabla completa sigue disponible.
 - Caché PWA vinculada a versión; navegación online primero con fallback local y eliminación limitada a cachés propias.
 - Próxima versión: oficina ilustrada interactiva, con el mobiliario comprado visible en la habitación y una tienda que parezca un juego.
+
+## v1.5.0 — El despacho del detective
+- Oficina ilustrada con mobiliario de roble y objetos dibujados individualmente. La tienda ofrece previsualización antes de comprar y los diez objetos aparecen en posiciones propias cuando los colocas.
+- El escritorio abre la investigación, el tablón el archivo. Toca los objetos colocados para examinarlos y devolverlos al inventario. No cambia la economía ni se pierde ninguna compra anterior.
+- Siguiente: residentes con identidad persistente, relaciones y memoria narrativa de casos cerrados, sin cambiar las semillas históricas ni confundir personalidad con culpabilidad.
