@@ -121,3 +121,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Importación conserva guardados anteriores; si el expediente activo anterior está resuelto, se obtiene su recuerdo exacto. No se inventan entrevistas de archivos previos. Memoria acotada a 800 residentes y 6 recuerdos por persona para respetar el espacio local.
 - `npm test` añade `residents.test.mjs` (memoria, contactos, idempotencia, visitas, migraciones y conservación del motor).
 - Próxima versión: pruebas físicas, investigación visual de los objetos y nuevas mecánicas de deducción sin inventar hechos procedurales.
+
+## v1.7.0 — Mesa de pruebas y tablero
+- Mesa de pruebas ilustrada: sobres numerados, inspección ampliada de informes, iconografía de llaves, documentos, rastros, objetos y análisis; los lugares y horas de una pista proceden de su texto real.
+- Tablero interactivo: selecciona un retrato, consulta sus atributos, conecta las pruebas que has abierto y clasifica tu hipótesis por encaja/contradice/por comprobar. Quitar o cambiar un hilo es reversible; no revela la solución.
+- Notas personales por sospechoso, guardadas automáticamente; sin efectos en reputación o recompensas. Las ilustraciones recrean el indicio y nunca añaden hechos.
+- `board.test.mjs` verifica vínculos válidos, notas, identidad de los casos, importación, rechazo de pistas ocultas y deduplicación.
+- Próxima fase: sesiones diarias de narración, mayor variedad de casos, audio original opcional y ambientación que cambia con el día.

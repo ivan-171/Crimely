@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '1.6.0';
+const GAME_VERSION = '1.7.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -265,6 +265,42 @@ function residentLine(r,date=dateKeyLocal()){
   return 'Qué gusto volver a verte por el pueblo.';
 }
 
+// Player-authored hypotheses: no access to culpritId/matchedIds is needed.
+const BOARD_STANCES=['fits','conflicts','unsure'];
+function emptyBoard(){return {links:[],notes:[]};}
+function normalizeBoard(ac,raw=ac?.board){
+  const out=emptyBoard(),c=ac?.caseData;
+  if(!c||!Array.isArray(c.suspects)||!Array.isArray(c.clues)||!raw||typeof raw!=='object')return out;
+  const people=new Set(c.suspects.map(s=>s.id)),revealed=new Set(ac.revealed||[]),clues=new Set(c.clues.map(q=>q.id).filter(id=>revealed.has(id)));
+  const pairs=new Set();
+  if(Array.isArray(raw.links))for(const l of raw.links.slice(0,100)){
+    if(!l||!people.has(l.person)||!clues.has(l.clue)||!BOARD_STANCES.includes(l.stance))continue;
+    const key=JSON.stringify([l.person,l.clue]);if(pairs.has(key))continue;
+    pairs.add(key);out.links.push({person:l.person,clue:l.clue,stance:l.stance});
+  }
+  const noted=new Set();
+  if(Array.isArray(raw.notes))for(const n of raw.notes.slice(0,20)){
+    if(!n||!people.has(n.person)||typeof n.text!=='string'||noted.has(n.person))continue;
+    noted.add(n.person);out.notes.push({person:n.person,text:n.text.slice(0,600)});
+  }
+  return out;
+}
+function setBoardLink(ac,person,clue,stance){
+  if(!ac||ac.solved||!ac.caseData?.suspects.some(s=>s.id===person)||!ac.revealed?.includes(clue)||!ac.caseData.clues.some(c=>c.id===clue))return false;
+  if(stance!==''&&!BOARD_STANCES.includes(stance))return false;
+  const board=normalizeBoard(ac);
+  board.links=board.links.filter(l=>l.person!==person||l.clue!==clue);
+  if(stance)board.links.push({person,clue,stance});
+  ac.board=board;return true;
+}
+function setBoardNote(ac,person,text){
+  if(!ac||ac.solved||!ac.caseData?.suspects.some(s=>s.id===person)||typeof text!=='string')return false;
+  const board=normalizeBoard(ac);
+  board.notes=board.notes.filter(n=>n.person!==person);
+  if(text)board.notes.push({person,text:text.slice(0,600)});
+  ac.board=board;return true;
+}
+
 function defaultSave() {
   return {
     version: GAME_VERSION,
@@ -310,6 +346,7 @@ function normalizeSave(save) {
       marks: merged.activeCase.marks && typeof merged.activeCase.marks==='object' ? merged.activeCase.marks : {}
     };
   }
+  if (merged.activeCase?.caseData) merged.activeCase.board=normalizeBoard(merged.activeCase);
   if (merged.activeCase?.solved && merged.activeCase.caseData && verifyCase(merged.activeCase.caseData).ok) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
   return merged;
 }
@@ -722,15 +759,15 @@ function setRoute(next) {
 
 function activeCase() { return save.activeCase; }
 function makeCaseState(caseData, replay=false) {
-  return { caseData, revealed:[], interviewed:[], marks:{}, wrongCount:0, focus:caseData.focusMax, solved:false, reward:0, replay, resolutionDraft:{culpritId:'',method:'',motive:''}, startedAt:Date.now(), finishedAt:null };
+  return { caseData, board:emptyBoard(), revealed:[], interviewed:[], marks:{}, wrongCount:0, focus:caseData.focusMax, solved:false, reward:0, replay, resolutionDraft:{culpritId:'',method:'',motive:''}, startedAt:Date.now(), finishedAt:null };
 }
 function startCase(caseData, replay=false) {
   if (save.activeCase && !save.activeCase.solved) {
-    if (save.activeCase.caseData.id===caseData.id) { caseTab='map'; mapTime=''; mapPlace=''; setRoute('case'); return false; }
+    if (save.activeCase.caseData.id===caseData.id) { caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case'); return false; }
     if (!confirm('Tienes un caso sin terminar. ¿Quieres archivarlo sin resolver y empezar este?')) return false;
   }
   save.activeCase=makeCaseState(caseData,replay);
-  persist(); caseTab='map'; mapTime=''; mapPlace=''; setRoute('case'); return true;
+  persist(); caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case'); return true;
 }
 function startDaily(key) {
   const solved=!!save.dailySolved[key];
@@ -873,7 +910,7 @@ function renderCase() {
       <button data-case-tab="suspects" class="${caseTab==='suspects'?'active':''}">Personas</button>
       <button data-case-tab="evidence" class="${caseTab==='evidence'?'active':''}">Pruebas ${ac.revealed.length}/${c.clues.length}</button>
       <button data-case-tab="timeline" class="${caseTab==='timeline'?'active':''}">Cronología</button>
-      <button data-case-tab="notes" class="${caseTab==='notes'?'active':''}">Cuaderno</button>
+      <button data-case-tab="notes" class="${caseTab==='notes'?'active':''}">Tablero</button>
     </div>
     <section id="case-panel">${renderCasePanel(ac)}</section>
     ${!ac.solved?renderResolveCTA():''}
@@ -894,9 +931,47 @@ function renderSuspects(ac) {
     </article>`;
   }).join('')}</div>`;
 }
+function clueIllustration(cl){
+  const k=cl.predicateKey||'',category=k.startsWith('route-')||k==='scene'?'location':k==='access'?'key':k==='trace'?'sample':k==='item-kind'||k.startsWith('fallback')?'object':cl.theoryType==='motive'||k==='motive'?'letter':cl.theoryType==='method'?'technical':'document';
+  const emph=[...cl.text.matchAll(/\*\*(.*?)\*\*/g)].map(m=>m[1]);
+  const time=emph.find(x=>/^\d\d:\d\d$/.test(x));
+  const location=category==='location'?emph.find(x=>x!==time):null;
+  if(location)return `<div class="clue-location-art">${placeArt(location,true)}<span>${esc(time||'')}</span></div>`;
+  const shapes={
+    key:`<path d="M22 52a17 17 0 1 1 28 13l34 25-8 10-8-5-5 6-7-6 4-6-20-17a17 17 0 0 1-18-20Z" fill="#c4a05e" stroke="#725b3e" stroke-width="3"/><circle cx="35" cy="51" r="6" fill="#f6e9c7" stroke="#7d673e" stroke-width="2"/><rect x="68" y="19" width="43" height="31" rx="3" fill="#b4c4ad" stroke="#627965" stroke-width="2"/><path d="M74 28h31m-31 7h24m-31 7h21" stroke="#718675" stroke-width="2"/>`,
+    sample:`<ellipse cx="66" cy="67" rx="49" ry="30" fill="#d7d2ae" stroke="#77897a" stroke-width="3"/><ellipse cx="66" cy="65" rx="41" ry="24" fill="#f7edc8" stroke="#a6a889" stroke-width="2"/><g fill="#967950" opacity=".85">${Array.from({length:19},(_,i)=>`<circle cx="${40+(i*19)%55}" cy="${52+(i*13)%24}" r="${1.1+(i%4)*.65}"/>`).join('')}</g><path d="M18 17h24v12H18zM23 30v25q7 12 14 0V30" fill="#a6b8ad" stroke="#718a7c" stroke-width="2"/>`,
+    object:`<path d="M19 29L82 14 112 42 100 101 34 105Z" fill="#e4c995" stroke="#a2875d" stroke-width="2"/><path d="M19 29l38 21 55-8M57 50l-23 55M55 49l45 52" fill="none" stroke="#ac9163" stroke-width="2"/><rect x="81" y="64" width="24" height="19" transform="rotate(-10 93 74)" fill="#fff2cf" stroke="#bca475" stroke-width="1.5"/><path d="M83 68l17-3m-16 8 15-3" stroke="#b39a70" stroke-width="2"/>`,
+    letter:`<rect x="29" y="15" width="70" height="86" transform="rotate(-6 64 58)" fill="#fbf1d4" stroke="#b4a078" stroke-width="2"/><path d="M39 31h45m-43 10h39m-40 9h50m-49 10h29m-31 10h43" stroke="#ac9974" stroke-width="2"/><path d="M10 64L65 49 117 65V103H10Z" fill="#d3b57b" stroke="#9a7c4e" stroke-width="2"/><path d="M10 65l55 23 52-23" stroke="#ad8e58" stroke-width="2" fill="none"/><circle cx="65" cy="86" r="10" fill="#a4614e" stroke="#7d4f3d" stroke-width="2"/>`,
+    technical:`<rect x="19" y="18" width="88" height="88" fill="#f9efce" stroke="#b29d70" stroke-width="2"/><path d="M29 30H96M29 86h67m-67 10h53M29 40v37h67" stroke="#b49f77" stroke-width="2"/><path d="M33 72 47 52 62 66 76 43 94 53" stroke="#748f80" fill="none" stroke-width="3"/><circle cx="86" cy="57" r="20" fill="#a2bcb450" stroke="#587c6e" stroke-width="4"/><path d="m101 73 20 24" stroke="#6e5e44" stroke-width="8" stroke-linecap="round"/>`,
+    document:`<rect x="22" y="17" width="88" height="90" fill="#f9efce" stroke="#b29d70" stroke-width="2"/><rect x="39" y="11" width="54" height="15" rx="3" fill="#a08d66"/><path d="M33 37h64M33 48h64M33 59h56M33 70h64M33 81h41" stroke="#ac9870" stroke-width="2"/><path d="M78 90l7 7 15-15" stroke="#5d806b" fill="none" stroke-width="4" stroke-linecap="round"/>`
+  };
+  return `<svg class="clue-artwork" viewBox="0 0 130 120" aria-hidden="true"><rect x="3" y="3" width="124" height="114" rx="3" fill="#e8d9b5" stroke="#c7b18a"/>${shapes[category]}</svg>`;
+}
+function inspectClue(id){
+  const ac=activeCase();if(!ac||!ac.revealed.includes(id))return;
+  const c=ac.caseData,cl=c.clues.find(x=>x.id===id);if(!cl)return;
+  const i=c.clues.indexOf(cl);
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal inspect-modal" role="dialog" aria-modal="true" aria-label="Prueba ${i+1}"><div class="modal-title-row"><div><div class="eyebrow">MESA DE EXAMEN · PRUEBA ${i+1}</div><h2>${esc(cl.label)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><div class="inspection-art">${clueIllustration(cl)}</div><p class="inspection-fact">${fmt(cl.text)}</p><div class="clue-origin">Fuente: ${esc(cl.source)}</div><p class="small">La ilustración recrea el tipo de indicio; los hechos válidos son los del informe.</p><button class="btn" data-action="board-open">Comparar en el tablero</button><button class="btn ghost" data-action="close-modal">Cerrar prueba</button></div></div>`;
+}
+let boardPerson='';
+const stanceLabels={fits:'Encaja',conflicts:'Contradice',unsure:'Por comprobar'};
+function renderBoard(ac){
+  const c=ac.caseData,b=normalizeBoard(ac);
+  const person=c.suspects.find(s=>s.id===boardPerson)||c.suspects[0];if(!person)return '';
+  boardPerson=person.id;
+  const clues=c.clues.filter(cl=>ac.revealed.includes(cl.id));
+  const links=b.links.filter(l=>l.person===person.id);
+  const note=b.notes.find(n=>n.person===person.id)?.text||'';
+  return `<section class="detective-board"><div class="board-title"><div class="eyebrow">TABLERO DEL DETECTIVE</div><h3>Une las piezas</h3><p>Elige una persona y marca cómo encaja cada prueba. Los hilos son tu hipótesis, no una corrección automática.</p></div><div class="board-people" aria-label="Personas del expediente">${c.suspects.map(s=>`<button data-action="board-person" data-id="${esc(s.id)}" aria-pressed="${s.id===person.id}" class="${s.id===person.id?'active':''}"><span>${portrait(s)}</span><strong>${esc(s.name.split(' ')[0])}</strong><small>${b.links.filter(l=>l.person===s.id).length} hilos</small></button>`).join('')}</div><div class="board-subject"><div class="board-subject-photo">${portrait(person)}</div><div><h3>${esc(person.name)}</h3><small>${esc(person.role)} · ${esc(markLabel(ac.marks[person.id]||''))}</small><div class="board-facts"><span>Objeto: ${esc(person.item)}</span><span>Acceso: ${esc(person.access)}</span><span>Rastro: ${esc(person.trace)}</span>${ac.interviewed.includes(person.id)?`<span>Interés: ${motiveLabel(person.motiveStrength)}</span>`:''}</div></div></div>
+  <div class="thread-anchor"><span>${links.length} enlaces propios</span></div>
+  <div class="board-evidence">${clues.length?clues.map(cl=>{const i=c.clues.indexOf(cl),link=links.find(l=>l.clue===cl.id),stance=link?.stance||'';return `<article class="board-slip ${stance?'linked '+stance:''}"><span class="board-pin" aria-hidden="true"></span><div class="board-slip-head"><div class="board-slip-art">${clueIllustration(cl)}</div><div><small>PRUEBA ${i+1}</small><h4>${esc(cl.label)}</h4><p>${fmt(cl.text)}</p></div></div><div class="stance-row" aria-label="Tu opinión sobre esta prueba">${Object.entries(stanceLabels).map(([value,label])=>`<button class="stance-button ${value} ${stance===value?'selected':''}" data-action="board-link" data-id="${esc(cl.id)}" data-person="${esc(person.id)}" data-stance="${stance===value?'':value}" aria-pressed="${stance===value}" ${ac.solved?'disabled':''}>${label}</button>`).join('')}</div></article>`;}).join(''):'<div class="board-empty"><h4>Aún no hay pruebas en tu tablero</h4><p>Examina una prueba para poder conectar sus hechos con una persona.</p><button class="btn" data-case-tab="evidence">Abrir la mesa de pruebas</button></div>'}</div>
+  <div class="board-notepad"><label for="board-note">Mis notas sobre ${esc(person.name.split(' ')[0])}</label><textarea id="board-note" data-person="${esc(person.id)}" maxlength="600" rows="4" placeholder="¿Qué encaja? ¿Qué no? Escribe tu hipótesis…" ${ac.solved?'readonly':''}>${esc(note)}</textarea><small>Se guarda automáticamente. No afecta a la puntuación.</small></div><button class="btn secondary" data-action="cycle-mark" data-id="${esc(person.id)}">Cambiar clasificación · ${esc(markLabel(ac.marks[person.id]||''))}</button></section>`;
+}
+function refreshBoard(){const panel=$('#case-panel');if(panel&&activeCase())panel.innerHTML=renderNotes(activeCase());else renderCase();}
+
 function renderEvidence(ac) {
   const c=ac.caseData;
-  return `<div class="clue-list">${c.clues.map((cl,i)=>ac.revealed.includes(cl.id)?`<article class="clue">${evidenceArt(true)}<div class="source">Prueba ${i+1} · ${esc(cl.label)}</div><p>${fmt(cl.text)}</p><div class="clue-origin">Fuente: ${esc(cl.source)}</div></article>`:`<article class="clue hidden">${evidenceArt(false)}<div class="source">Prueba ${i+1} sin examinar</div><p>Aún no sabes qué contiene esta parte del expediente.</p><div class="btn-row" style="justify-content:center"><button class="btn secondary" data-action="reveal-clue" data-id="${cl.id}">Examinar prueba ${i+1}</button></div></article>`).join('')}</div>`;
+  return `<div class="evidence-desk"><div class="desk-heading"><div class="eyebrow">MESA DE PRUEBAS</div><h3>Examina los indicios</h3><p>Abre los sobres. Los informes contienen los hechos que debes cruzar con la cronología y las entrevistas.</p></div><div class="desk-grid">${c.clues.map((cl,i)=>ac.revealed.includes(cl.id)?`<article class="clue desk-clue"><button class="desk-art-button" aria-label="Inspeccionar prueba ${i+1}" data-action="inspect-clue" data-id="${esc(cl.id)}">${clueIllustration(cl)}</button><div class="source">Prueba ${i+1} · ${esc(cl.label)}</div><p class="desk-preview">${[...cl.text.matchAll(/\*\*(.*?)\*\*/g)].map(m=>esc(m[1])).join(" · ")||"Informe disponible"}</p><button class="btn secondary" data-action="inspect-clue" data-id="${esc(cl.id)}">Inspeccionar</button></article>`:`<article class="clue hidden desk-clue"><button ${ac.solved?'disabled':''} class="desk-envelope" data-action="reveal-clue" data-id="${esc(cl.id)}" aria-label="Examinar prueba ${i+1}">${evidenceArt(false)}<span class="source">Sobre ${i+1} · Sin examinar</span><span class="envelope-open">Abrir sobre</span></button></article>`).join('')}</div><button class="btn desk-board-link" data-case-tab="notes">Abrir tablero del detective</button></div>`;
 }
 function placeArt(name,active=false){
   const n=[...name].reduce((h,ch)=>Math.imul(h,33)+ch.charCodeAt(0)>>>0,5381);
@@ -948,7 +1023,7 @@ function renderNotes(ac) {
   const groups={suspect:[],clear:[],none:[]};
   ac.caseData.suspects.forEach(s=>groups[ac.marks[s.id]||'none'].push(s));
   const group=(title,emoji,arr)=>`<article class="card"><h3>${emoji} ${title}</h3>${arr.length?`<div class="meta-row">${arr.map(s=>`<span class="tag">${esc(s.name)}</span>`).join('')}</div>`:'<p>Nadie todavía.</p>'}</article>`;
-  return `<section class="grid">${group('Personas a vigilar','!',groups.suspect)}${group('Personas descartadas','✓',groups.clear)}${group('Sin clasificar','○',groups.none)}<article class="card"><h3>💡 Qué significa cada dato</h3><p><strong>Objeto, acceso y rastro</strong> son hechos asociados a cada persona. <strong>La cronología</strong> muestra movimientos verificados. <strong>La entrevista</strong> revela su vínculo y cuánto le afectaba el asunto. Las pruebas te indican qué características debe cumplir la persona responsable.</p></article><article class="card"><h3>🧩 Cómo cerrar el caso</h3><p>Al pulsar <strong>Resolver el caso</strong> tendrás que elegir responsable, método y motivo. Un intento incorrecto reduce tu margen de error; cuando llegue a cero, el juego abrirá todas las pruebas restantes como ayuda, pero podrás seguir intentando.</p></article></section>`;
+  return `${renderBoard(ac)}<div class="section-title"><h2>Clasificación del cuaderno</h2></div><section class="grid">${group('Personas a vigilar','!',groups.suspect)}${group('Personas descartadas','✓',groups.clear)}${group('Sin clasificar','○',groups.none)}<article class="card"><h3>💡 Qué significa cada dato</h3><p><strong>Objeto, acceso y rastro</strong> son hechos asociados a cada persona. <strong>La cronología</strong> muestra movimientos verificados. <strong>La entrevista</strong> revela su vínculo y cuánto le afectaba el asunto. Las pruebas te indican qué características debe cumplir la persona responsable.</p></article><article class="card"><h3>🧩 Cómo cerrar el caso</h3><p>Al pulsar <strong>Resolver el caso</strong> tendrás que elegir responsable, método y motivo. Un intento incorrecto reduce tu margen de error; cuando llegue a cero, el juego abrirá todas las pruebas restantes como ayuda, pero podrás seguir intentando.</p></article></section>`;
 }
 function renderCasePanel(ac){if(caseTab==='map')return renderMap(ac);if(caseTab==='evidence')return renderEvidence(ac);if(caseTab==='timeline')return renderTimeline(ac);if(caseTab==='notes')return renderNotes(ac);return renderSuspects(ac);}
 function renderResolveCTA(){return `<div class="resolve-cta"><button class="btn danger" data-action="open-resolution">Reconstruir y resolver el caso</button></div>`;}
@@ -1080,6 +1155,10 @@ document.addEventListener('click',e=>{
   else if(a==='map-place'){const ac=activeCase();if(ac&&mapState(ac.caseData).places.includes(btn.dataset.id)){mapPlace=btn.dataset.id;renderCase();}}
   else if(a==='map-interview')mapInterview(btn.dataset.id);
   else if(a==='reveal-clue')revealClue(btn.dataset.id);
+  else if(a==='inspect-clue')inspectClue(btn.dataset.id);
+  else if(a==='board-open'){closeModal();caseTab='notes';renderCase();}
+  else if(a==='board-person'){const ac=activeCase();if(ac?.caseData.suspects.some(s=>s.id===btn.dataset.id)){boardPerson=btn.dataset.id;refreshBoard();}}
+  else if(a==='board-link'){if(setBoardLink(activeCase(),btn.dataset.person,btn.dataset.id,btn.dataset.stance)){persist();refreshBoard();}}
   else if(a==='interview')interview(btn.dataset.id);
   else if(a==='cycle-mark')cycleMark(btn.dataset.id);
   else if(a==='open-resolution')openResolution();
@@ -1096,6 +1175,7 @@ document.addEventListener('click',e=>{
   else if(a==='help')openHelp();
   else if(a==='close-modal')closeModal();
 });
+document.addEventListener('input',e=>{if(e.target.id==='board-note'&&setBoardNote(activeCase(),e.target.dataset.person,e.target.value))persist();});
 document.addEventListener('change',e=>{if(e.target.id==='archive-range'){archiveDays=Number(e.target.value)||30;renderArchive();}});
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});

@@ -1,4 +1,4 @@
-export const GAME_VERSION = '1.6.0';
+export const GAME_VERSION = '1.7.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -264,6 +264,42 @@ export function residentLine(r,date=dateKeyLocal()){
   return 'Qué gusto volver a verte por el pueblo.';
 }
 
+// Player-authored hypotheses: no access to culpritId/matchedIds is needed.
+const BOARD_STANCES=['fits','conflicts','unsure'];
+export function emptyBoard(){return {links:[],notes:[]};}
+export function normalizeBoard(ac,raw=ac?.board){
+  const out=emptyBoard(),c=ac?.caseData;
+  if(!c||!Array.isArray(c.suspects)||!Array.isArray(c.clues)||!raw||typeof raw!=='object')return out;
+  const people=new Set(c.suspects.map(s=>s.id)),revealed=new Set(ac.revealed||[]),clues=new Set(c.clues.map(q=>q.id).filter(id=>revealed.has(id)));
+  const pairs=new Set();
+  if(Array.isArray(raw.links))for(const l of raw.links.slice(0,100)){
+    if(!l||!people.has(l.person)||!clues.has(l.clue)||!BOARD_STANCES.includes(l.stance))continue;
+    const key=JSON.stringify([l.person,l.clue]);if(pairs.has(key))continue;
+    pairs.add(key);out.links.push({person:l.person,clue:l.clue,stance:l.stance});
+  }
+  const noted=new Set();
+  if(Array.isArray(raw.notes))for(const n of raw.notes.slice(0,20)){
+    if(!n||!people.has(n.person)||typeof n.text!=='string'||noted.has(n.person))continue;
+    noted.add(n.person);out.notes.push({person:n.person,text:n.text.slice(0,600)});
+  }
+  return out;
+}
+export function setBoardLink(ac,person,clue,stance){
+  if(!ac||ac.solved||!ac.caseData?.suspects.some(s=>s.id===person)||!ac.revealed?.includes(clue)||!ac.caseData.clues.some(c=>c.id===clue))return false;
+  if(stance!==''&&!BOARD_STANCES.includes(stance))return false;
+  const board=normalizeBoard(ac);
+  board.links=board.links.filter(l=>l.person!==person||l.clue!==clue);
+  if(stance)board.links.push({person,clue,stance});
+  ac.board=board;return true;
+}
+export function setBoardNote(ac,person,text){
+  if(!ac||ac.solved||!ac.caseData?.suspects.some(s=>s.id===person)||typeof text!=='string')return false;
+  const board=normalizeBoard(ac);
+  board.notes=board.notes.filter(n=>n.person!==person);
+  if(text)board.notes.push({person,text:text.slice(0,600)});
+  ac.board=board;return true;
+}
+
 export function defaultSave() {
   return {
     version: GAME_VERSION,
@@ -309,6 +345,7 @@ export function normalizeSave(save) {
       marks: merged.activeCase.marks && typeof merged.activeCase.marks==='object' ? merged.activeCase.marks : {}
     };
   }
+  if (merged.activeCase?.caseData) merged.activeCase.board=normalizeBoard(merged.activeCase);
   if (merged.activeCase?.solved && merged.activeCase.caseData && verifyCase(merged.activeCase.caseData).ok) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
   return merged;
 }
