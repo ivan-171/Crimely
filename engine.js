@@ -1,4 +1,4 @@
-export const GAME_VERSION = '1.8.0';
+export const GAME_VERSION = '1.9.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -353,6 +353,32 @@ const STORY_EPISODES=[
    ],
    explanation:'A las 16:30 estaban Arlo, Elara y Briar en la estación. Solo Arlo llevaba el pase necesario. La tinta confirma el registro; la etiqueta provisional y el aviso de impresión separan claramente método y motivo.'
   }
+  ,{id:'ribbon',number:3,title:'El acta de la cinta dorada',scene:'Plaza del Reloj',object:'el acta del concurso de puestos',kind:'Fraude',
+   intro:'Las copias de la receta llegaron a tiempo y la feria llena la plaza de música, farolillos y bollos de miel. Al cerrar la votación del mejor puesto, Elara descubre que el total del acta no coincide con las papeletas.',
+   stakes:'Nadie quiere que la celebración termine en una discusión. Averigua quién modificó el recuento, de qué manera y por qué.',
+   briefing:'Elara: «Las papeletas originales están aquí. No quiero que nadie se lleve una cinta que no ha ganado. Compare los registros y ayúdenos a contar bien.»',
+   ending:'Jasper había añadido al acta una segunda vez los siete votos del puesto de flores, deseando que Briar ganase. Reconoce que ayudar a una amistad no justifica cambiar el resultado. El jurado repite el recuento; Briar prefiere competir con honradez y ambos colaboran en recoger las mesas. El pueblo regala al detective una postal de la feria, que quedará en su despacho.',
+   crimeTime:'19:10',times:['18:20','18:50','19:10','19:40'],culprit:'jasper',
+   method:'contar dos veces una columna del acta',motive:'favorecer a una amistad en el concurso',
+   methodOptions:['cambiar papeletas dentro de la urna','contar dos veces una columna del acta','eliminar todos los votos de un puesto','ocultar la urna después de cerrar'],
+   motiveOptions:['favorecer a una amistad en el concurso','evitar una revisión de las recetas','ganar dinero con las entradas','impedir que se abriera la feria'],
+   people:[
+     ['mabel','Mabel Kettle','caja de bollos','sello del jurado','harina fina',2,'su puesto competía en la feria',['Café Bellota','Plaza del Reloj','Plaza del Reloj','Café Bellota'],'Me quedé en la plaza porque entregaba los bollos. El jurado nos dejó sellar actas de recepción, pero no utilicé tinta dorada.'],
+     ['arlo','Arlo Tern','bolsa de correspondencia','pase de la estación','tinta azul',1,'había traído las copias de la receta',['Estación','Plaza del Reloj','Estación','Plaza del Reloj'],'Llevé el paquete a la feria y volví a la estación para traer otro envío. No estuve allí cuando cerraron el recuento.'],
+     ['elara','Elara Wick','libreta de inventario','sello del jurado','tinta dorada',3,'supervisaba el recuento y la conservación del acta',['Archivo Municipal','Plaza del Reloj','Archivo Municipal','Plaza del Reloj'],'Preparé las hojas y el sello antes del recuento. A las siete y diez estaba en el archivo comprobando las actas originales.'],
+     ['briar','Briar Huxley','cinta para los ramos','llave del invernadero','tinta dorada',2,'su puesto de flores participaba en el concurso',['Jardín de Invierno','Plaza del Reloj','Plaza del Reloj','Jardín de Invierno'],'Adorné las etiquetas con tinta dorada y esperé junto a la mesa. No podía sellar actas: solo el jurado tenía acceso a ese material.'],
+     ['jasper','Jasper Rooke','estuche de herramientas','sello del jurado','tinta dorada',2,'había ayudado a montar la mesa del concurso',['Taller del Relojero','Plaza del Reloj','Plaza del Reloj','Taller del Relojero'],'Me pidieron que arreglara un cajón de la mesa. Había sellos y plumas doradas. Briar se esforzó mucho en su puesto; habría sido bonito verla ganar.']
+   ],
+   evidence:[
+     ['scene','Presencia en la mesa','Un testigo vio que la persona que alteró el acta lo hizo en **Plaza del Reloj** a las **19:10**. No distinguió la cara; varias personas seguían en la plaza.','Declaración del jurado','route','Plaza del Reloj'],
+     ['access','Sello del jurado','La corrección lleva una impresión reciente del **sello del jurado**. Era uno de los tres sellos entregados para las actas y no se había prestado a nadie más.','Registro de sellos','access','sello del jurado'],
+     ['trace','Tinta de la corrección','La cifra alterada está escrita en **tinta dorada**. La tinta coincide con las fichas de tres personas, pero no con el resto de plumas de la feria.','Inspección del acta','trace','tinta dorada'],
+     ['theory-method','Papeletas frente al acta','Las papeletas originales están completas. La columna del puesto de flores suma siete votos, pero el total escrito añade esos mismos siete votos dos veces. Ninguna papeleta fue sustituida ni desapareció.','Recuento independiente','method','contar dos veces una columna del acta'],
+     ['theory-motive','Mensaje previo al recuento','Una nota contemporánea al cambio dice: **«Ha trabajado tanto en ese puesto. Le prometí que esta vez tendría una oportunidad.»** Está ligada al puesto de flores y la cinta; no hay cobros ni problemas con las recetas.','Nota junto al acta','motive','favorecer a una amistad en el concurso']
+   ],
+   explanation:'La presencia deja a Mabel, Briar y Jasper; el sello deja a Mabel, Elara y Jasper; la tinta deja a Elara, Briar y Jasper. Cualquiera de dos pruebas conserva dos posibilidades. Solo al cruzar las tres queda Jasper. El recuento físico y la nota explican método y motivo.'
+  }
+
 ];
 export function storyCatalog(){return STORY_EPISODES.map(({id,number,title,scene,kind,intro})=>({id,number,title,scene,kind,intro}));}
 export function storyUnlocked(save,id){
@@ -388,6 +414,30 @@ function normalizeStoryProgress(raw){
   return out;
 }
 
+// Postcards rotate by day and repeat weekly. Missing a day never removes a card.
+export const FESTIVAL_CARDS=[
+  {id:'lanterns',name:'Farolillos de la plaza',scene:'Plaza del Reloj',caption:'Los faroles se encendieron cuando terminó el último recuento.'},
+  {id:'honey',name:'Bollos de miel',scene:'Café Bellota',caption:'Mabel compartió la receta con todo el pueblo.'},
+  {id:'flowers',name:'Ramos de invierno',scene:'Jardín de Invierno',caption:'Briar eligió sus flores favoritas, sin competir con nadie.'},
+  {id:'letters',name:'Correspondencia de la feria',scene:'Estación',caption:'El paquete de copias llegó a tiempo.'},
+  {id:'clock',name:'El reloj de la plaza',scene:'Taller del Relojero',caption:'Jasper volvió a poner los mecanismos en orden.'},
+  {id:'archive',name:'Memoria de un día',scene:'Archivo Municipal',caption:'Elara archivó el acta corregida de la feria.'},
+  {id:'home',name:'Un hogar en Bramblewick',scene:'Café Bellota',caption:'Al cerrar el café, todavía quedaban conversaciones pendientes.'}
+];
+export function festivalUnlocked(save){return !!save.storySolved?.ribbon;}
+export function festivalCardForDay(date=dateKeyLocal()){
+  const day=Date.parse(date+'T00:00:00Z')/86400000;
+  const ix=Number.isFinite(day)?((Math.floor(day)%FESTIVAL_CARDS.length)+FESTIVAL_CARDS.length)%FESTIVAL_CARDS.length:0;
+  return FESTIVAL_CARDS[ix];
+}
+export function claimFestivalCard(save,date=dateKeyLocal()){
+  if(!festivalUnlocked(save))return false;
+  const card=festivalCardForDay(date);
+  if(!Array.isArray(save.festivalCards))save.festivalCards=[];
+  if(save.festivalCards.includes(card.id))return false;
+  save.festivalCards.push(card.id);return true;
+}
+
 export function defaultSave() {
   return {
     version: GAME_VERSION,
@@ -406,7 +456,8 @@ export function defaultSave() {
     settings: { reducedMotion: false, sound: false },
     statsByKind: {},
     residentJournal: {entries:[],seenCases:[]},
-    storySolved: {}
+    storySolved: {},
+    festivalCards: []
   };
 }
 
@@ -423,6 +474,7 @@ export function normalizeSave(save) {
   merged.version = GAME_VERSION;
   merged.residentJournal = normalizeResidentJournal(save.residentJournal);
   merged.storySolved = normalizeStoryProgress(save.storySolved);
+  merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
     const rebuilt = generateCase(oldCase.seed, oldCase.mode || 'standard', {isDaily:!!oldCase.isDaily,dateKey:oldCase.dateKey || null});

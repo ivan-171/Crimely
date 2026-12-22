@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '1.8.0';
+const GAME_VERSION = '1.9.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -354,6 +354,32 @@ const STORY_EPISODES=[
    ],
    explanation:'A las 16:30 estaban Arlo, Elara y Briar en la estación. Solo Arlo llevaba el pase necesario. La tinta confirma el registro; la etiqueta provisional y el aviso de impresión separan claramente método y motivo.'
   }
+  ,{id:'ribbon',number:3,title:'El acta de la cinta dorada',scene:'Plaza del Reloj',object:'el acta del concurso de puestos',kind:'Fraude',
+   intro:'Las copias de la receta llegaron a tiempo y la feria llena la plaza de música, farolillos y bollos de miel. Al cerrar la votación del mejor puesto, Elara descubre que el total del acta no coincide con las papeletas.',
+   stakes:'Nadie quiere que la celebración termine en una discusión. Averigua quién modificó el recuento, de qué manera y por qué.',
+   briefing:'Elara: «Las papeletas originales están aquí. No quiero que nadie se lleve una cinta que no ha ganado. Compare los registros y ayúdenos a contar bien.»',
+   ending:'Jasper había añadido al acta una segunda vez los siete votos del puesto de flores, deseando que Briar ganase. Reconoce que ayudar a una amistad no justifica cambiar el resultado. El jurado repite el recuento; Briar prefiere competir con honradez y ambos colaboran en recoger las mesas. El pueblo regala al detective una postal de la feria, que quedará en su despacho.',
+   crimeTime:'19:10',times:['18:20','18:50','19:10','19:40'],culprit:'jasper',
+   method:'contar dos veces una columna del acta',motive:'favorecer a una amistad en el concurso',
+   methodOptions:['cambiar papeletas dentro de la urna','contar dos veces una columna del acta','eliminar todos los votos de un puesto','ocultar la urna después de cerrar'],
+   motiveOptions:['favorecer a una amistad en el concurso','evitar una revisión de las recetas','ganar dinero con las entradas','impedir que se abriera la feria'],
+   people:[
+     ['mabel','Mabel Kettle','caja de bollos','sello del jurado','harina fina',2,'su puesto competía en la feria',['Café Bellota','Plaza del Reloj','Plaza del Reloj','Café Bellota'],'Me quedé en la plaza porque entregaba los bollos. El jurado nos dejó sellar actas de recepción, pero no utilicé tinta dorada.'],
+     ['arlo','Arlo Tern','bolsa de correspondencia','pase de la estación','tinta azul',1,'había traído las copias de la receta',['Estación','Plaza del Reloj','Estación','Plaza del Reloj'],'Llevé el paquete a la feria y volví a la estación para traer otro envío. No estuve allí cuando cerraron el recuento.'],
+     ['elara','Elara Wick','libreta de inventario','sello del jurado','tinta dorada',3,'supervisaba el recuento y la conservación del acta',['Archivo Municipal','Plaza del Reloj','Archivo Municipal','Plaza del Reloj'],'Preparé las hojas y el sello antes del recuento. A las siete y diez estaba en el archivo comprobando las actas originales.'],
+     ['briar','Briar Huxley','cinta para los ramos','llave del invernadero','tinta dorada',2,'su puesto de flores participaba en el concurso',['Jardín de Invierno','Plaza del Reloj','Plaza del Reloj','Jardín de Invierno'],'Adorné las etiquetas con tinta dorada y esperé junto a la mesa. No podía sellar actas: solo el jurado tenía acceso a ese material.'],
+     ['jasper','Jasper Rooke','estuche de herramientas','sello del jurado','tinta dorada',2,'había ayudado a montar la mesa del concurso',['Taller del Relojero','Plaza del Reloj','Plaza del Reloj','Taller del Relojero'],'Me pidieron que arreglara un cajón de la mesa. Había sellos y plumas doradas. Briar se esforzó mucho en su puesto; habría sido bonito verla ganar.']
+   ],
+   evidence:[
+     ['scene','Presencia en la mesa','Un testigo vio que la persona que alteró el acta lo hizo en **Plaza del Reloj** a las **19:10**. No distinguió la cara; varias personas seguían en la plaza.','Declaración del jurado','route','Plaza del Reloj'],
+     ['access','Sello del jurado','La corrección lleva una impresión reciente del **sello del jurado**. Era uno de los tres sellos entregados para las actas y no se había prestado a nadie más.','Registro de sellos','access','sello del jurado'],
+     ['trace','Tinta de la corrección','La cifra alterada está escrita en **tinta dorada**. La tinta coincide con las fichas de tres personas, pero no con el resto de plumas de la feria.','Inspección del acta','trace','tinta dorada'],
+     ['theory-method','Papeletas frente al acta','Las papeletas originales están completas. La columna del puesto de flores suma siete votos, pero el total escrito añade esos mismos siete votos dos veces. Ninguna papeleta fue sustituida ni desapareció.','Recuento independiente','method','contar dos veces una columna del acta'],
+     ['theory-motive','Mensaje previo al recuento','Una nota contemporánea al cambio dice: **«Ha trabajado tanto en ese puesto. Le prometí que esta vez tendría una oportunidad.»** Está ligada al puesto de flores y la cinta; no hay cobros ni problemas con las recetas.','Nota junto al acta','motive','favorecer a una amistad en el concurso']
+   ],
+   explanation:'La presencia deja a Mabel, Briar y Jasper; el sello deja a Mabel, Elara y Jasper; la tinta deja a Elara, Briar y Jasper. Cualquiera de dos pruebas conserva dos posibilidades. Solo al cruzar las tres queda Jasper. El recuento físico y la nota explican método y motivo.'
+  }
+
 ];
 function storyCatalog(){return STORY_EPISODES.map(({id,number,title,scene,kind,intro})=>({id,number,title,scene,kind,intro}));}
 function storyUnlocked(save,id){
@@ -389,6 +415,30 @@ function normalizeStoryProgress(raw){
   return out;
 }
 
+// Postcards rotate by day and repeat weekly. Missing a day never removes a card.
+const FESTIVAL_CARDS=[
+  {id:'lanterns',name:'Farolillos de la plaza',scene:'Plaza del Reloj',caption:'Los faroles se encendieron cuando terminó el último recuento.'},
+  {id:'honey',name:'Bollos de miel',scene:'Café Bellota',caption:'Mabel compartió la receta con todo el pueblo.'},
+  {id:'flowers',name:'Ramos de invierno',scene:'Jardín de Invierno',caption:'Briar eligió sus flores favoritas, sin competir con nadie.'},
+  {id:'letters',name:'Correspondencia de la feria',scene:'Estación',caption:'El paquete de copias llegó a tiempo.'},
+  {id:'clock',name:'El reloj de la plaza',scene:'Taller del Relojero',caption:'Jasper volvió a poner los mecanismos en orden.'},
+  {id:'archive',name:'Memoria de un día',scene:'Archivo Municipal',caption:'Elara archivó el acta corregida de la feria.'},
+  {id:'home',name:'Un hogar en Bramblewick',scene:'Café Bellota',caption:'Al cerrar el café, todavía quedaban conversaciones pendientes.'}
+];
+function festivalUnlocked(save){return !!save.storySolved?.ribbon;}
+function festivalCardForDay(date=dateKeyLocal()){
+  const day=Date.parse(date+'T00:00:00Z')/86400000;
+  const ix=Number.isFinite(day)?((Math.floor(day)%FESTIVAL_CARDS.length)+FESTIVAL_CARDS.length)%FESTIVAL_CARDS.length:0;
+  return FESTIVAL_CARDS[ix];
+}
+function claimFestivalCard(save,date=dateKeyLocal()){
+  if(!festivalUnlocked(save))return false;
+  const card=festivalCardForDay(date);
+  if(!Array.isArray(save.festivalCards))save.festivalCards=[];
+  if(save.festivalCards.includes(card.id))return false;
+  save.festivalCards.push(card.id);return true;
+}
+
 function defaultSave() {
   return {
     version: GAME_VERSION,
@@ -407,7 +457,8 @@ function defaultSave() {
     settings: { reducedMotion: false, sound: false },
     statsByKind: {},
     residentJournal: {entries:[],seenCases:[]},
-    storySolved: {}
+    storySolved: {},
+    festivalCards: []
   };
 }
 
@@ -424,6 +475,7 @@ function normalizeSave(save) {
   merged.version = GAME_VERSION;
   merged.residentJournal = normalizeResidentJournal(save.residentJournal);
   merged.storySolved = normalizeStoryProgress(save.storySolved);
+  merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
     const rebuilt = generateCase(oldCase.seed, oldCase.mode || 'standard', {isDaily:!!oldCase.isDaily,dateKey:oldCase.dateKey || null});
@@ -915,14 +967,29 @@ function visitResident(key){
   modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal resident-modal" role="dialog" aria-modal="true" aria-label="Visita a ${esc(r.name)}"><div class="modal-title-row"><div class="interview-avatar">${portrait(r)}</div><div><div class="eyebrow">${esc(r.fixed?r.home:'Bramblewick')}</div><h2>${esc(r.name)}</h2><small>${esc(r.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><blockquote class="dialogue">«${esc(residentLine(r))}»</blockquote><div class="resident-bond"><span>${esc(residentCount(r))}</span><span>${r.meetings} ${r.meetings===1?'encuentro':'encuentros'}</span></div>${fresh?'<p class="small encounter-note">Encuentro de hoy anotado en el cuaderno.</p>':''}${r.cases.length?`<h3>Recuerdos de expedientes</h3><div class="memory-list">${r.cases.map(c=>`<div class="memory-slip"><strong>${esc(c.title)}</strong><small>${esc(c.date)} · ${esc(c.scene)} · ${c.interviewed?'Hablaste con esta persona':'Consta en el expediente'}</small></div>`).join('')}</div>`:r.fixed?`<p>${esc(r.bio)}</p>`:''}${related.length?`<h3>${r.fixed?'Conoce a':'Compartió expedientes con'}</h3><div class="related-residents">${related.slice(0,6).map(q=>`<button data-action="resident-visit" data-id="${esc(q.key)}"><span>${portrait(q)}</span><small>${esc(q.name)}</small></button>`).join('')}</div>`:''}<p class="small">Las charlas del pueblo no forman parte de las pruebas de un caso.</p><button class="btn" data-action="close-modal">Hasta pronto</button></div></div>`;
 }
 
+function festivalArt(){
+  const stall=(x,y,w,color)=>`<g transform="translate(${x} ${y})"><path d="M8 18v64m${w-16} -64v64" stroke="#6f533c" stroke-width="5"/><rect x="5" y="46" width="${w-10}" height="36" rx="1" fill="#c8a37c" stroke="#78583e" stroke-width="2"/><path d="M0 20L9 2H${w-9}L${w} 20V31H0Z" fill="${color}" stroke="#755a44" stroke-width="2"/>${Array.from({length:5},(_,i)=>`<path d="M${i*w/5+3} 4l-3 19h${w/10}l2-19Z" fill="#f1dbac"/>`).join('')}<path d="M4 46h${w-8}" stroke="#67543f" stroke-width="5"/><g fill="#e3bb78" stroke="#82664c" stroke-width="1.3"><ellipse cx="19" cy="43" rx="8" ry="5"/><ellipse cx="35" cy="42" rx="8" ry="5"/><ellipse cx="51" cy="43" rx="8" ry="5"/></g><path d="M9 59q${w/2-9} 8 ${w-18} 0M9 71h${w-18}" stroke="#9f7c58" stroke-width="2" fill="none"/></g>`;
+  const person=(x,y,coat,skin)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="37" rx="12" ry="3" fill="#483c3050"/><path d="M-7 17L-11 32h22L7 17Z" fill="${coat}" stroke="#51473b" stroke-width="1.5"/><circle cx="0" cy="9" r="8" fill="${skin}" stroke="#765743" stroke-width="1.2"/><path d="M-9 7Q0-8 9 7Z" fill="#4f5145"/><path d="M-5 33v6m10-6v6" stroke="#665347" stroke-width="3"/></g>`;
+  return `<svg class="festival-art" viewBox="0 0 640 265" role="img" aria-label="Feria de invierno en la plaza iluminada de Bramblewick"><rect width="640" height="265" fill="#657c83"/><circle cx="536" cy="38" r="26" fill="#e9d5a5"/><g fill="#f5e6c7" opacity=".7"><circle cx="32" cy="27" r="1.5"/><circle cx="77" cy="48" r="1.7"/><circle cx="164" cy="14" r="1.5"/><circle cx="297" cy="28" r="1.4"/><circle cx="418" cy="14" r="1.7"/><circle cx="607" cy="42" r="1.7"/></g><path d="M0 126Q134 44 270 115Q423 49 640 105V265H0Z" fill="#82958b"/><path d="M0 148L80 115 149 139 205 100 290 136 385 120 467 142 550 110 640 131V265H0Z" fill="#b6bdab"/><g fill="#c3ae91" stroke="#6a6b5b" stroke-width="2"><path d="M17 135V87L63 55 106 87V135Z"/><path d="M118 141V97L163 66 205 97V141Z"/><path d="M443 143V91L493 60 540 91V143Z"/><path d="M551 135V92L592 60 633 92V135Z"/></g><g fill="#666761"><path d="M12 88 63 49 111 88Z"/><path d="M113 99 163 60 210 99Z"/><path d="M437 92 493 53 546 92Z"/><path d="M546 93 592 54 638 93Z"/></g><g fill="#edd096" stroke="#826f52"><rect x="31" y="98" width="17" height="20"/><rect x="76" y="98" width="17" height="20"/><rect x="134" y="107" width="17" height="20"/><rect x="175" y="107" width="17" height="20"/><rect x="457" y="103" width="18" height="19"/><rect x="508" y="103" width="18" height="19"/><rect x="562" y="104" width="16" height="18"/><rect x="606" y="104" width="16" height="18"/></g><path d="M288 138V56H350V138Z" fill="#c9b696" stroke="#716a55" stroke-width="2"/><path d="M276 57 319 14 362 57Z" fill="#566b65"/><circle cx="319" cy="75" r="18" fill="#f3db9d" stroke="#7f7153" stroke-width="4"/><path d="M319 63v12l10 5" stroke="#6a6050" stroke-width="3" fill="none"/><path d="M305 95h28v43h-28Z" fill="#7e7460"/><path d="M0 151Q210 141 320 154T640 150V265H0Z" fill="#e0d4b8"/><path d="M0 196q150-23 292-7t348-17v93H0Z" fill="#c4b59a"/><path d="M16 54Q165 93 320 50Q478 92 624 54" stroke="#6b5a45" fill="none" stroke-width="2"/><g fill="#ffd98f" stroke="#8e7951" stroke-width="1.5">${Array.from({length:15},(_,i)=>{const x=32+i*41,y=55+Math.sin(i*Math.PI/7)*22;return `<circle cx="${x}" cy="${y}" r="4"/>`;}).join('')}</g><g>${stall(38,128,112,'#a36555')}${stall(171,139,109,'#658879')}${stall(377,137,103,'#b58a50')}${stall(496,128,107,'#927e92')}</g><g>${person(152,205,'#a46954','#e2b58d')}${person(296,181,'#527468','#d39b76')}${person(341,204,'#816984','#eec8a6')}${person(367,218,'#9f8b5f','#ca946d')}${person(480,204,'#527987','#9b644c')}</g><g fill="#eee4cb" opacity=".75"><circle cx="71" cy="242" r="2"/><circle cx="226" cy="236" r="2"/><circle cx="421" cy="239" r="2"/><circle cx="598" cy="229" r="2"/></g></svg>`;
+}
+function festivalCardArt(card){return `<div class="festival-card-art">${card.id==='lanterns'||card.id==='home'?festivalArt():placeArt(card.scene,true)}<span class="postal-stamp">B</span></div>`;}
+function festivalPanel(){
+  if(!festivalUnlocked(save))return '';
+  const today=festivalCardForDay(),owned=save.festivalCards||[],got=owned.includes(today.id);
+  return `<section class="festival-panel"><div class="eyebrow">RECUERDO DE LA FERIA</div><h2>Una postal para el despacho</h2><p>Gracias a ti el concurso terminó bien. Cada día encontrarás un recuerdo diferente de la celebración. Las siete postales vuelven cada semana; no pierdes nada si no entras.</p><article class="festival-today">${festivalCardArt(today)}<h3>${esc(today.name)}</h3><p>${esc(today.caption)}</p><button class="btn" data-action="claim-postcard" ${got?'disabled':''}>${got?'Ya guardada':'Guardar postal de hoy'}</button></article><div class="section-title"><h2>Álbum de la feria</h2><p>${owned.length}/${FESTIVAL_CARDS.length}</p></div><div class="festival-album">${FESTIVAL_CARDS.map(card=>owned.includes(card.id)?`<article class="postcard owned">${festivalCardArt(card)}<strong>${esc(card.name)}</strong><small>${esc(card.caption)}</small></article>`:`<article class="postcard locked"><div class="postal-placeholder" aria-hidden="true">· B ·</div><strong>Postal por descubrir</strong><small>Volverá durante la semana</small></article>`).join('')}</div></section>`;
+}
+function claimPostcard(){
+  if(claimFestivalCard(save)){persist();renderStory();showToast('Postal guardada en tu álbum.');}
+}
+
 function storyCover(){
   const solved=Object.keys(save.storySolved||{}).length,total=storyCatalog().length;
   const next=storyCatalog().find(e=>!save.storySolved?.[e.id])||storyCatalog()[0];
-  return `<section class="story-cover"><div class="story-cover-art">${placeArt('Café Bellota',true)}<div class="cover-stamp">CAPÍTULOS</div></div><div class="story-cover-info"><div class="eyebrow">MODO HISTORIA</div><h2>La feria de invierno</h2><p>Dos misterios conectados y cinco vecinos que conocerás de verdad.</p><div class="story-progress"><span>${solved}/${total} capítulos</span><div><i style="width:${solved/total*100}%"></i></div></div><button class="btn" data-route="story">${solved===total?'Volver al relato':solved?'Continuar historia':'Comenzar historia'}</button></div></section>`;
+  return `<section class="story-cover"><div class="story-cover-art">${placeArt('Café Bellota',true)}<div class="cover-stamp">CAPÍTULOS</div></div><div class="story-cover-info"><div class="eyebrow">MODO HISTORIA</div><h2>La feria de invierno</h2><p>Tres misterios conectados y cinco vecinos que conocerás de verdad.</p><div class="story-progress"><span>${solved}/${total} capítulos</span><div><i style="width:${solved/total*100}%"></i></div></div><button class="btn" data-route="story">${solved===total?'Volver al relato':solved?'Continuar historia':'Comenzar historia'}</button></div></section>`;
 }
 function renderStory(){
   const eps=storyCatalog(),done=eps.filter(e=>save.storySolved?.[e.id]).length;
-  view.innerHTML=`<section class="story-hero">${townArt()}<div><div class="eyebrow">CRÓNICAS DE BRAMBLEWICK · TEMPORADA 1</div><h1>La feria de invierno</h1><p>Una historia breve de recetas extraviadas, cartas y pequeños secretos. Conoce a Mabel, Arlo, Elara, Briar y Jasper mientras te ganas un lugar en la comunidad.</p><p class="story-progress-line">${done}/${eps.length} capítulos resueltos • Puedes volver cuando quieras.</p></div></section><div class="chapter-track">${eps.map(e=>{const unlocked=storyUnlocked(save,e.id),complete=!!save.storySolved?.[e.id];return `<article class="chapter-card ${complete?'complete':unlocked?'available':'locked'}"><div class="chapter-art">${placeArt(e.scene,unlocked)}<span>CAPÍTULO ${e.number}</span></div><div class="chapter-body"><small>${complete?'EXPEDIENTE CERRADO':unlocked?'DISPONIBLE':'PENDIENTE DE DESBLOQUEAR'}</small><h2>${unlocked?esc(e.title):'Un asunto pendiente'}</h2><p>${unlocked?esc(e.intro):'Resuelve el capítulo anterior para descubrir cómo continúa la historia de la feria.'}</p><button class="btn ${complete?'secondary':''}" data-action="start-story" data-id="${esc(e.id)}" ${unlocked?'':'disabled'}>${complete?'Volver a jugar':unlocked?'Investigar':'Capítulo bloqueado'}</button></div></article>`}).join('')}</div><button class="btn ghost" data-route="home">Volver a la agencia</button>`;
+  view.innerHTML=`<section class="story-hero">${storyUnlocked(save,'ribbon')?festivalArt():townArt()}<div><div class="eyebrow">CRÓNICAS DE BRAMBLEWICK · TEMPORADA 1</div><h1>La feria de invierno</h1><p>Una historia breve de recetas extraviadas, cartas y pequeños secretos. Conoce a Mabel, Arlo, Elara, Briar y Jasper mientras te ganas un lugar en la comunidad.</p><p class="story-progress-line">${done}/${eps.length} capítulos resueltos • Puedes volver cuando quieras.</p></div></section><div class="chapter-track">${eps.map(e=>{const unlocked=storyUnlocked(save,e.id),complete=!!save.storySolved?.[e.id];return `<article class="chapter-card ${complete?'complete':unlocked?'available':'locked'}"><div class="chapter-art">${e.id==='ribbon'&&unlocked?festivalArt():placeArt(e.scene,unlocked)}<span>CAPÍTULO ${e.number}</span></div><div class="chapter-body"><small>${complete?'EXPEDIENTE CERRADO':unlocked?'DISPONIBLE':'PENDIENTE DE DESBLOQUEAR'}</small><h2>${unlocked?esc(e.title):'Un asunto pendiente'}</h2><p>${unlocked?esc(e.intro):'Resuelve el capítulo anterior para descubrir cómo continúa la historia de la feria.'}</p><button class="btn ${complete?'secondary':''}" data-action="start-story" data-id="${esc(e.id)}" ${unlocked?'':'disabled'}>${complete?'Volver a jugar':unlocked?'Investigar':'Capítulo bloqueado'}</button></div></article>`}).join('')}</div>${festivalPanel()}<button class="btn ghost" data-route="home">Volver a la agencia</button>`;
 }
 function startStory(id){
   if(!storyUnlocked(save,id)){showToast('Resuelve primero el capítulo anterior.');return;}
@@ -931,7 +998,7 @@ function startStory(id){
 function storyEnding(c){
   if(!c.storyId)return '';
   const next=storyCatalog().find(e=>e.number===c.storyNumber+1);
-  return `<section class="chapter-ending"><div class="eyebrow">FIN DEL CAPÍTULO ${c.storyNumber}</div><div class="ending-art">${placeArt(c.scene,true)}</div><h3>${next?'Una cosa lleva a otra':'La feria puede comenzar'}</h3><p>${esc(c.ending)}</p><button class="btn" data-route="story">${next?'Ver siguiente capítulo':'Volver a la historia'}</button></section>`;
+  return `<section class="chapter-ending"><div class="eyebrow">FIN DEL CAPÍTULO ${c.storyNumber}</div><div class="ending-art">${c.storyId==='ribbon'?festivalArt():placeArt(c.scene,true)}</div><h3>${next?'Una cosa lleva a otra':'Una feria para recordar'}</h3><p>${esc(c.ending)}</p><button class="btn" data-route="story">${next?'Ver siguiente capítulo':'Abrir álbum de la feria'}</button></section>`;
 }
 
 function renderHome() {
@@ -1179,7 +1246,7 @@ function officeRoom(eq){
   const ordered=['window','bookcase','clock','fireplace','plant','rug','lamp','teaset','typewriter','catbed'];
   return `<div class="room-frame"><div class="room-stage"><svg class="room-art" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interior de la oficina del detective, con mobiliario de roble y tus decoraciones"><defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#d8c5a5"/><stop offset="1" stop-color="#bda785"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b18b62"/><stop offset="1" stop-color="#806448"/></linearGradient><linearGradient id="pane" x2="0" y2="1"><stop stop-color="#9db6ad"/><stop offset="1" stop-color="#c2c9a8"/></linearGradient><radialGradient id="glow"><stop stop-color="#f5c57b" stop-opacity=".5"/><stop offset="1" stop-color="#f5c57b" stop-opacity="0"/></radialGradient></defs><rect width="640" height="288" fill="url(#wall)"/><path d="M0 0H640V8H0ZM0 277H640V290H0Z" fill="#8b7351"/><path d="M0 280L640 280V400H0Z" fill="#997555"/><g stroke="#72573e" stroke-width="1.5" opacity=".7"><path d="M0 310h640M0 344h640M0 382h640M0 400 108 280M141 400 215 280M275 400 303 280M400 400 390 280M540 400 480 280M640 386 570 280"/></g><g stroke="#b29e7d" stroke-width="2" opacity=".65">${Array.from({length:9},(_,i)=>`<path d="M${i*78+9} 10v267"/>`).join('')}</g>
   <rect x="220" y="22" width="200" height="143" rx="2" fill="#947a59" stroke="#6f5a41" stroke-width="4"/><rect x="229" y="30" width="182" height="125" fill="${window?'#849c9d':'url(#pane)'}"/><path d="M229 117Q283 64 338 109Q379 84 411 117V155H229Z" fill="#7c9983"/><path d="M229 130Q280 105 317 126T411 116V155H229Z" fill="#698a76"/>${window?'<g stroke="#ccdcd4" stroke-width="2.4" opacity=".85"><path d="M248 39l-7 21m30-13-7 22m30-17-8 24m51-28-8 23m32-14-7 22m29-27-8 25M251 104l-7 22m27-13-8 23m31-18-8 24m53-27-8 22m29-13-8 25m28-22-7 19"/></g>':''}<path d="M320 31v124M229 91h182" stroke="#987c5b" stroke-width="7"/><rect x="208" y="155" width="224" height="9" fill="#ac8a61"/><path d="M211 21q-18 49-9 146m216-145q19 54 12 145" stroke="#829482" stroke-width="15" fill="none" opacity=".85"/><path d="M211 23q-7 46-9 143m216-143q8 46 10 143" stroke="#576f60" stroke-width="3" fill="none"/>
-  <rect x="111" y="54" width="79" height="84" rx="2" fill="#977752" stroke="#6d5940" stroke-width="3"/><rect x="119" y="62" width="63" height="68" fill="#c8b68b"/><g fill="#f2dfb9" stroke="#ac986c" stroke-width="1.4"><rect x="124" y="68" width="26" height="32" transform="rotate(-5 137 84)"/><rect x="151" y="73" width="25" height="32" transform="rotate(6 164 89)"/><rect x="135" y="101" width="30" height="23"/></g><circle cx="137" cy="72" r="2" fill="#a05d48"/><circle cx="164" cy="76" r="2" fill="#a05d48"/>
+  ${festivalUnlocked(save)?'<g><rect x="110" y="8" width="81" height="38" fill="#987b53" stroke="#725638" stroke-width="2"/><rect x="115" y="13" width="71" height="28" fill="#6e8b88"/><path d="M115 29h71v12h-71z" fill="#dbd0ac"/><path d="M146 24v11h10V24z" fill="#c6b38a"/><path d="M145 24l6-7 6 7z" fill="#586d62"/><circle cx="151" cy="26" r="2" fill="#ecd196"/><path d="M119 29h18v10h-18zM164 29h18v10h-18z" fill="#be9b70"/><path d="M118 29l3-5h14l3 5z" fill="#a96a54"/><path d="M163 29l3-5h14l3 5z" fill="#5e8b7a"/><path d="M118 17q34 12 65 0" stroke="#f1cd80" stroke-width="2" stroke-dasharray="3 4" fill="none"/></g>':''}<rect x="111" y="54" width="79" height="84" rx="2" fill="#977752" stroke="#6d5940" stroke-width="3"/><rect x="119" y="62" width="63" height="68" fill="#c8b68b"/><g fill="#f2dfb9" stroke="#ac986c" stroke-width="1.4"><rect x="124" y="68" width="26" height="32" transform="rotate(-5 137 84)"/><rect x="151" y="73" width="25" height="32" transform="rotate(6 164 89)"/><rect x="135" y="101" width="30" height="23"/></g><circle cx="137" cy="72" r="2" fill="#a05d48"/><circle cx="164" cy="76" r="2" fill="#a05d48"/>
   <rect x="460" y="72" width="121" height="8" fill="#97714f" stroke="#71573e" stroke-width="2"/><g stroke="#655a46" stroke-width="2"><rect x="470" y="37" width="12" height="34" fill="#a87f62"/><rect x="484" y="44" width="12" height="27" fill="#7d9b87"/><rect x="498" y="30" width="13" height="41" fill="#b59a65"/><rect x="513" y="40" width="13" height="31" fill="#84919d"/></g><path d="M548 71h22l-5-21h-12Z" fill="#b5906a"/>
   ${equipped.has('rug')?draw('rug'):''}
   <path d="M174 270L466 270 495 340 143 340Z" fill="#5c493657" opacity=".7"/>
@@ -1199,7 +1266,7 @@ function inspectDecor(id){
 
 function renderOffice() {
   const eq=save.equippedDecor.map(id=>catalog.find(x=>x.id===id)).filter(Boolean);
-  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}${festivalUnlocked(save)?'<button class="btn secondary festival-office-link" data-route="story">Ver postal de la feria y álbum</button>':''}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
 }
 
 function renderStats() {
@@ -1263,6 +1330,7 @@ document.addEventListener('click',e=>{
   if(a==='start-daily')startDaily(btn.dataset.date);
   else if(a==='start-endless')startEndless(btn.dataset.mode);
   else if(a==='start-story')startStory(btn.dataset.id);
+  else if(a==='claim-postcard')claimPostcard();
   else if(a==='open-archive-date'){const key=$('#archive-date')?.value;if(key&&key<=dateKeyLocal())startDaily(key);else showToast('Elige una fecha válida que no esté en el futuro.');}
   else if(a==='map-time'){const ac=activeCase();if(ac?.caseData.times.includes(btn.dataset.id)){mapTime=btn.dataset.id;renderCase();}}
   else if(a==='map-place'){const ac=activeCase();if(ac&&mapState(ac.caseData).places.includes(btn.dataset.id)){mapPlace=btn.dataset.id;renderCase();}}

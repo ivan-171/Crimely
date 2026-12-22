@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {defaultSave,normalizeSave,generateStoryCase,storyCatalog,storyUnlocked,completeStory,verifyCase,recordResidentCase,residentRoster,residentKey,generateCase,dailySeed} from './engine.js';
-const save=defaultSave(),catalog=storyCatalog();assert.equal(catalog.length,2);
+const save=defaultSave(),catalog=storyCatalog();assert.equal(catalog.length,3);
 assert.equal(storyUnlocked(save,'recipe'),true);assert.equal(storyUnlocked(save,'parcel'),false);assert.equal(storyUnlocked(save,'unknown'),false);
 assert.equal(generateStoryCase('invalid'),null);
-let first=generateStoryCase('recipe'),second=generateStoryCase('parcel');
+let first=generateStoryCase('recipe'),second=generateStoryCase('parcel'),third=generateStoryCase('ribbon');
 const daily=JSON.stringify(generateCase(dailySeed('2026-12-23'),'standard'));
-for(const c of [first,second]){
+for(const c of [first,second,third]){
  assert.ok(verifyCase(c).ok);assert.ok(c.storyId);assert.equal(c.suspects.length,5);
  assert.ok(c.clues.filter(cl=>!cl.theoryType).every(cl=>cl.matchedIds.length>1));
  assert.equal([...c.clues.find(cl=>cl.predicateKey==='scene').matchedIds].sort().join(','),c.suspects.filter(s=>s.route[c.crimeTime]===c.scene).map(s=>s.id).sort().join(','));
@@ -24,4 +24,4 @@ assert.equal(Object.keys(normalized.storySolved).length,2);assert.equal(normaliz
 assert.deepEqual(normalizeSave({version:'1.7.0'}).storySolved,{});
 assert.deepEqual(normalizeSave({storySolved:{parcel:{solvedAt:100}}}).storySolved,{});
 assert.equal(JSON.stringify(generateCase(dailySeed('2026-12-23'),'standard')),daily);
-console.log('PASS: two authored chapters, independent factual match sets, unique three-part solution, recurring resident identities, sequence gate, replay protection, save migration, deterministic unchanged procedural case.');
+console.log('PASS: three authored chapters, independent factual match sets, unique three-part solution, recurring resident identities, sequence gate, replay protection, save migration, deterministic unchanged procedural case.');

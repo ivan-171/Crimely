@@ -135,3 +135,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Los casos se pueden repetir sin volver a recibir recompensa; fichas de los vecinos recuerdan la historia. La campaña se guarda independientemente de los diarios y casos libres.
 - `story.test.mjs` comprueba las dos soluciones, intersección lógica, declaración de cada personaje, identidades enlazadas, desbloqueo, recompensa única y compatibilidad de guardados.
 - Próximo: ampliar el relato con un tercer capítulo distinto, objetivos de la feria y ambientación audiovisual opcional.
+
+## v1.9.0 — Una feria para recordar
+- Tercer capítulo, centrado en un recuento de votos alterado. La presencia, llave y rastro dejan exactamente dos candidatos con cualquier par de pistas; las tres juntas identifican una única persona. Método y motivo tienen sus propias pruebas.
+- Ilustración nueva de la feria iluminada y epílogo. Al completar el tercer capítulo se obtiene un recuerdo visible en el despacho y un álbum de siete postales. Una postal distinta rota cada día y vuelve cada semana; no produce monedas ni exige rachas.
+- Los guardados de 1.8 mantienen los capítulos completados y desbloquean el tercero, sin cambiar el contenido previo.
+- `festival.test.mjs` verifica unicidad y necesidad conjunta de las pistas, desbloqueo de guardados, siete postales, rotación, idempotencia y ausencia de explotación de recompensas.
+- Próxima fase: banda sonora original y efectos opcionales, ambiente de día/noche y transiciones suaves, con controles de volumen y sin audio automático.
