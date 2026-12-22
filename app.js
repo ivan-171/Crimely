@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '1.3.0';
+const GAME_VERSION = '1.4.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -598,7 +598,7 @@ const toast = $('#toast');
 const modalRoot = $('#modal-root');
 const catalog = getDecorCatalog();
 let route = 'home';
-let caseTab = 'suspects';
+let caseTab = 'map';
 let archiveDays = 30;
 let toastTimer = null;
 
@@ -642,11 +642,11 @@ function makeCaseState(caseData, replay=false) {
 }
 function startCase(caseData, replay=false) {
   if (save.activeCase && !save.activeCase.solved) {
-    if (save.activeCase.caseData.id===caseData.id) { caseTab='suspects'; setRoute('case'); return false; }
+    if (save.activeCase.caseData.id===caseData.id) { caseTab='map'; mapTime=''; mapPlace=''; setRoute('case'); return false; }
     if (!confirm('Tienes un caso sin terminar. ¿Quieres archivarlo sin resolver y empezar este?')) return false;
   }
   save.activeCase=makeCaseState(caseData,replay);
-  persist(); caseTab='suspects'; setRoute('case'); return true;
+  persist(); caseTab='map'; mapTime=''; mapPlace=''; setRoute('case'); return true;
 }
 function startDaily(key) {
   const solved=!!save.dailySolved[key];
@@ -754,10 +754,11 @@ function renderCase() {
     ${resultBlock}
     <div class="section-title"><h2>Investigación</h2><p>Compara hechos, marca personas y reconstruye el caso cuando estés listo</p></div>
     <div class="case-tabs">
-      <button data-case-tab="suspects" class="${caseTab==='suspects'?'active':''}">👥 Personas</button>
-      <button data-case-tab="evidence" class="${caseTab==='evidence'?'active':''}">🧷 Pruebas ${ac.revealed.length}/${c.clues.length}</button>
-      <button data-case-tab="timeline" class="${caseTab==='timeline'?'active':''}">🕰️ Cronología</button>
-      <button data-case-tab="notes" class="${caseTab==='notes'?'active':''}">📌 Cuaderno</button>
+      <button data-case-tab="map" class="${caseTab==='map'?'active':''}">Mapa</button>
+      <button data-case-tab="suspects" class="${caseTab==='suspects'?'active':''}">Personas</button>
+      <button data-case-tab="evidence" class="${caseTab==='evidence'?'active':''}">Pruebas ${ac.revealed.length}/${c.clues.length}</button>
+      <button data-case-tab="timeline" class="${caseTab==='timeline'?'active':''}">Cronología</button>
+      <button data-case-tab="notes" class="${caseTab==='notes'?'active':''}">Cuaderno</button>
     </div>
     <section id="case-panel">${renderCasePanel(ac)}</section>
     ${!ac.solved?renderResolveCTA():''}
@@ -782,6 +783,48 @@ function renderEvidence(ac) {
   const c=ac.caseData;
   return `<div class="clue-list">${c.clues.map((cl,i)=>ac.revealed.includes(cl.id)?`<article class="clue">${evidenceArt(true)}<div class="source">Prueba ${i+1} · ${esc(cl.label)}</div><p>${fmt(cl.text)}</p><div class="clue-origin">Fuente: ${esc(cl.source)}</div></article>`:`<article class="clue hidden">${evidenceArt(false)}<div class="source">Prueba ${i+1} sin examinar</div><p>Aún no sabes qué contiene esta parte del expediente.</p><div class="btn-row" style="justify-content:center"><button class="btn secondary" data-action="reveal-clue" data-id="${cl.id}">Examinar prueba ${i+1}</button></div></article>`).join('')}</div>`;
 }
+function placeArt(name,active=false){
+  const n=[...name].reduce((h,ch)=>Math.imul(h,33)+ch.charCodeAt(0)>>>0,5381);
+  const wall=['#dcc3a0','#b3bbaa','#c6a58c','#d0b89c'][n%4],roof=['#8b6050','#586d69','#82757c','#7c765c'][(n>>>3)%4];
+  const green=/jard[ií]n|invernadero/i.test(name),water=/puente|lago/i.test(name);
+  const park=/parque/i.test(name),square=/plaza/i.test(name),station=/estaci[oó]n/i.test(name);
+  const shop=/caf[eé]|panader[ií]a|t[eé]|tienda|mercado/i.test(name);
+  const civic=/ayuntamiento|museo|biblioteca|archivo|teatro/i.test(name);
+  const structure=park?`<path d="M10 77Q45 51 120 68L120 78Q58 64 22 83Z" fill="#d5c19a"/><g fill="#6e8c69" stroke="#506e59" stroke-width="2"><path d="M30 68V29M15 49q-13-13 2-24-3-15 13-17 19-3 20 16 14 8 7 20-7 11-27 2z"/><path d="M96 64V37M81 48q-12-12 0-19 2-15 17-17 15 1 18 19 14 5 5 14-9 8-23 2z"/></g><path d="M45 62h40v4H45zM50 67v8m29-8v8m-34-15v-9h40v9" stroke="#7c654e" fill="#b69570" stroke-width="3"/>`:square?`<path d="M12 72h106v8H12z" fill="#b8b29a"/><rect x="51" y="28" width="28" height="44" fill="#c8b59a" stroke="#736c5b" stroke-width="2"/><path d="M45 30 65 9 85 30Z" fill="#706b60"/><circle cx="65" cy="41" r="9" fill="#f6e7ba" stroke="#6d6653" stroke-width="2"/><path d="M65 35v6l5 3" stroke="#6d6653" stroke-width="2" fill="none"/><rect x="60" y="57" width="10" height="15" fill="#756451"/><path d="M27 61v11m-10-12h20m67 1v11m-10-12h20" stroke="#6f6f57" stroke-width="3"/>`:station?`<path d="M1 75h128M1 83h128M12 70v18m20-18v18m20-18v18m20-18v18m20-18v18m20-18v18" stroke="#847561" stroke-width="2"/><rect x="25" y="34" width="80" height="33" fill="#c5a88b" stroke="#776453" stroke-width="2"/><path d="M17 36 65 13 113 36Z" fill="#876458"/><rect x="56" y="44" width="18" height="23" fill="#735b49"/><rect x="34" y="42" width="15" height="14" fill="#f2d397"/><rect x="81" y="42" width="15" height="14" fill="#f2d397"/><path d="M12 51h9v18m-9-18V36" stroke="#736853" stroke-width="3"/>`:green?`<g stroke="#4e6c59" stroke-width="2" fill="#91aa83"><path d="M30 62V31L65 10 100 31V62Z" fill="#bbd1b4"/><path d="M30 31h70M48 21v41M65 12v50M82 21v41"/><path d="M22 58q-16-5-12-17 18-5 21 10M103 59q14-23 23-10 3 10-13 14" fill="#637f60"/><path d="M37 55q12-22 18 0m26 1q9-22 15 1" stroke="#8f765a" fill="none"/></g>`:water?`<path d="M0 65Q30 35 63 55T130 42V90H0Z" fill="#7fa7a2"/><path d="M0 69q30-16 59-5t71-5M0 82q37-12 74-4t56-8" stroke="#b9ccbf" fill="none"/><path d="M20 61Q65 10 110 61L110 69Q65 34 20 69Z" fill="#b8a98b" stroke="#6b7262" stroke-width="2"/><path d="M24 59v-11M43 44V32M65 38V26M86 45V32M105 58V46M24 49Q65 4 105 47" fill="none" stroke="#6e7567" stroke-width="3"/>`:`<g stroke="#5c5547" stroke-width="1.5"><rect x="25" y="32" width="80" height="43" fill="${wall}"/><path d="M16 34L65 10 114 34Z" fill="${roof}"/><path d="M40 23v-9h10v4" fill="#927d70"/><rect x="56" y="48" width="18" height="27" rx="1" fill="#665549"/><g fill="#e7d69e"><rect x="34" y="41" width="15" height="18"/><rect x="81" y="41" width="15" height="18"/></g><path d="M41 41v18m47-18v18" stroke="#897761"/>${shop?'<path d="M23 39H107L113 47H17Z" fill="#ad6a59"/><path d="M30 39l-6 8M45 39l-4 8M60 39l-2 8M75 39l2 8M90 39l4 8M103 39l6 8" stroke="#f7e3c2" stroke-width="5"/>':''}${civic?'<path d="M22 33h86M29 36v39m18-39v39m36-39v39m18-39v39" stroke="#e5d8b8" stroke-width="5"/><circle cx="65" cy="23" r="5" fill="#e8d8a1"/>':''}</g>`;
+  return `<svg class="place-art" viewBox="0 0 130 90" aria-hidden="true"><rect width="130" height="90" fill="${active?'#e8d3a5':'#dbe1c9'}"/><path d="M0 56Q40 29 90 55L130 43V90H0Z" fill="#a8b59a"/><path d="M0 84Q46 69 87 79L130 70V90H0Z" fill="#c5b58d"/>${structure}<path d="M3 75V49M0 61q-7-15 7-19 8 0 9 13-3 9-13 6" fill="#648266" stroke="#60765e"/><path d="M121 77V54M116 65q-9-17 5-23 13 4 10 16-1 10-15 7" fill="#648266" stroke="#60765e"/></svg>`;
+}
+let mapTime='',mapPlace='';
+function mapState(c){
+  const time=c.times.includes(mapTime)?mapTime:c.crimeTime;
+  const occupancy=new Map();
+  for(const s of c.suspects){
+    const location=s.route[time];
+    if(!occupancy.has(location))occupancy.set(location,[]);
+    occupancy.get(location).push(s);
+  }
+  if(!occupancy.has(c.scene))occupancy.set(c.scene,[]);
+  const places=[c.scene,...[...occupancy.keys()].filter(x=>x!==c.scene).sort((a,b)=>a.localeCompare(b,'es'))];
+  const selected=places.includes(mapPlace)?mapPlace:c.scene;
+  return {time,occupancy,places,selected};
+}
+function renderMap(ac){
+  const c=ac.caseData, {time,occupancy,places,selected}=mapState(c);
+  const visitors=occupancy.get(selected);
+  return `<section class="map-book"><div class="map-heading"><div><small>BRAMBLEWICK · PLANO DE INVESTIGACIÓN</small><h3>Recorre el pueblo</h3></div><span class="map-compass" aria-hidden="true">N ↑</span></div><p>Elige una hora y visita un edificio para consultar quién estaba allí. El plano es esquemático: no indica distancias.</p>
+  <div class="map-hours" aria-label="Hora del registro">${c.times.map(t=>`<button class="${t===time?'active':''}" data-action="map-time" data-id="${esc(t)}" aria-pressed="${t===time}">${esc(t)}${t===c.crimeTime?'<small>Incidente</small>':'<small>Registro</small>'}</button>`).join('')}</div>
+  <div class="town-map"><div class="map-lane" aria-hidden="true"></div>${places.map((loc,i)=>`<button class="map-building ${loc===selected?'selected':''}" aria-pressed="${loc===selected}" data-action="map-place" data-id="${esc(loc)}">${placeArt(loc,loc===selected)}<span class="place-label">${esc(loc)}</span><small>${loc===c.scene?'Escena · ':''}${occupancy.get(loc).length} ${occupancy.get(loc).length===1?'persona':'personas'}</small></button>`).join('')}</div>
+  <section class="location-dossier" aria-label="Lugar seleccionado"><div class="location-heading"><div>${placeArt(selected,true)}</div><div><small>${esc(time)} · REGISTRO VERIFICADO</small><h3>${esc(selected)}</h3>${selected===c.scene?'<span class="scene-stamp">Lugar del incidente</span>':''}</div></div>
+  ${visitors.length?visitors.map(s=>`<div class="map-visitor"><span class="map-portrait">${portrait(s)}</span><div><strong>${esc(s.name)}</strong><small>${esc(s.role)} · ${ac.interviewed.includes(s.id)?'Entrevista hecha':'Sin entrevistar'}</small></div><button class="btn secondary" data-action="map-interview" data-id="${esc(s.id)}">${ac.solved||ac.interviewed.includes(s.id)?'Ficha':'Hablar'}</button></div>`).join(''):'<p>Ninguna de las personas investigadas figura aquí a esta hora.</p>'}
+  ${selected===c.scene?`<button class="btn map-evidence" data-case-tab="evidence">Abrir carpeta de pruebas · ${ac.revealed.length}/${c.clues.length}</button>`:''}</section></section>`;
+}
+function mapInterview(id){
+  const ac=activeCase();if(!ac)return;
+  const s=ac.caseData.suspects.find(x=>x.id===id);if(!s)return;
+  if(!ac.solved&&!ac.interviewed.includes(id)){ac.interviewed.push(id);persist();renderCase();}
+  const interviewed=ac.interviewed.includes(id);
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal interview-modal" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(s.name)}"><div class="modal-title-row"><span class="interview-avatar">${portrait(s)}</span><div><div class="eyebrow">Conversación</div><h2>${esc(s.name)}</h2><small>${esc(s.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><div class="suspect-facts"><div><small>Objeto</small><span>${esc(s.item)}</span></div><div><small>Acceso</small><span>${esc(s.access)}</span></div><div><small>Rastro</small><span>${esc(s.trace)}</span></div><div><small>Interés</small><span>${interviewed?motiveLabel(s.motiveStrength):'No entrevistado'}</span></div></div>${interviewed?`<blockquote class="dialogue">${esc(ac.caseData.statements.find(x=>x.suspectId===id)?.text||'')}</blockquote><p><b>Vínculo:</b> ${esc(s.relation)}.</p><p>${esc(motiveExplanation(s.motiveStrength))}</p>`:''}<button class="btn" data-action="close-modal">Volver al mapa</button></div></div>`;
+}
+
 function renderTimeline(ac) {
   const c=ac.caseData;
   return `<div class="card" style="overflow:auto"><h3>Movimientos verificados</h3><p style="margin-bottom:12px">Estos lugares están confirmados por registros, recibos o testigos independientes. Busca coincidencias con las pruebas: estar en un lugar concreto por sí solo no basta.</p><table class="timeline"><thead><tr><th>Persona</th>${c.times.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${c.suspects.map(s=>`<tr><td>${esc(s.name.split(' ')[0])}</td>${c.times.map(t=>`<td>${esc(s.route[t])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -792,8 +835,8 @@ function renderNotes(ac) {
   const group=(title,emoji,arr)=>`<article class="card"><h3>${emoji} ${title}</h3>${arr.length?`<div class="meta-row">${arr.map(s=>`<span class="tag">${esc(s.name)}</span>`).join('')}</div>`:'<p>Nadie todavía.</p>'}</article>`;
   return `<section class="grid">${group('Personas a vigilar','!',groups.suspect)}${group('Personas descartadas','✓',groups.clear)}${group('Sin clasificar','○',groups.none)}<article class="card"><h3>💡 Qué significa cada dato</h3><p><strong>Objeto, acceso y rastro</strong> son hechos asociados a cada persona. <strong>La cronología</strong> muestra movimientos verificados. <strong>La entrevista</strong> revela su vínculo y cuánto le afectaba el asunto. Las pruebas te indican qué características debe cumplir la persona responsable.</p></article><article class="card"><h3>🧩 Cómo cerrar el caso</h3><p>Al pulsar <strong>Resolver el caso</strong> tendrás que elegir responsable, método y motivo. Un intento incorrecto reduce tu margen de error; cuando llegue a cero, el juego abrirá todas las pruebas restantes como ayuda, pero podrás seguir intentando.</p></article></section>`;
 }
-function renderCasePanel(ac){if(caseTab==='evidence')return renderEvidence(ac);if(caseTab==='timeline')return renderTimeline(ac);if(caseTab==='notes')return renderNotes(ac);return renderSuspects(ac);}
-function renderResolveCTA(){return `<div class="resolve-cta"><button class="btn danger" data-action="open-resolution">🧩 Reconstruir y resolver el caso</button></div>`;}
+function renderCasePanel(ac){if(caseTab==='map')return renderMap(ac);if(caseTab==='evidence')return renderEvidence(ac);if(caseTab==='timeline')return renderTimeline(ac);if(caseTab==='notes')return renderNotes(ac);return renderSuspects(ac);}
+function renderResolveCTA(){return `<div class="resolve-cta"><button class="btn danger" data-action="open-resolution">Reconstruir y resolver el caso</button></div>`;}
 function optionSelected(value,current){return value===current?' selected':'';}
 function renderAccuse(ac){
   const c=ac.caseData; const draft=ac.resolutionDraft||{};
@@ -879,6 +922,9 @@ document.addEventListener('click',e=>{
   if(a==='start-daily')startDaily(btn.dataset.date);
   else if(a==='start-endless')startEndless(btn.dataset.mode);
   else if(a==='open-archive-date'){const key=$('#archive-date')?.value;if(key&&key<=dateKeyLocal())startDaily(key);else showToast('Elige una fecha válida que no esté en el futuro.');}
+  else if(a==='map-time'){const ac=activeCase();if(ac?.caseData.times.includes(btn.dataset.id)){mapTime=btn.dataset.id;renderCase();}}
+  else if(a==='map-place'){const ac=activeCase();if(ac&&mapState(ac.caseData).places.includes(btn.dataset.id)){mapPlace=btn.dataset.id;renderCase();}}
+  else if(a==='map-interview')mapInterview(btn.dataset.id);
   else if(a==='reveal-clue')revealClue(btn.dataset.id);
   else if(a==='interview')interview(btn.dataset.id);
   else if(a==='cycle-mark')cycleMark(btn.dataset.id);

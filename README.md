@@ -101,3 +101,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Conserva semillas, casos y clave de guardado de 1.2.0. El motor y las reglas de puntuación no cambian.
 - Regenerar el archivo autocontenido con `npm run build` después de modificar el motor o la interfaz.
 - Siguiente iteración: oficina ilustrada con decoración visible y mapa de lugares interactivo, sin alterar los casos existentes.
+
+## v1.4.0 — Las calles de Bramblewick
+- Nueva vista de investigación principal: mapa esquemático con edificios ilustrados y registros de ocupación por hora.
+- Visita un lugar, selecciona otra hora, habla con las personas que figuran en el registro y abre la carpeta de pistas desde la escena del caso. Entrevistas y progreso se guardan igual que antes.
+- Los edificios no son pistas inventadas: sus ocupantes proceden literalmente de la cronología del expediente, sin modificar el motor. La tabla completa sigue disponible.
+- Caché PWA vinculada a versión; navegación online primero con fallback local y eliminación limitada a cachés propias.
+- Próxima versión: oficina ilustrada interactiva, con el mobiliario comprado visible en la habitación y una tienda que parezca un juego.
