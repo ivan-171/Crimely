@@ -1,7 +1,7 @@
 import {
   GAME_VERSION, SAVE_KEY, generateCase, verifyCase, dailySeed, endlessSeed,
   defaultSave, normalizeSave, dateKeyLocal, rewardForResult, levelFromReputation,
-  getDecorCatalog, checkAchievements, achievementDefinitions, dailyArchiveKeys
+  getDecorCatalog, checkAchievements, achievementDefinitions, dailyArchiveKeys, residentRoster, recordResidentCase, meetResident, dailyVisitor, residentLine, residentKey
 } from './engine.js';
 
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -45,7 +45,7 @@ function renderHud() {
 }
 function setRoute(next) {
   route=next;
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||(route==='residents'&&b.dataset.route==='archive'))));
   render();
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -81,11 +81,41 @@ function portrait(s) {
   // Presentation only: read the person's name, never case solution or attributes.
   let n=0; for(const ch of s.name) n=(Math.imul(n,31)+ch.charCodeAt(0))>>>0;
   const pick=(a,sh=0)=>a[(n>>>sh)%a.length];
-  const skin=pick(['#e4b996','#d39b76','#a96850','#f1c9a6'],2),hair=pick(['#4d3e35','#6f4a36','#b38b5d','#8a8e8a','#453f48'],5),coat=pick(['#50716b','#a15e48','#786c8c','#9a8256','#577188'],9);
-  return `<svg viewBox="0 0 72 84" aria-hidden="true" class="portrait"><rect width="72" height="84" fill="#e6d9bb"/><circle cx="36" cy="34" r="28" fill="#c6d1bc"/><path d="M3 84Q6 60 24 57L48 57Q67 60 70 84Z" fill="${coat}" stroke="#4b4945" stroke-width="1.5"/><path d="M26 52v12l10 8 10-8V52" fill="${skin}" stroke="#795647" stroke-width="1.2"/><path d="M23 60L36 73L49 60 45 80 27 80Z" fill="#ede0c1"/><path d="M18 38Q9 11 31 8Q57 3 58 34L55 52H17Z" fill="${hair}"/><ellipse cx="17" cy="40" rx="4" ry="7" fill="${skin}"/><ellipse cx="55" cy="40" rx="4" ry="7" fill="${skin}"/><path d="M18 31Q19 17 36 17Q54 17 54 35V45Q53 58 36 61Q19 58 18 44Z" fill="${skin}" stroke="#775446" stroke-width="1"/><path d="${pick(['M16 33Q17 8 37 10Q58 9 57 34Q48 33 46 21Q30 34 16 33Z','M16 36Q5 14 29 10Q55 3 58 30Q44 19 29 28L21 23 19 36Z','M16 34Q16 12 36 10Q54 12 58 34L49 28 41 16 32 29Z'],12)}" fill="${hair}"/><path d="M23 34l9-1m9 0 9 1" stroke="${hair}" stroke-width="1.7" stroke-linecap="round"/><g fill="#4a423b"><ellipse cx="28" cy="40" rx="1.8" ry="2.3"/><ellipse cx="46" cy="40" rx="1.8" ry="2.3"/></g><path d="M36 40l-2 7 4 1M30 51q6 4 12 0" fill="none" stroke="#905a4d" stroke-linecap="round"/>${(n&3)===0?'<g fill="none" stroke="#59574c" stroke-width="1.4"><circle cx="28" cy="40" r="7"/><circle cx="46" cy="40" r="7"/><path d="M35 40h4"/></g>':''}<path d="M18 68l-3 16m39-16 3 16" stroke="#393f3b" opacity=".45"/></svg>`;
+  const art={
+    'Mabel Kettle':['#e4b996','#8c6955','#a35a48','<path d="M20 66h32l4 18H16Z" fill="#e6d6a8" stroke="#ae906c" stroke-width="1"/><path d="M22 62l5 22m23-22-5 22" stroke="#e6d6a8" stroke-width="4"/>'],
+    'Arlo Tern':['#a96850','#443f35','#577b81','<path d="M12 28Q12 7 36 7Q57 7 60 24L62 31H11Z" fill="#4c6874" stroke="#354c51" stroke-width="1.5"/><path d="M17 28q23-8 48 0l-3 5q-28-5-44 1Z" fill="#364e5b"/><rect x="31" y="15" width="11" height="6" rx="2" fill="#d6b16b"/>'],
+    'Elara Wick':['#f1c9a6','#453f48','#795e83','<g fill="none" stroke="#654a63" stroke-width="2"><circle cx="28" cy="40" r="8"/><circle cx="46" cy="40" r="8"/><path d="M36 40h2"/></g><circle cx="36" cy="70" r="4" fill="#bfa468" stroke="#876b49"/>'],
+    'Briar Huxley':['#d39b76','#8b4e35','#688767','<path d="M10 65l52-1M11 64h50" stroke="#45634e" stroke-width="2"/><path d="M12 25q20-16 47 0l6 6H6Z" fill="#c0a16a" stroke="#806c46" stroke-width="1.5"/><path d="M21 24q-1-15 15-16 14 0 15 16" fill="#d6b77a" stroke="#806c46" stroke-width="1.5"/><path d="M48 24l7-4 4 3-5 4Z" fill="#6b8766"/>'],
+    'Jasper Rooke':['#dfbd9e','#9c9a90','#927553','<path d="M29 48q7-5 10 0l9-1q0 9-12 6-12 3-12-5Z" fill="#928c7d"/><path d="M26 68l10 5 11-6-3 13h-15Z" fill="#674f42"/><circle cx="36" cy="77" r="2" fill="#e0bd73"/>']
+  }[s.name];
+  const skin=art?.[0]||pick(['#e4b996','#d39b76','#a96850','#f1c9a6'],2),hair=art?.[1]||pick(['#4d3e35','#6f4a36','#b38b5d','#8a8e8a','#453f48'],5),coat=art?.[2]||pick(['#50716b','#a15e48','#786c8c','#9a8256','#577188'],9);
+  return `<svg viewBox="0 0 72 84" aria-hidden="true" class="portrait"><rect width="72" height="84" fill="#e6d9bb"/><circle cx="36" cy="34" r="28" fill="#c6d1bc"/><path d="M3 84Q6 60 24 57L48 57Q67 60 70 84Z" fill="${coat}" stroke="#4b4945" stroke-width="1.5"/><path d="M26 52v12l10 8 10-8V52" fill="${skin}" stroke="#795647" stroke-width="1.2"/><path d="M23 60L36 73L49 60 45 80 27 80Z" fill="#ede0c1"/><path d="M18 38Q9 11 31 8Q57 3 58 34L55 52H17Z" fill="${hair}"/><ellipse cx="17" cy="40" rx="4" ry="7" fill="${skin}"/><ellipse cx="55" cy="40" rx="4" ry="7" fill="${skin}"/><path d="M18 31Q19 17 36 17Q54 17 54 35V45Q53 58 36 61Q19 58 18 44Z" fill="${skin}" stroke="#775446" stroke-width="1"/><path d="${pick(['M16 33Q17 8 37 10Q58 9 57 34Q48 33 46 21Q30 34 16 33Z','M16 36Q5 14 29 10Q55 3 58 30Q44 19 29 28L21 23 19 36Z','M16 34Q16 12 36 10Q54 12 58 34L49 28 41 16 32 29Z'],12)}" fill="${hair}"/><path d="M23 34l9-1m9 0 9 1" stroke="${hair}" stroke-width="1.7" stroke-linecap="round"/><g fill="#4a423b"><ellipse cx="28" cy="40" rx="1.8" ry="2.3"/><ellipse cx="46" cy="40" rx="1.8" ry="2.3"/></g><path d="M36 40l-2 7 4 1M30 51q6 4 12 0" fill="none" stroke="#905a4d" stroke-linecap="round"/>${!art&&(n&3)===0?'<g fill="none" stroke="#59574c" stroke-width="1.4"><circle cx="28" cy="40" r="7"/><circle cx="46" cy="40" r="7"/><path d="M35 40h4"/></g>':''}<path d="M18 68l-3 16m39-16 3 16" stroke="#393f3b" opacity=".45"/>${art?.[3]||''}</svg>`;
 }
 function evidenceArt(revealed) {
   return `<svg viewBox="0 0 100 82" aria-hidden="true" class="evidence-art"><path d="M16 21L39 21 45 13H83V67H16Z" fill="#cda974" stroke="#9c7d52" stroke-width="2"/><rect x="25" y="17" width="49" height="50" transform="rotate(-8 49 42)" rx="1" fill="#fff5da" stroke="#bca680"/><path d="M32 29h32M32 36h25M32 43h30M32 50h20" stroke="#b6a382" stroke-width="2"/><path d="M10 31H90L84 74H17Z" fill="#dfbd84" stroke="#a38760" stroke-width="2"/><circle cx="50" cy="52" r="12" fill="${revealed?'#526f62':'#984f43'}"/><path d="${revealed?'M43 52l5 5 9-11':'M46 47q0-5 5-5t5 5q0 3-6 7m0 4v2'}" fill="none" stroke="#fff1d2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function residentCount(r){return r.meetings>=3?'Vecino habitual':r.meetings>=1?'Conocido':'Por conocer';}
+function residentGuestCard(){
+  const guest=dailyVisitor(save),met=guest.lastMeeting===dateKeyLocal();
+  return `<aside class="guest-card"><div class="guest-photo">${portrait(guest)}</div><div class="guest-copy"><div class="eyebrow">VISITA DE HOY</div><h3>${esc(guest.name)}</h3><p>${esc(guest.fixed?guest.bio:'Un rostro conocido de tus investigaciones.')}</p><button class="btn secondary" data-action="resident-visit" data-id="${esc(guest.key)}">${met?'Volver a charlar':'Recibir visita'}</button></div></aside>`;
+}
+function renderResidents(){
+  const roster=residentRoster(save),fixed=roster.filter(r=>r.fixed),known=roster.filter(r=>!r.fixed);
+  view.innerHTML=`<section class="residents-intro"><div class="eyebrow">CUADERNO DE BRAMBLEWICK</div><h1>Caras conocidas</h1><p>El pueblo no desaparece al cerrar un expediente. Haz amistades, vuelve a visitar a quienes conociste y conserva sus historias. Estas conversaciones son recuerdos del pueblo, no pistas nuevas.</p></section>${residentGuestCard()}<div class="section-title"><h2>El vecindario</h2><p>${fixed.filter(r=>r.meetings>0).length}/${fixed.length} saludados</p></div><div class="resident-grid">${fixed.map(residentCard).join('')}</div><div class="section-title"><h2>Personas de tus casos</h2><p>${known.length} registradas</p></div>${known.length?`<div class="resident-grid">${known.map(residentCard).join('')}</div>`:'<div class="empty residents-empty"><h3>Tu cuaderno espera el primer caso</h3><p>Cuando cierres un expediente, sus personas aparecerán aquí con un recuerdo verificable de la investigación.</p><button class="btn" data-route="home">Buscar un expediente</button></div>'}`;
+}
+function residentCard(r){
+  const familiarity=residentCount(r);
+  return `<button class="resident-card" data-action="resident-visit" data-id="${esc(r.key)}"><div class="resident-photo">${portrait(r)}</div><div class="resident-info"><strong>${esc(r.name)}</strong><small>${esc(r.role)}</small><span>${esc(r.fixed?r.home:r.cases[0]?.scene||'Bramblewick')}</span><em>${r.meetings>0?esc(familiarity):r.cases.length?'Del expediente':'Por conocer'}</em></div><span class="resident-chevron" aria-hidden="true">›</span></button>`;
+}
+function visitResident(key){
+  let roster=residentRoster(save),r=roster.find(x=>x.key===key);
+  if(!r)return;
+  const fresh=meetResident(save,key);
+  if(fresh){persist();if(route==='residents')renderResidents();else if(route==='home')renderHome();else if(route==='office')renderOffice();}
+  roster=residentRoster(save);r=roster.find(x=>x.key===key);
+  const related=r.fixed?r.friends.map(name=>roster.find(q=>q.name===name&&q.fixed)).filter(Boolean):r.contacts.map(id=>roster.find(q=>q.key===id)).filter(Boolean);
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal resident-modal" role="dialog" aria-modal="true" aria-label="Visita a ${esc(r.name)}"><div class="modal-title-row"><div class="interview-avatar">${portrait(r)}</div><div><div class="eyebrow">${esc(r.fixed?r.home:'Bramblewick')}</div><h2>${esc(r.name)}</h2><small>${esc(r.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><blockquote class="dialogue">«${esc(residentLine(r))}»</blockquote><div class="resident-bond"><span>${esc(residentCount(r))}</span><span>${r.meetings} ${r.meetings===1?'encuentro':'encuentros'}</span></div>${fresh?'<p class="small encounter-note">Encuentro de hoy anotado en el cuaderno.</p>':''}${r.cases.length?`<h3>Recuerdos de expedientes</h3><div class="memory-list">${r.cases.map(c=>`<div class="memory-slip"><strong>${esc(c.title)}</strong><small>${esc(c.date)} · ${esc(c.scene)} · ${c.interviewed?'Hablaste con esta persona':'Consta en el expediente'}</small></div>`).join('')}</div>`:r.fixed?`<p>${esc(r.bio)}</p>`:''}${related.length?`<h3>${r.fixed?'Conoce a':'Compartió expedientes con'}</h3><div class="related-residents">${related.slice(0,6).map(q=>`<button data-action="resident-visit" data-id="${esc(q.key)}"><span>${portrait(q)}</span><small>${esc(q.name)}</small></button>`).join('')}</div>`:''}<p class="small">Las charlas del pueblo no forman parte de las pruebas de un caso.</p><button class="btn" data-action="close-modal">Hasta pronto</button></div></div>`;
 }
 
 function renderHome() {
@@ -105,6 +135,7 @@ function renderHome() {
       </div>
     </section>
 
+    <div class="neighborhood-home">${residentGuestCard()}<button class="btn ghost" data-route="residents">Abrir cuaderno del pueblo · ${residentRoster(save).length} caras</button></div>
     <div class="section-title"><h2>☕ Caso diario</h2><p>Se queda en tu archivo</p></div>
     <section class="grid">
       <article class="card feature half">
@@ -269,7 +300,7 @@ function renderResult(ac){const c=ac.caseData;const methodClue=c.clues.find(x=>x
 function renderArchive() {
   const keys=dailyArchiveKeys(archiveDays);
   const today=dateKeyLocal();
-  view.innerHTML=`<div class="section-title"><h2>🗂️ Archivo diario</h2><p>Ningún caso caduca</p></div><article class="card" style="margin-bottom:12px"><h3>Ir a una fecha</h3><p>Cada fecha tiene su propio expediente: volver al mismo día abre el mismo caso.</p><div class="btn-row"><input id="archive-date" type="date" max="${today}" value="${today}" style="border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--card);color:var(--ink)"><button class="btn secondary" data-action="open-archive-date">Abrir fecha</button></div></article><div class="archive-controls"><p class="small">Expedientes recientes</p><select id="archive-range"><option value="30" ${archiveDays===30?'selected':''}>30 días</option><option value="90" ${archiveDays===90?'selected':''}>90 días</option><option value="365" ${archiveDays===365?'selected':''}>365 días</option></select></div><div class="archive-list">${keys.map(key=>{const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key});const done=!!save.dailySolved[key];return `<article class="archive-item"><span class="status-dot ${done?'done':''}"></span><div class="left" style="flex:1"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)} ${done?'· resuelto':''}</small></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}">${done?'Repetir':'Abrir'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="section-title"><h2>🗂️ Archivo diario</h2><p>Ningún caso caduca</p></div><div class="btn-row archive-neighbors"><button class="btn secondary" data-route="residents">Cuaderno de vecinos</button></div><article class="card" style="margin-bottom:12px"><h3>Ir a una fecha</h3><p>Cada fecha tiene su propio expediente: volver al mismo día abre el mismo caso.</p><div class="btn-row"><input id="archive-date" type="date" max="${today}" value="${today}" style="border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--card);color:var(--ink)"><button class="btn secondary" data-action="open-archive-date">Abrir fecha</button></div></article><div class="archive-controls"><p class="small">Expedientes recientes</p><select id="archive-range"><option value="30" ${archiveDays===30?'selected':''}>30 días</option><option value="90" ${archiveDays===90?'selected':''}>90 días</option><option value="365" ${archiveDays===365?'selected':''}>365 días</option></select></div><div class="archive-list">${keys.map(key=>{const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key});const done=!!save.dailySolved[key];return `<article class="archive-item"><span class="status-dot ${done?'done':''}"></span><div class="left" style="flex:1"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)} ${done?'· resuelto':''}</small></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}">${done?'Repetir':'Abrir'}</button></article>`;}).join('')}</div>`;
 }
 
 const decorArt={
@@ -313,7 +344,7 @@ function inspectDecor(id){
 
 function renderOffice() {
   const eq=save.equippedDecor.map(id=>catalog.find(x=>x.id===id)).filter(Boolean);
-  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}<div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
 }
 
 function renderStats() {
@@ -324,8 +355,8 @@ function renderStats() {
 
 function render() {
   renderHud();
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
-  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else renderHome();
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||(route==='residents'&&b.dataset.route==='archive'))));
+  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else renderHome();
 }
 
 function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);persist();renderCase();}}
@@ -348,6 +379,7 @@ function solveCase(ac){
   const reward=already?0:rewardForResult(c,ac.wrongCount,ac.revealed.length);
   ac.solved=true; ac.reward=reward; ac.resolutionDraft={culpritId:'',method:'',motive:''}; ac.finishedAt=Date.now();
   if(!already){
+    recordResidentCase(save,ac);
     save.coins+=reward; save.reputation+=reward; save.solved++; if(ac.wrongCount===0){save.perfect++;}
     save.statsByKind[c.kind]=(save.statsByKind[c.kind]||0)+1;
     if(c.isDaily) save.dailySolved[c.dateKey]={solvedAt:Date.now(),reward,title:c.title};
@@ -383,6 +415,7 @@ document.addEventListener('click',e=>{
   else if(a==='open-resolution')openResolution();
   else if(a==='accuse')accuse();
   else if(a==='share-result')shareResult();
+  else if(a==='resident-visit')visitResident(btn.dataset.id);
   else if(a==='inspect-decor')inspectDecor(btn.dataset.id);
   else if(a==='decor-confirm'){closeModal();if(save.ownedDecor.includes(btn.dataset.id))toggleDecor(btn.dataset.id);else buyDecor(btn.dataset.id);}
   else if(a==='buy-decor')buyDecor(btn.dataset.id);

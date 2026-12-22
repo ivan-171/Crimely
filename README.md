@@ -113,3 +113,11 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Oficina ilustrada con mobiliario de roble y objetos dibujados individualmente. La tienda ofrece previsualización antes de comprar y los diez objetos aparecen en posiciones propias cuando los colocas.
 - El escritorio abre la investigación, el tablón el archivo. Toca los objetos colocados para examinarlos y devolverlos al inventario. No cambia la economía ni se pierde ninguna compra anterior.
 - Siguiente: residentes con identidad persistente, relaciones y memoria narrativa de casos cerrados, sin cambiar las semillas históricas ni confundir personalidad con culpabilidad.
+
+## v1.6.0 — Caras conocidas
+- Cinco habitantes permanentes con nombres, oficios, lugares, amistades y charlas propias. Una visita diaria determinista en el despacho o inicio, sin castigo por no jugar.
+- El cuaderno registra a las personas de expedientes cerrados, si se entrevistaron realmente y quién compartió el expediente. Puedes volver a visitar y charlar con ellas. Las visitas cuentan una vez por vecino y fecha sin generar monedas.
+- Identidad del expediente por nombre y oficio; recuerdos y vínculos no son pistas ni establecen culpabilidad. No se alteraron generador, semilla histórica, economía ni solución.
+- Importación conserva guardados anteriores; si el expediente activo anterior está resuelto, se obtiene su recuerdo exacto. No se inventan entrevistas de archivos previos. Memoria acotada a 800 residentes y 6 recuerdos por persona para respetar el espacio local.
+- `npm test` añade `residents.test.mjs` (memoria, contactos, idempotencia, visitas, migraciones y conservación del motor).
+- Próxima versión: pruebas físicas, investigación visual de los objetos y nuevas mecánicas de deducción sin inventar hechos procedurales.

@@ -1,4 +1,4 @@
-export const GAME_VERSION = '1.5.0';
+export const GAME_VERSION = '1.6.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -183,6 +183,87 @@ const DECOR = [
 
 export function getDecorCatalog() { return DECOR.map(x => ({...x})); }
 
+// The resident journal is intentionally separate from procedural clue generation.
+export const TOWN_RESIDENTS = [
+  {name:'Mabel Kettle',role:'regenta el Café Bellota',home:'Café Bellota',bio:'Prepara té para media calle y escucha historias de la otra mitad.',friends:['Arlo Tern','Elara Wick'],lines:['He preparado una mezcla de bergamota. La mañana parece otra cuando huele a té.','Hoy he dejado la mesa junto a la ventana libre. Es mi favorita para leer.','La panadería ha traído bollos de miel. Arlo casi llega tarde por probarlos.']},
+  {name:'Arlo Tern',role:'reparte la correspondencia',home:'Estación',bio:'Conoce las callejuelas y sus buzones mejor que cualquier mapa.',friends:['Mabel Kettle','Jasper Rooke'],lines:['Las cartas llegaron puntuales. Los trenes, en cambio, tienen sus propios misterios.','Hay un gato esperando cada tarde en la misma esquina de la plaza.','Jasper ha arreglado mi reloj; por fin sé cuándo empieza la ruta.']},
+  {name:'Elara Wick',role:'conserva el archivo histórico',home:'Archivo Municipal',bio:'Ordena las historias del pueblo, desde mapas antiguos hasta cartas olvidadas.',friends:['Mabel Kettle','Briar Huxley'],lines:['He encontrado un plano viejo del pueblo. La plaza solía ser un huerto.','El archivo está tranquilo; es un día perfecto para leer al lado de la ventana.','Briar me ha traído una flor seca para el libro de registros.']},
+  {name:'Briar Huxley',role:'cuida el Jardín de Invierno',home:'Jardín de Invierno',bio:'Recuerda el nombre de cada planta, incluso las que nadie mira.',friends:['Elara Wick','Jasper Rooke'],lines:['Las camelias tardan en abrir, pero la espera merece la pena.','Esta mañana ha aparecido un petirrojo en el sendero del invernadero.','He llevado unas ramitas al archivo; espero que Elara las encuentre bonitas.']},
+  {name:'Jasper Rooke',role:'repara relojes y objetos curiosos',home:'Taller del Relojero',bio:'Le encantan los mecanismos complicados y las conversaciones sencillas.',friends:['Arlo Tern','Briar Huxley'],lines:['El reloj de la plaza vuelve a ir a la hora. De momento.','Hay un reloj de bolsillo en el taller que necesita paciencia, no piezas.','Arlo ha pasado a recoger la correspondencia y me ha contado que el tren iba tarde.']}
+];
+export function residentKey(s){return JSON.stringify([String(s.name),String(s.role)]);}
+const RESIDENT_LIMIT=800, CASE_MEMORY_LIMIT=1000;
+function freshResident(s){return {key:residentKey(s),name:s.name,role:s.role,home:s.home||'',cases:[],contacts:[],meetings:0,lastMeeting:null};}
+function normalizeResidentJournal(raw){
+  const out={entries:[],seenCases:[]};
+  if(!raw||typeof raw!=='object')return out;
+  if(Array.isArray(raw.entries)){
+    const unique=new Set();
+    for(const x of raw.entries.slice(0,RESIDENT_LIMIT)){
+      if(!x||typeof x.name!=='string'||typeof x.role!=='string'||!x.name||!x.role||x.name.length>100||x.role.length>150)continue;
+      const entry=freshResident(x);if(unique.has(entry.key))continue;unique.add(entry.key);
+      entry.cases=(Array.isArray(x.cases)?x.cases:[]).filter(c=>c&&typeof c.key==='string'&&typeof c.title==='string'&&typeof c.scene==='string'&&typeof c.date==='string').slice(0,6).map(c=>({key:c.key.slice(0,120),title:c.title.slice(0,150),scene:c.scene.slice(0,100),date:c.date.slice(0,10),interviewed:!!c.interviewed}));
+      entry.contacts=(Array.isArray(x.contacts)?x.contacts:[]).filter(k=>typeof k==='string'&&k.length<260&&k!==entry.key).slice(0,12);
+      entry.meetings=Math.max(0,Math.min(999999,Math.floor(Number(x.meetings)||0)));
+      entry.lastMeeting=typeof x.lastMeeting==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.lastMeeting)?x.lastMeeting:null;
+      out.entries.push(entry);
+    }
+  }
+  if(Array.isArray(raw.seenCases))out.seenCases=[...new Set(raw.seenCases.filter(x=>typeof x==='string'&&x.length<120))].slice(0,CASE_MEMORY_LIMIT);
+  return out;
+}
+export function residentRoster(save){
+  const journal=save.residentJournal||{entries:[]};
+  const fixed=TOWN_RESIDENTS.map(x=>({...freshResident(x),...journal.entries.find(e=>e.key===residentKey(x)),...x,fixed:true}));
+  const known=journal.entries.filter(e=>!fixed.some(x=>x.key===e.key)).map(e=>({...e,fixed:false}));
+  return [...fixed,...known];
+}
+export function recordResidentCase(save,ac,date=dateKeyLocal()){
+  if(!ac?.solved||!ac.caseData||!Array.isArray(ac.caseData.suspects))return false;
+  const c=ac.caseData;
+  const key=c.isDaily&&c.dateKey?'daily:'+c.dateKey:c.id;
+  if(typeof key!=='string')return false;
+  const j=save.residentJournal||(save.residentJournal={entries:[],seenCases:[]});
+  if(j.seenCases.includes(key))return false;
+  const people=c.suspects.filter(s=>typeof s.name==='string'&&typeof s.role==='string');
+  if(!people.length)return false;
+  j.seenCases.unshift(key);j.seenCases=j.seenCases.slice(0,CASE_MEMORY_LIMIT);
+  for(const s of people){
+    const k=residentKey(s);
+    let e=j.entries.find(e=>e.key===k);
+    if(!e)e=freshResident(s);
+    // Store shared past case, not a new deduction or an unrecorded interview.
+    e.cases=[{key,title:c.title,scene:c.scene,date,interviewed:(ac.interviewed||[]).includes(s.id)},...e.cases.filter(m=>m.key!==key)].slice(0,6);
+    e.contacts=[...new Set([...people.filter(p=>residentKey(p)!==k).map(residentKey),...e.contacts])].slice(0,12);
+    j.entries=[e,...j.entries.filter(x=>x.key!==k)].slice(0,RESIDENT_LIMIT);
+  }
+  return true;
+}
+export function meetResident(save,key,date=dateKeyLocal()){
+  const r=residentRoster(save).find(e=>e.key===key);
+  if(!r)return false;
+  const j=save.residentJournal||(save.residentJournal={entries:[],seenCases:[]});
+  const e=j.entries.find(x=>x.key===key)||freshResident(r);
+  if(e.lastMeeting===date)return false;
+  e.meetings++;e.lastMeeting=date;
+  j.entries=[e,...j.entries.filter(x=>x.key!==key)].slice(0,RESIDENT_LIMIT);
+  return true;
+}
+export function dailyVisitor(save,date=dateKeyLocal()){
+  const roster=residentRoster(save);
+  // Fixed town cast means the visitor is stable throughout the day; remembered people remain visitable.
+  const pool=roster.filter(x=>x.fixed);
+  return pool[hashString(date+'|bramblewick-visitor')%pool.length];
+}
+export function residentLine(r,date=dateKeyLocal()){
+  if(r.fixed)return r.lines[hashString(date+r.key)%r.lines.length];
+  if(r.cases.length){
+    const c=r.cases[0];
+    return c.interviewed?`Recuerdo nuestra conversación cuando investigabas «${c.title}». Qué bien poder charlar hoy sin prisas.`:`Recuerdo el expediente «${c.title}». Me alegra que haya quedado cerrado. ¿Te apetece descansar un poco?`;
+  }
+  return 'Qué gusto volver a verte por el pueblo.';
+}
+
 export function defaultSave() {
   return {
     version: GAME_VERSION,
@@ -199,7 +280,8 @@ export function defaultSave() {
     achievements: {},
     activeCase: null,
     settings: { reducedMotion: false, sound: false },
-    statsByKind: {}
+    statsByKind: {},
+    residentJournal: {entries:[],seenCases:[]}
   };
 }
 
@@ -214,6 +296,7 @@ export function normalizeSave(save) {
   merged.ownedDecor = Array.isArray(save.ownedDecor) ? save.ownedDecor : [];
   merged.equippedDecor = Array.isArray(save.equippedDecor) ? save.equippedDecor : [];
   merged.version = GAME_VERSION;
+  merged.residentJournal = normalizeResidentJournal(save.residentJournal);
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
     const rebuilt = generateCase(oldCase.seed, oldCase.mode || 'standard', {isDaily:!!oldCase.isDaily,dateKey:oldCase.dateKey || null});
@@ -226,6 +309,7 @@ export function normalizeSave(save) {
       marks: merged.activeCase.marks && typeof merged.activeCase.marks==='object' ? merged.activeCase.marks : {}
     };
   }
+  if (merged.activeCase?.solved && merged.activeCase.caseData && verifyCase(merged.activeCase.caseData).ok) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
   return merged;
 }
 
