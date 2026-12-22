@@ -93,3 +93,11 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Métodos y motivos ahora se eligen según el tipo de caso para evitar combinaciones narrativamente absurdas.
 - Resultado final ampliado con explicación de por qué encajan responsable, método y motivo.
 - Mejoras de accesibilidad táctil y de lectura en la hoja de resolución móvil.
+
+## v1.3.0 — El diario del detective
+- Dirección artística: pueblo ilustrado en SVG, perfiles de sospechosos dibujados y expedientes que recuerdan a una carpeta de investigación.
+- Tipografía editorial y navegación con pictogramas propios; contadores visuales de entrevistas y pruebas.
+- Retratos derivados exclusivamente del nombre, sin transmitir información sobre el culpable. Las carpetas de pruebas son decorativas y el texto sigue siendo la evidencia válida.
+- Conserva semillas, casos y clave de guardado de 1.2.0. El motor y las reglas de puntuación no cambian.
+- Regenerar el archivo autocontenido con `npm run build` después de modificar el motor o la interfaz.
+- Siguiente iteración: oficina ilustrada con decoración visible y mapa de lugares interactivo, sin alterar los casos existentes.

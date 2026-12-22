@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '1.2.0';
+const GAME_VERSION = '1.3.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -659,6 +659,21 @@ function startEndless(mode) {
   if (startCase(c,false)) { save.endlessCounter=counter+1; persist(); }
 }
 
+function townArt() {
+  const house=(x,y,w,h,body,roof)=>`<g transform="translate(${x} ${y})"><path d="M-5 0L${w/2} -${w*.43}L${w+5} 0Z" fill="${roof}" stroke="#3b4240" stroke-width="2"/><rect width="${w}" height="${h}" fill="${body}" stroke="#53504a" stroke-width="2"/><path d="M0 4H${w}M0 ${h-4}H${w}" stroke="#795d48" opacity=".45"/><rect x="${w*.39}" y="${h*.44}" width="${w*.24}" height="${h*.56}" rx="2" fill="#584c3e"/><g fill="#f3c379" stroke="#67594f" stroke-width="2"><rect x="7" y="12" width="${w*.22}" height="15"/><rect x="${w*.70}" y="12" width="${w*.22}" height="15"/></g><path d="M${w*.70+5} 12v15M12 12v15" stroke="#665649"/></g>`;
+  return `<svg class="town-art" viewBox="0 0 640 230" role="img" aria-label="Ilustración de Bramblewick al atardecer" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#647c83"/><stop offset="1" stop-color="#e7bb92"/></linearGradient><linearGradient id="land" x2="0" y2="1"><stop stop-color="#748676"/><stop offset="1" stop-color="#344b45"/></linearGradient></defs><rect width="640" height="230" fill="url(#sky)"/><circle cx="488" cy="61" r="37" fill="#f1d4a0" opacity=".88"/><path d="M0 119Q134 42 264 112Q417 42 640 105V230H0Z" fill="#8a9990"/><path d="M0 142Q188 80 350 139Q507 102 640 118V230H0Z" fill="url(#land)"/><path d="M0 190Q240 116 400 170T640 178V230H0" fill="#5b7767"/><path d="M180 230Q278 181 298 158Q316 139 392 148L440 158Q337 166 330 195L313 230Z" fill="#b9a789"/><g opacity=".95">${house(60,139,72,49,'#b1aa91','#64646a')}${house(134,126,69,55,'#b28b70','#76564c')}${house(208,120,100,66,'#ccad88','#626d65')}${house(323,104,75,80,'#ccb899','#925e4e')}${house(409,132,90,54,'#a6a99a','#62666a')}${house(505,122,77,64,'#b9a083','#735c55')}</g><g stroke="#3e5448" stroke-width="3" fill="#3c6357"><path d="M32 167V103M14 139Q-2 124 19 109Q8 86 31 88Q51 76 57 103Q76 123 52 140Q48 153 32 146Z"/><path d="M604 176V114M584 153Q565 137 586 121Q578 97 605 98Q628 93 628 117Q650 138 625 153Z"/></g><rect x="348" y="78" width="24" height="39" fill="#9b9981" stroke="#424c48" stroke-width="2"/><path d="M340 79L360 53L380 79Z" fill="#54645d"/><circle cx="360" cy="92" r="8" fill="#e7d4a5" stroke="#4b5148"/><path d="M360 87v6l4 2" stroke="#4b5148" fill="none"/><g stroke="#443f36" stroke-width="3"><path d="M240 209v-29m-4-1h8"/><path d="M434 202v-29m-4-1h8"/></g><g fill="#f2d89b"><rect x="236" y="178" width="8" height="9" rx="1"/><rect x="430" y="171" width="8" height="9" rx="1"/></g><path d="M0 222l50-13 22 5 35-5 20 21H0M640 205l-54 9-30 16h84" fill="#2b443f"/><g fill="#d2b988" opacity=".65"><circle cx="124" cy="214" r="2"/><circle cx="153" cy="201" r="2"/><circle cx="541" cy="219" r="2"/></g></svg>`;
+}
+function portrait(s) {
+  // Presentation only: read the person's name, never case solution or attributes.
+  let n=0; for(const ch of s.name) n=(Math.imul(n,31)+ch.charCodeAt(0))>>>0;
+  const pick=(a,sh=0)=>a[(n>>>sh)%a.length];
+  const skin=pick(['#e4b996','#d39b76','#a96850','#f1c9a6'],2),hair=pick(['#4d3e35','#6f4a36','#b38b5d','#8a8e8a','#453f48'],5),coat=pick(['#50716b','#a15e48','#786c8c','#9a8256','#577188'],9);
+  return `<svg viewBox="0 0 72 84" aria-hidden="true" class="portrait"><rect width="72" height="84" fill="#e6d9bb"/><circle cx="36" cy="34" r="28" fill="#c6d1bc"/><path d="M3 84Q6 60 24 57L48 57Q67 60 70 84Z" fill="${coat}" stroke="#4b4945" stroke-width="1.5"/><path d="M26 52v12l10 8 10-8V52" fill="${skin}" stroke="#795647" stroke-width="1.2"/><path d="M23 60L36 73L49 60 45 80 27 80Z" fill="#ede0c1"/><path d="M18 38Q9 11 31 8Q57 3 58 34L55 52H17Z" fill="${hair}"/><ellipse cx="17" cy="40" rx="4" ry="7" fill="${skin}"/><ellipse cx="55" cy="40" rx="4" ry="7" fill="${skin}"/><path d="M18 31Q19 17 36 17Q54 17 54 35V45Q53 58 36 61Q19 58 18 44Z" fill="${skin}" stroke="#775446" stroke-width="1"/><path d="${pick(['M16 33Q17 8 37 10Q58 9 57 34Q48 33 46 21Q30 34 16 33Z','M16 36Q5 14 29 10Q55 3 58 30Q44 19 29 28L21 23 19 36Z','M16 34Q16 12 36 10Q54 12 58 34L49 28 41 16 32 29Z'],12)}" fill="${hair}"/><path d="M23 34l9-1m9 0 9 1" stroke="${hair}" stroke-width="1.7" stroke-linecap="round"/><g fill="#4a423b"><ellipse cx="28" cy="40" rx="1.8" ry="2.3"/><ellipse cx="46" cy="40" rx="1.8" ry="2.3"/></g><path d="M36 40l-2 7 4 1M30 51q6 4 12 0" fill="none" stroke="#905a4d" stroke-linecap="round"/>${(n&3)===0?'<g fill="none" stroke="#59574c" stroke-width="1.4"><circle cx="28" cy="40" r="7"/><circle cx="46" cy="40" r="7"/><path d="M35 40h4"/></g>':''}<path d="M18 68l-3 16m39-16 3 16" stroke="#393f3b" opacity=".45"/></svg>`;
+}
+function evidenceArt(revealed) {
+  return `<svg viewBox="0 0 100 82" aria-hidden="true" class="evidence-art"><path d="M16 21L39 21 45 13H83V67H16Z" fill="#cda974" stroke="#9c7d52" stroke-width="2"/><rect x="25" y="17" width="49" height="50" transform="rotate(-8 49 42)" rx="1" fill="#fff5da" stroke="#bca680"/><path d="M32 29h32M32 36h25M32 43h30M32 50h20" stroke="#b6a382" stroke-width="2"/><path d="M10 31H90L84 74H17Z" fill="#dfbd84" stroke="#a38760" stroke-width="2"/><circle cx="50" cy="52" r="12" fill="${revealed?'#526f62':'#984f43'}"/><path d="${revealed?'M43 52l5 5 9-11':'M46 47q0-5 5-5t5 5q0 3-6 7m0 4v2'}" fill="none" stroke="#fff1d2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
 function renderHome() {
   const today=dateKeyLocal();
   const dailyDone=!!save.dailySolved[today];
@@ -667,10 +682,13 @@ function renderHome() {
   const continueBtn=save.activeCase && !save.activeCase.solved ? `<button class="btn secondary" data-route="case">Continuar caso actual</button>` : '';
   view.innerHTML=`
     <section class="hero">
+      ${townArt()}
+      <div class="hero-copy">
       <div class="eyebrow">Agencia de investigación • Bramblewick</div>
       <h1>Un pequeño misterio nunca viene solo.</h1>
       <p>Misterios de deducción tranquilos, sin rachas obligatorias. Puedes resolver uno en diez minutos o quedarte con un expediente largo; nada se pierde si dejas de jugar unos días.</p>
       <div class="btn-row">${continueBtn}<button class="btn secondary" data-action="start-daily" data-date="${today}">${dailyDone?'Repetir caso de hoy':'Resolver caso de hoy'}</button><button class="btn secondary" data-action="help">Cómo jugar</button></div>
+      </div>
     </section>
 
     <div class="section-title"><h2>☕ Caso diario</h2><p>Se queda en tu archivo</p></div>
@@ -716,6 +734,7 @@ function renderCase() {
   const resultBlock=ac.solved ? renderResult(ac) : '';
   view.innerHTML=`
     <section class="case-header">
+      <div class="file-tab">AGENCIA BRAMBLEWICK <span>${ac.solved?'CERRADO':'ABIERTO'}</span></div>
       <div class="eyebrow">${c.isDaily?`Caso diario · ${esc(dateLabel(c.dateKey))}`:`Caso ${modeLabel(c.mode)}`} · ${esc(c.kind)}</div>
       <h1>${esc(c.title)}</h1>
       <p>${esc(c.intro)} ${esc(c.stakes)}</p>
@@ -728,8 +747,8 @@ function renderCase() {
       ${!ac.solved?`<div class="case-goal"><strong>Tu objetivo</strong><span>Identifica <b>quién</b> fue, <b>cómo</b> lo hizo y <b>por qué</b>. Ninguna pista aislada debería bastar: cruza varias.</span></div>`:''}
     </section>
     <div class="progress-strip">
-      <div class="progress-stat"><strong>${ac.revealed.length}/${c.clues.length}</strong><small>Pruebas examinadas</small></div>
-      <div class="progress-stat"><strong>${ac.interviewed.length}/${c.suspects.length}</strong><small>Personas entrevistadas</small></div>
+      <div class="progress-stat"><strong>${ac.revealed.length}/${c.clues.length}</strong><div class="progress-meter"><i style="width:${100*ac.revealed.length/c.clues.length}%"></i></div><small>Pruebas examinadas</small></div>
+      <div class="progress-stat"><strong>${ac.interviewed.length}/${c.suspects.length}</strong><div class="progress-meter"><i style="width:${100*ac.interviewed.length/c.suspects.length}%"></i></div><small>Personas entrevistadas</small></div>
       <div class="progress-stat"><strong>${'●'.repeat(ac.focus)}${'○'.repeat(Math.max(0,c.focusMax-ac.focus))}</strong><small>Margen de error</small></div>
     </div>
     ${resultBlock}
@@ -753,7 +772,7 @@ function renderSuspects(ac) {
   return `<div class="suspect-grid">${c.suspects.map((s,i)=>{
     const interviewed=ac.interviewed.includes(s.id); const mark=ac.marks[s.id]||'';
     return `<article class="suspect-card ${mark?`mark-${mark}`:''}">
-      <div class="suspect-head"><div class="suspect-name"><div class="suspect-avatar">${['🧑','👩','🧔','👵','👨','🧑‍🦱','👩‍🦰'][i%7]}</div><div><h3>${esc(s.name)}</h3><small>${esc(s.role)} · ${esc(s.personality)}</small></div></div><button class="btn ghost mark-btn" data-action="cycle-mark" data-id="${s.id}" title="Toca para alternar entre vigilar, descartar y sin clasificar">${markLabel(mark)}</button></div>
+      <div class="suspect-head"><div class="suspect-name"><div class="suspect-avatar">${portrait(s)}</div><div><h3>${esc(s.name)}</h3><small>${esc(s.role)} · ${esc(s.personality)}</small></div></div><button class="btn ghost mark-btn" data-action="cycle-mark" data-id="${s.id}" title="Toca para alternar entre vigilar, descartar y sin clasificar">${markLabel(mark)}</button></div>
       <div class="suspect-facts"><div><small>Objeto que llevaba</small><span>${esc(s.item)}</span></div><div><small>Llave o credencial disponible</small><span>${esc(s.access)}</span></div><div><small>Rastro asociado</small><span>${esc(s.trace)}</span></div><div><small>Entrevista</small><span>${interviewed?'Hecha':'Pendiente'}</span></div></div>
       ${interviewed?`<div class="statement"><strong>Vínculo con el asunto:</strong> ${esc(s.relation)}.<br><strong>Interés aparente:</strong> ${motiveLabel(s.motiveStrength)} — ${esc(motiveExplanation(s.motiveStrength))}<br><strong>Declaración:</strong> ${esc(c.statements.find(x=>x.suspectId===s.id)?.text||'')}</div>`:`<div class="btn-row"><button class="btn secondary" data-action="interview" data-id="${s.id}">Entrevistar y ver su contexto</button></div>`}
     </article>`;
@@ -761,7 +780,7 @@ function renderSuspects(ac) {
 }
 function renderEvidence(ac) {
   const c=ac.caseData;
-  return `<div class="clue-list">${c.clues.map((cl,i)=>ac.revealed.includes(cl.id)?`<article class="clue"><div class="source">Prueba ${i+1} · ${esc(cl.label)}</div><p>${fmt(cl.text)}</p><div class="clue-origin">Fuente: ${esc(cl.source)}</div></article>`:`<article class="clue hidden"><div class="source">Prueba ${i+1} sin examinar</div><p>Aún no sabes qué contiene esta parte del expediente.</p><div class="btn-row" style="justify-content:center"><button class="btn secondary" data-action="reveal-clue" data-id="${cl.id}">Examinar prueba ${i+1}</button></div></article>`).join('')}</div>`;
+  return `<div class="clue-list">${c.clues.map((cl,i)=>ac.revealed.includes(cl.id)?`<article class="clue">${evidenceArt(true)}<div class="source">Prueba ${i+1} · ${esc(cl.label)}</div><p>${fmt(cl.text)}</p><div class="clue-origin">Fuente: ${esc(cl.source)}</div></article>`:`<article class="clue hidden">${evidenceArt(false)}<div class="source">Prueba ${i+1} sin examinar</div><p>Aún no sabes qué contiene esta parte del expediente.</p><div class="btn-row" style="justify-content:center"><button class="btn secondary" data-action="reveal-clue" data-id="${cl.id}">Examinar prueba ${i+1}</button></div></article>`).join('')}</div>`;
 }
 function renderTimeline(ac) {
   const c=ac.caseData;
