@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.2.0';
+export const GAME_VERSION = '3.3.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -189,6 +189,8 @@ export const TOWN_RESIDENTS = [
   {name:'Arlo Tern',role:'reparte la correspondencia',home:'Estación',bio:'Conoce las callejuelas y sus buzones mejor que cualquier mapa.',friends:['Mabel Kettle','Jasper Rooke'],lines:['Las cartas llegaron puntuales. Los trenes, en cambio, tienen sus propios misterios.','Hay un gato esperando cada tarde en la misma esquina de la plaza.','Jasper ha arreglado mi reloj; por fin sé cuándo empieza la ruta.']},
   {name:'Elara Wick',role:'conserva el archivo histórico',home:'Archivo Municipal',bio:'Ordena las historias del pueblo, desde mapas antiguos hasta cartas olvidadas.',friends:['Mabel Kettle','Briar Huxley'],lines:['He encontrado un plano viejo del pueblo. La plaza solía ser un huerto.','El archivo está tranquilo; es un día perfecto para leer al lado de la ventana.','Briar me ha traído una flor seca para el libro de registros.']},
   {name:'Briar Huxley',role:'cuida el Jardín de Invierno',home:'Jardín de Invierno',bio:'Recuerda el nombre de cada planta, incluso las que nadie mira.',friends:['Elara Wick','Jasper Rooke'],lines:['Las camelias tardan en abrir, pero la espera merece la pena.','Esta mañana ha aparecido un petirrojo en el sendero del invernadero.','He llevado unas ramitas al archivo; espero que Elara las encuentre bonitas.']},
+  {name:'Nora Vale',role:'cuida la estación',home:'Estación de Bramblewick',bio:'Conserva los billetes antiguos y prepara el andén para su nueva vida.',friends:['Arlo Tern','Tobias Reed'],lines:['Me gusta llegar antes que nadie, cuando el andén todavía está en silencio.','He pulido la campana y ordenado el mostrador. No hay motivo para tener prisa.','El reloj de la estación tiene más historias que muchos libros.']},
+  {name:'Tobias Reed',role:'encuaderna libros de viaje',home:'Estación de Bramblewick',bio:'Repara cuadernos junto a las vías y visita a Elara para aprender de los mapas antiguos.',friends:['Elara Wick','Nora Vale'],lines:['Un cuaderno gastado suele contar una historia mejor que uno nuevo.','Elara me presta papeles antiguos para practicar la encuadernación.','He guardado un cuaderno para quien quiera anotar sus viajes.']},
   {name:'Jasper Rooke',role:'repara relojes y objetos curiosos',home:'Taller del Relojero',bio:'Le encantan los mecanismos complicados y las conversaciones sencillas.',friends:['Arlo Tern','Briar Huxley'],lines:['El reloj de la plaza vuelve a ir a la hora. De momento.','Hay un reloj de bolsillo en el taller que necesita paciencia, no piezas.','Arlo ha pasado a recoger la correspondencia y me ha contado que el tren iba tarde.']}
 ];
 export function residentKey(s){return JSON.stringify([String(s.name),String(s.role)]);}
@@ -946,19 +948,23 @@ export const VILLAGE_PLACES=[
  {id:'post',name:'Oficina de correos',short:'Correos',owner:'Arlo Tern',errand:'post',description:'Los sobres esperan junto a las cajas de reparto.',changed:'La correspondencia está ordenada y preparada para salir.'},
  {id:'archive',name:'Archivo Municipal',short:'Archivo',owner:'Elara Wick',errand:'clock',description:'La sala de lectura guarda las historias del pueblo.',changed:'El reloj reparado marca la hora; Elara ha vuelto a abrir la sala de lectura.'},
  {id:'garden',name:'Jardín de Invierno',short:'Vivero',owner:'Briar Huxley',errand:'seeds',description:'La luz atraviesa los cristales entre helechos y camelias.',changed:'Briar ha preparado una nueva bandeja de brotes para el café.'},
- {id:'clock',name:'Taller del Relojero',short:'Relojería',owner:'Jasper Rooke',errand:'clock',description:'Los pequeños mecanismos ocupan todo el banco de trabajo.',changed:'El reloj de la biblioteca funciona; Jasper ha dejado libre la mesa de reparación.'}
+ {id:'clock',name:'Taller del Relojero',short:'Relojería',owner:'Jasper Rooke',errand:'clock',description:'Los pequeños mecanismos ocupan todo el banco de trabajo.',changed:'El reloj de la biblioteca funciona; Jasper ha dejado libre la mesa de reparación.'},
+ {id:'station',name:'Estación de Bramblewick',short:'Estación',owner:'Nora Vale',description:'Un andén de piedra, maletas y un reloj que espera nuevas historias.'}
 ];
 const VILLAGE_ROUTINES={
  'Mabel Kettle':[['cafe','Prepara la primera tetera.',27],['cafe','Sirve bollos junto a la ventana.',66],['cafe','Limpia el mostrador.',42]],
  'Arlo Tern':[['post','Clasifica las cartas de la mañana.',27],['cafe','Toma un té durante su descanso.',22],['clock','Recoge su reloj antes de volver a casa.',71]],
  'Elara Wick':[['archive','Ordena las fichas del catálogo.',72],['garden','Busca flores para prensar entre los libros.',24],['archive','Lee junto a la lámpara.',37]],
  'Briar Huxley':[['garden','Riega las macetas del invernadero.',73],['garden','Trasplanta unos esquejes.',62],['garden','Revisa los brotes antes de irse.',40]],
- 'Jasper Rooke':[['clock','Ajusta los engranajes del taller.',26],['clock','Prueba un reloj de bolsillo.',65],['clock','Recibe a Arlo junto al banco.',33]]
+ 'Jasper Rooke':[['clock','Ajusta los engranajes del taller.',26],['clock','Prueba un reloj de bolsillo.',65],['clock','Recibe a Arlo junto al banco.',33]],
+ 'Nora Vale':[['station','Ordena los billetes y comprueba el reloj.',22],['cafe','Descansa con una taza de té.',88],['station','Revisa los faroles del andén.',24]],
+ 'Tobias Reed':[['station','Encuaderna un cuaderno en el banco.',78],['archive','Consulta los antiguos registros de viaje.',78],['station','Recoge su caja de herramientas.',78]]
 };
 export function villageState(save,hour=new Date().getHours()){
  const phase=dayPhase(hour),i=phase==='morning'?0:phase==='afternoon'?1:2;
- const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity,x};});
- return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,restored:errandState(save,p.errand).done,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id)}))};
+ const stage=railFinished(save)?2:save.storySolved?.railmap?1:0;
+ const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity:r.name==='Nora Vale'&&place==='station'&&stage===2?(i===0?'Revisa los billetes de la reapertura.':'Enciende los faroles del andén restaurado.'):activity,x};});
+ return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,stationStage:p.id==='station'?stage:undefined,restored:p.errand?errandState(save,p.errand).done:false,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id)}))};
 }
 
 // A comparison is a player-selected view, never an evaluator of the solution.
@@ -1000,6 +1006,8 @@ export const VILLAGE_DISCOVERIES=[
  {id:'watch',place:'clock',name:'Reloj de bolsillo',action:'Escuchar el tic-tac',art:'clock',x:13,y:19,text:'Jasper ha dejado un reloj sobre el banco para comprobar si su tic-tac es regular. No es el reloj del expediente.',memory:'El sonido paciente de un mecanismo.'},
  {id:'map',place:'archive',name:'Plano del andén',action:'Contemplar el plano',art:'map',x:66,y:20,story:'railmap',text:'El plano histórico ha regresado al archivo. Elara lo expone para que todos puedan consultar las antiguas calles.',memory:'El viejo andén, recuperado gracias a la investigación.'},
  {id:'program',place:'post',name:'Programa de reapertura',action:'Guardar una copia',art:'program',x:66,y:22,story:'railticket',text:'La reapertura ya tiene un programa con una segunda visita para quien no cabía en la primera.',memory:'El día en que volvió a abrir la estación.'},
+ {id:'ticket',place:'station',name:'Billete de muestra',action:'Examinar el billete antiguo',art:'ticket',x:10,y:30,text:'Nora guarda una muestra de los billetes de antaño. Es una pieza de la colección, no un billete válido de viaje.',memory:'El primer billete que vi en el viejo andén.'},
+ {id:'stationbell',place:'station',name:'Campana del andén',action:'Escuchar la campana',art:'bell',x:82,y:22,story:'railticket',text:'La reapertura ya permite volver a escuchar el toque de la antigua campana. Nora la ha pulido con cuidado.',memory:'La campana que anuncia la nueva vida de la estación.'},
  {id:'blossom',place:'garden',name:'Primer brote del encargo',action:'Admirar el brote',art:'flower',x:50,y:68,errand:'seeds',text:'Las semillas correctas ya han dado un brote en la bandeja que Briar preparó para Mabel.',memory:'Una pequeña flor nacida de tu ayuda.'}
 ];
 export function unlockedDiscovery(save,d){return (!d.story||!!save.storySolved?.[d.story])&&(!d.errand||errandState(save,d.errand).done);}
@@ -1018,6 +1026,8 @@ const TOWN_REACTIONS={
  'Arlo Tern':[{story:'railticket',text:'El cartel de la reapertura ya está colgado. Las antiguas trabajadoras tienen su segunda visita.'},{story:'railmap',text:'El plano recuperado está a salvo en el archivo. La exposición puede continuar.'},{errand:'post',text:'La ruta de los sobres ya no se me mezcla. He colocado las etiquetas en su orden correcto.'}],
  'Elara Wick':[{story:'railmap',text:'He enmarcado el plano del andén. Esta vez no tendrá que salir del archivo para consultarlo.'},{story:'ribbon',text:'El acta corregida de la feria está archivada. Fue bueno que esperaras a comprobar las papeletas.'},{errand:'clock',text:'Gracias por recordar la hora del reloj. La sala de lectura vuelve a tener su tic-tac.'}],
  'Briar Huxley':[{story:'railmap',text:'Con la copia del plano puedo comparar las lindes sin retirar el original. He aprendido la lección.'},{errand:'seeds',text:'He separado un brote para Mabel. Las flores de sombra necesitaban precisamente ese paquete.'}],
+ 'Nora Vale':[{story:'railticket',text:'La reapertura está confirmada. He dejado la campana y los billetes listos para recibir al pueblo.'},{story:'railmap',text:'Con el plano recuperado ya sabemos dónde colocar los carteles del andén.'}],
+ 'Tobias Reed':[{story:'railticket',text:'Preparé cuadernos para los visitantes de la estación. Qué bien ver el andén con vida de nuevo.'},{story:'railmap',text:'El plano vuelve a estar en el archivo. Elara me ha permitido consultar una copia.'}],
  'Jasper Rooke':[{story:'ribbon',text:'La cinta no valía estropear la feria. Me alegro de que terminara bien para todos.'},{errand:'clock',text:'Ya tengo el mecanismo revisado. El reloj de la biblioteca marcha de nuevo.'}]
 };
 export function contextualResidentLine(save,r,date=dateKeyLocal()){

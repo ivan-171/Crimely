@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {defaultSave,normalizeSave,generateCase,verifyCase,dailySeed,recordResidentCase,residentRoster,residentKey,meetResident,dailyVisitor,residentLine} from './engine.js';
 const save=defaultSave(),date='2026-12-23';
-assert.equal(residentRoster(save).length,5);
+assert.equal(residentRoster(save).length,7);
 const generated=generateCase(dailySeed(date),'standard',{isDaily:true,dateKey:date});
 const unchanged=JSON.stringify(generated);
 const ac={caseData:generated,solved:true,interviewed:[generated.suspects[0].id]};
@@ -9,7 +9,7 @@ assert.equal(recordResidentCase(save,{...ac,solved:false},date),false);
 assert.equal(recordResidentCase(save,ac,date),true);
 assert.equal(recordResidentCase(save,ac,date),false);
 assert.equal(save.residentJournal.entries.length,5);
-assert.equal(residentRoster(save).length,10);
+assert.equal(residentRoster(save).length,12);
 const key=residentKey(generated.suspects[0]),r=residentRoster(save).find(x=>x.key===key);
 assert.equal(r.cases[0].interviewed,true);
 assert.equal(r.contacts.length,4);

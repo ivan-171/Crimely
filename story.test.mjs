@@ -17,7 +17,7 @@ assert.equal(completeStory(save,{caseData:second,solved:true,reward:100}),false)
 let ac={caseData:first,solved:true,finishedAt:1000,reward:98,interviewed:['mabel','elara']};
 assert.equal(completeStory(save,ac),true);assert.equal(completeStory(save,ac),false);
 assert.equal(storyUnlocked(save,'parcel'),true);assert.equal(recordResidentCase(save,ac,'2026-12-23'),true);
-assert.equal(residentRoster(save).length,5);assert.ok(residentRoster(save).find(x=>x.name==='Elara Wick').cases[0].interviewed);
+assert.equal(residentRoster(save).length,7);assert.ok(residentRoster(save).find(x=>x.name==='Elara Wick').cases[0].interviewed);
 assert.ok(completeStory(save,{caseData:second,solved:true,finishedAt:2000,reward:100}));
 let normalized=normalizeSave(JSON.parse(JSON.stringify(save)));
 assert.equal(Object.keys(normalized.storySolved).length,2);assert.equal(normalized.storySolved.recipe.reward,98);

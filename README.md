@@ -234,3 +234,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Siete recuerdos visuales de encargos, carillón, mural y campañas, conectados a los lugares y capítulos reales. Los vecinos reaccionan a los misterios del periódico de su tema cuando se han resuelto ese día.
 - `collection.test.mjs`: límites de calendario, filtros, hitos por fecha única, compatibilidad de guardados, reacciones auténticas y ninguna recompensa adicional por abrir la colección.
 - Próxima fase: ampliar la vida del pueblo con nuevos habitantes permanentes y escenas de conversación/acciones conectadas a rutinas reales, sin convertirlo en una lista de recados.
+
+## v3.3.0 — El andén de Bramblewick
+- La estación ya se puede visitar en el paseo: andén con vías, mostrador, reloj, cajas, banco y maletas. El plano de la campaña cambia los preparativos; después de la reapertura aparece el tren histórico con vapor animado.
+- Nora Vale (encargada de la estación) y Tobias Reed (encuadernador de viaje) se incorporan al pueblo. Tienen retratos, sprites, amistades, conversaciones y rutinas por hora. Sus encuentros se conservan en el cuaderno.
+- Dos recuerdos nuevos: billete antiguo de muestra y campana del andén después de la reapertura. El pueblo tiene ahora seis lugares visitables y siete vecinos permanentes, sin afectar a los casos anteriores.
+- `station.test.mjs`: 24 horas completas, separación de personajes, encuentros, amistades, tres estados del andén y recuerdos. Las pruebas existentes conservan el reparto original de los cinco personajes de las historias; se amplía sólo el reparto del paseo.
+- Próxima fase: mejorar las conversaciones y relaciones persistentes de los vecinos, con pequeñas escenas que suceden en el momento real de su rutina y cambios visibles que se recuerdan al volver.

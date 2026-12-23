@@ -10,7 +10,7 @@ for(const [i,id] of ['recipe','parcel','ribbon'].entries()){
  const active={caseData:generateStoryCase(id),solved:true,reward:100,finishedAt:1000+i};
  assert.equal(storyUnlocked(save,id),true);assert.equal(completeStory(save,active),true);assert.equal(recordResidentCase(save,active,'2026-12-23'),true);
 }
-assert.equal(festivalUnlocked(save),true);assert.equal(residentRoster(save).length,5);assert.ok(residentRoster(save).every(r=>r.cases.length===3));
+assert.equal(festivalUnlocked(save),true);assert.equal(residentRoster(save).length,7);assert.ok(residentRoster(save).filter(r=>!['Nora Vale','Tobias Reed'].includes(r.name)).every(r=>r.cases.length===3)&&residentRoster(save).filter(r=>['Nora Vale','Tobias Reed'].includes(r.name)).every(r=>r.cases.length===0));
 const first=festivalCardForDay('2026-12-23');assert.equal(festivalCardForDay('2026-12-30').id,first.id);
 assert.equal(claimFestivalCard(save,'2026-12-23'),true);assert.equal(claimFestivalCard(save,'2026-12-23'),false);
 for(let d=24;d<=29;d++)assert.ok(claimFestivalCard(save,'2026-12-'+d));
