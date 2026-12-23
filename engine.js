@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.0.0';
+export const GAME_VERSION = '3.1.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -508,7 +508,8 @@ export function defaultSave() {
     discoveries: [],
     carillon: normalizeCarillon(null),
     mosaic: normalizeMosaic(null),
-    newspaper: {}
+    newspaper: {},
+    paperSequences: {}
   };
 }
 
@@ -532,6 +533,7 @@ export function normalizeSave(save) {
   merged.carillon=normalizeCarillon(save.carillon);
   merged.mosaic=normalizeMosaic(save.mosaic);
   merged.newspaper=normalizeNewspapers(save.newspaper);
+  merged.paperSequences=normalizeSequences(save.paperSequences);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -1168,4 +1170,58 @@ export function solveNewspaper(save,date){
  if(!validPaperDate(date)||date>dateKeyLocal())return 'invalid';const g=generateNewspaper(date),s=newspaperState(save,date);
  if(s.solved)return 'done';if(s.seen.length!==3||!s.chosen)return 'incomplete';if(!newspaperMatches(g.cards.find(c=>c.id===s.chosen),g.clues))return 'incorrect';
  s.solved=true;paperSet(save,date,s);save.coins+=12;return 'success';
+}
+
+// Second, independent newspaper puzzle. The legacy newspaper-v1 generator is untouched.
+const SEQUENCE_THEMES=[
+ {id:'route',title:'La ruta de la mañana',intro:'Arlo debe reconstruir las cinco paradas de su reparto a partir de las notas del correo.',ending:'El reparto vuelve a estar ordenado.',cards:[['cafe','Café Bellota'],['post','Oficina de correos'],['archive','Archivo Municipal'],['garden','Vivero'],['clock','Taller del Relojero']]},
+ {id:'visitors',title:'Las visitas de la plaza',intro:'Cinco vecinos pasaron por la plaza. Los cinco retratos del registro se mezclaron: reconstruye el orden de llegada.',ending:'La gaceta recupera el registro de visitas de la plaza.',cards:[['mabel','Mabel Kettle'],['arlo','Arlo Tern'],['briar','Briar Huxley'],['jasper','Jasper Rooke'],['elara','Elara Wick']]},
+ {id:'shelf',title:'La estantería desordenada',intro:'Cinco objetos de la exposición del pueblo fueron retirados para limpiar. Las notas indican la posición relativa de cada objeto, de izquierda a derecha.',ending:'La exposición vuelve a estar como antes.',cards:[['book','Libro'],['clock','Reloj'],['lantern','Farol'],['shell','Concha'],['globe','Globo']]}
+];
+export function sequencePermutations(items){return items.length<=1?[items.slice()]:items.flatMap((x,i)=>sequencePermutations(items.filter((_,j)=>i!==j)).map(p=>[x,...p]));}
+export function sequenceMatches(order,clues){return Array.isArray(order)&&clues.every(c=>{
+ const a=order.indexOf(c.a),b=order.indexOf(c.b);if(a<0)return false;
+ return c.op==='at'?a===c.pos:b<0?false:c.op==='before'?a<b:c.op==='next'?b===a+1:c.op==='apart'?Math.abs(a-b)>1:c.op==='gap'?b===a+2:false;
+});}
+export function generateSequence(date){
+ if(!validPaperDate(date))return null;
+ const rng=mulberry32(hashString('bramblewick|sequence-v1|'+date)),theme=pick(rng,SEQUENCE_THEMES),cards=theme.cards.map(([id,label])=>({id,label})),ids=cards.map(c=>c.id),target=shuffle(rng,ids),all=sequencePermutations(ids),pool=[];
+ for(const a of ids){for(const b of ids){if(a===b)continue;for(const op of ['before','next','apart','gap']){if(op==='apart'&&a>b)continue;const c={op,a,b};if(sequenceMatches(target,[c]))pool.push(c);}}}
+ for(const a of ids){const c={op:'at',a,pos:target.indexOf(a)};pool.push(c);}
+ // Greedy narrowing, then remove redundant constraints. Retry to keep at least 3
+ // necessary clues and multiple types. The fallback is a guaranteed four-edge chain.
+ let chosen=null;
+ for(let attempt=0;attempt<28&&!chosen;attempt++){
+  let remaining=all,used=[];
+  for(const clue of shuffle(rng,pool)){
+   const next=remaining.filter(p=>sequenceMatches(p,[clue]));if(next.length===remaining.length)continue;
+   if(next.length===1&&used.length<2)continue;
+   used.push(clue);remaining=next;if(next.length===1)break;
+  }
+  if(remaining.length!==1)continue;
+  for(let i=used.length-1;i>=0;i--){const sub=used.filter((_,j)=>i!==j);if(all.filter(p=>sequenceMatches(p,sub)).length===1)used=sub;}
+  if(used.length>=3&&new Set(used.map(c=>c.op)).size>=2)chosen=used;
+ }
+ if(!chosen)chosen=target.slice(0,-1).map((a,i)=>({op:i%2?'before':'next',a,b:target[i+1]}));
+ const clues=shuffle(rng,chosen).map((c,i)=>({...c,id:'s'+i}));
+ let initial=shuffle(rng,ids);if(initial.every((id,i)=>target[i]===id))[initial[0],initial[1]]=[initial[1],initial[0]];
+ return {date,theme:{id:theme.id,title:theme.title,intro:theme.intro,ending:theme.ending},cards,initial,clues,target};
+}
+export function normalizeSequenceEntry(date,raw){
+ const g=generateSequence(date);if(!g)return null;const ids=g.cards.map(c=>c.id);
+ const seen=Array.isArray(raw?.seen)?[...new Set(raw.seen.filter(id=>g.clues.some(c=>c.id===id)))]:[];
+ const order=Array.isArray(raw?.order)&&raw.order.length===ids.length&&new Set(raw.order).size===ids.length&&raw.order.every(id=>ids.includes(id))?[...raw.order]:[...g.initial];
+ return {seen,order,solved:raw?.solved===true&&seen.length===g.clues.length&&sequenceMatches(order,g.clues)};
+}
+export function normalizeSequences(raw){const result={};if(!raw||typeof raw!=='object')return result;for(const [date,value] of Object.entries(raw)){const entry=normalizeSequenceEntry(date,value);if(entry)result[date]=entry;}return result;}
+export function sequenceState(save,date){return normalizeSequenceEntry(date,save.paperSequences?.[date]);}
+function sequenceSet(save,date,state){if(!save.paperSequences||typeof save.paperSequences!=='object')save.paperSequences={};save.paperSequences[date]=state;}
+function sequenceEditable(save,date){const s=sequenceState(save,date);return validPaperDate(date)&&date<=dateKeyLocal()&&s&&!s.solved?s:null;}
+export function readSequenceClue(save,date,id){const s=sequenceEditable(save,date),g=generateSequence(date);if(!s||!g.clues.some(c=>c.id===id)||s.seen.includes(id))return false;s.seen.push(id);sequenceSet(save,date,s);return true;}
+export function swapSequence(save,date,a,b){const s=sequenceEditable(save,date);if(!s||![a,b].every(i=>Number.isInteger(i)&&i>=0&&i<s.order.length)||a===b)return false;[s.order[a],s.order[b]]=[s.order[b],s.order[a]];sequenceSet(save,date,s);return true;}
+export function resetSequence(save,date){const s=sequenceEditable(save,date);if(!s)return false;s.order=generateSequence(date).initial;sequenceSet(save,date,s);return true;}
+export function solveSequence(save,date){
+ if(!validPaperDate(date)||date>dateKeyLocal())return 'invalid';const g=generateSequence(date),s=sequenceState(save,date);
+ if(s.solved)return 'done';if(s.seen.length!==g.clues.length)return 'incomplete';if(!sequenceMatches(s.order,g.clues))return 'incorrect';
+ s.solved=true;sequenceSet(save,date,s);save.coins+=15;return 'success';
 }

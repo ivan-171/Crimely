@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '3.0.0';
+const GAME_VERSION = '3.1.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -509,7 +509,8 @@ function defaultSave() {
     discoveries: [],
     carillon: normalizeCarillon(null),
     mosaic: normalizeMosaic(null),
-    newspaper: {}
+    newspaper: {},
+    paperSequences: {}
   };
 }
 
@@ -533,6 +534,7 @@ function normalizeSave(save) {
   merged.carillon=normalizeCarillon(save.carillon);
   merged.mosaic=normalizeMosaic(save.mosaic);
   merged.newspaper=normalizeNewspapers(save.newspaper);
+  merged.paperSequences=normalizeSequences(save.paperSequences);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -1171,6 +1173,60 @@ function solveNewspaper(save,date){
  s.solved=true;paperSet(save,date,s);save.coins+=12;return 'success';
 }
 
+// Second, independent newspaper puzzle. The legacy newspaper-v1 generator is untouched.
+const SEQUENCE_THEMES=[
+ {id:'route',title:'La ruta de la mañana',intro:'Arlo debe reconstruir las cinco paradas de su reparto a partir de las notas del correo.',ending:'El reparto vuelve a estar ordenado.',cards:[['cafe','Café Bellota'],['post','Oficina de correos'],['archive','Archivo Municipal'],['garden','Vivero'],['clock','Taller del Relojero']]},
+ {id:'visitors',title:'Las visitas de la plaza',intro:'Cinco vecinos pasaron por la plaza. Los cinco retratos del registro se mezclaron: reconstruye el orden de llegada.',ending:'La gaceta recupera el registro de visitas de la plaza.',cards:[['mabel','Mabel Kettle'],['arlo','Arlo Tern'],['briar','Briar Huxley'],['jasper','Jasper Rooke'],['elara','Elara Wick']]},
+ {id:'shelf',title:'La estantería desordenada',intro:'Cinco objetos de la exposición del pueblo fueron retirados para limpiar. Las notas indican la posición relativa de cada objeto, de izquierda a derecha.',ending:'La exposición vuelve a estar como antes.',cards:[['book','Libro'],['clock','Reloj'],['lantern','Farol'],['shell','Concha'],['globe','Globo']]}
+];
+function sequencePermutations(items){return items.length<=1?[items.slice()]:items.flatMap((x,i)=>sequencePermutations(items.filter((_,j)=>i!==j)).map(p=>[x,...p]));}
+function sequenceMatches(order,clues){return Array.isArray(order)&&clues.every(c=>{
+ const a=order.indexOf(c.a),b=order.indexOf(c.b);if(a<0)return false;
+ return c.op==='at'?a===c.pos:b<0?false:c.op==='before'?a<b:c.op==='next'?b===a+1:c.op==='apart'?Math.abs(a-b)>1:c.op==='gap'?b===a+2:false;
+});}
+function generateSequence(date){
+ if(!validPaperDate(date))return null;
+ const rng=mulberry32(hashString('bramblewick|sequence-v1|'+date)),theme=pick(rng,SEQUENCE_THEMES),cards=theme.cards.map(([id,label])=>({id,label})),ids=cards.map(c=>c.id),target=shuffle(rng,ids),all=sequencePermutations(ids),pool=[];
+ for(const a of ids){for(const b of ids){if(a===b)continue;for(const op of ['before','next','apart','gap']){if(op==='apart'&&a>b)continue;const c={op,a,b};if(sequenceMatches(target,[c]))pool.push(c);}}}
+ for(const a of ids){const c={op:'at',a,pos:target.indexOf(a)};pool.push(c);}
+ // Greedy narrowing, then remove redundant constraints. Retry to keep at least 3
+ // necessary clues and multiple types. The fallback is a guaranteed four-edge chain.
+ let chosen=null;
+ for(let attempt=0;attempt<28&&!chosen;attempt++){
+  let remaining=all,used=[];
+  for(const clue of shuffle(rng,pool)){
+   const next=remaining.filter(p=>sequenceMatches(p,[clue]));if(next.length===remaining.length)continue;
+   if(next.length===1&&used.length<2)continue;
+   used.push(clue);remaining=next;if(next.length===1)break;
+  }
+  if(remaining.length!==1)continue;
+  for(let i=used.length-1;i>=0;i--){const sub=used.filter((_,j)=>i!==j);if(all.filter(p=>sequenceMatches(p,sub)).length===1)used=sub;}
+  if(used.length>=3&&new Set(used.map(c=>c.op)).size>=2)chosen=used;
+ }
+ if(!chosen)chosen=target.slice(0,-1).map((a,i)=>({op:i%2?'before':'next',a,b:target[i+1]}));
+ const clues=shuffle(rng,chosen).map((c,i)=>({...c,id:'s'+i}));
+ let initial=shuffle(rng,ids);if(initial.every((id,i)=>target[i]===id))[initial[0],initial[1]]=[initial[1],initial[0]];
+ return {date,theme:{id:theme.id,title:theme.title,intro:theme.intro,ending:theme.ending},cards,initial,clues,target};
+}
+function normalizeSequenceEntry(date,raw){
+ const g=generateSequence(date);if(!g)return null;const ids=g.cards.map(c=>c.id);
+ const seen=Array.isArray(raw?.seen)?[...new Set(raw.seen.filter(id=>g.clues.some(c=>c.id===id)))]:[];
+ const order=Array.isArray(raw?.order)&&raw.order.length===ids.length&&new Set(raw.order).size===ids.length&&raw.order.every(id=>ids.includes(id))?[...raw.order]:[...g.initial];
+ return {seen,order,solved:raw?.solved===true&&seen.length===g.clues.length&&sequenceMatches(order,g.clues)};
+}
+function normalizeSequences(raw){const result={};if(!raw||typeof raw!=='object')return result;for(const [date,value] of Object.entries(raw)){const entry=normalizeSequenceEntry(date,value);if(entry)result[date]=entry;}return result;}
+function sequenceState(save,date){return normalizeSequenceEntry(date,save.paperSequences?.[date]);}
+function sequenceSet(save,date,state){if(!save.paperSequences||typeof save.paperSequences!=='object')save.paperSequences={};save.paperSequences[date]=state;}
+function sequenceEditable(save,date){const s=sequenceState(save,date);return validPaperDate(date)&&date<=dateKeyLocal()&&s&&!s.solved?s:null;}
+function readSequenceClue(save,date,id){const s=sequenceEditable(save,date),g=generateSequence(date);if(!s||!g.clues.some(c=>c.id===id)||s.seen.includes(id))return false;s.seen.push(id);sequenceSet(save,date,s);return true;}
+function swapSequence(save,date,a,b){const s=sequenceEditable(save,date);if(!s||![a,b].every(i=>Number.isInteger(i)&&i>=0&&i<s.order.length)||a===b)return false;[s.order[a],s.order[b]]=[s.order[b],s.order[a]];sequenceSet(save,date,s);return true;}
+function resetSequence(save,date){const s=sequenceEditable(save,date);if(!s)return false;s.order=generateSequence(date).initial;sequenceSet(save,date,s);return true;}
+function solveSequence(save,date){
+ if(!validPaperDate(date)||date>dateKeyLocal())return 'invalid';const g=generateSequence(date),s=sequenceState(save,date);
+ if(s.solved)return 'done';if(s.seen.length!==g.clues.length)return 'incomplete';if(!sequenceMatches(s.order,g.clues))return 'incorrect';
+ s.solved=true;sequenceSet(save,date,s);save.coins+=15;return 'success';
+}
+
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const view = $('#view');
@@ -1273,7 +1329,7 @@ function renderHud() {
   hud.innerHTML=`<span class="hud-pill">🪙 ${save.coins}</span><span class="hud-pill">⭐ Nv. ${lv.level}</span><button class="hud-sound" data-action="audio-toggle" aria-label="${audioArmed&&save.settings.sound?'Silenciar audio':'Activar audio'}" aria-pressed="${audioArmed&&save.settings.sound}">${audioIcon()}</button>`;
 }
 function setRoute(next) {
-  route=next;mosaicSelected=null;mosaicHint='';if(next==='errands')selectedErrand='';if(next==='village')villagePlace='';if(next==='newspaper')paperDate=dateKeyLocal();
+  route=next;mosaicSelected=null;mosaicHint='';if(next==='errands')selectedErrand='';if(next==='village')villagePlace='';if(next==='newspaper'){paperDate=dateKeyLocal();paperMode='objects';sequenceSelected=null;}
   $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon'||route==='mosaic'||route==='newspaper')&&b.dataset.route==='archive'))));
   render();
   window.scrollTo({top:0,behavior:'instant'});
@@ -1857,9 +1913,14 @@ document.addEventListener('click',e=>{
   if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();return;}
   const a=btn.dataset.action;
   if(a==='audio-toggle'){if(audioArmed&&save.settings.sound)silenceAudio();else enableAudio();}
-  else if(a==='paper-date'){const date=$('#paper-date')?.value;if(validPaperDate(date)&&date<=dateKeyLocal()){paperDate=date;renderNewspaper();}else showToast('Elige una fecha válida de hoy o anterior.');}
-  else if(a==='paper-prev'||a==='paper-next'){const d=new Date(paperDate+'T12:00:00');d.setDate(d.getDate()+(a==='paper-prev'?-1:1));const date=dateKeyLocal(d);if(validPaperDate(date)&&date<=dateKeyLocal()){paperDate=date;renderNewspaper();}}
-  else if(a==='paper-today'){paperDate=dateKeyLocal();renderNewspaper();}
+  else if(a==='paper-mode'){paperMode=btn.dataset.id==='sequence'?'sequence':'objects';sequenceSelected=null;renderNewspaper();}
+  else if(a==='sequence-clue'){if(readSequenceClue(save,paperDate,btn.dataset.id)){persist();effect('paper');renderNewspaper();}}
+  else if(a==='sequence-swap'){const slot=Number(btn.dataset.slot);if(sequenceSelected===null){sequenceSelected=slot;renderNewspaper();}else{if(swapSequence(save,paperDate,sequenceSelected,slot)){persist();effect('note');}sequenceSelected=null;renderNewspaper();}}
+  else if(a==='sequence-reset'){if(resetSequence(save,paperDate)){sequenceSelected=null;persist();renderNewspaper();}}
+  else if(a==='sequence-submit'){const res=solveSequence(save,paperDate);if(res==='success'){sequenceSelected=null;persist();effect('closed');renderNewspaper();showToast('Secuencia resuelta.');}else if(res==='incorrect')showToast('El orden no coincide con los recortes.');}
+  else if(a==='paper-date'){const date=$('#paper-date')?.value;if(validPaperDate(date)&&date<=dateKeyLocal()){paperDate=date;sequenceSelected=null;renderNewspaper();}else showToast('Elige una fecha válida de hoy o anterior.');}
+  else if(a==='paper-prev'||a==='paper-next'){const d=new Date(paperDate+'T12:00:00');d.setDate(d.getDate()+(a==='paper-prev'?-1:1));const date=dateKeyLocal(d);if(validPaperDate(date)&&date<=dateKeyLocal()){paperDate=date;sequenceSelected=null;renderNewspaper();}}
+  else if(a==='paper-today'){paperDate=dateKeyLocal();sequenceSelected=null;renderNewspaper();}
   else if(a==='paper-clue'){if(readPaperClue(save,paperDate,btn.dataset.id)){persist();effect('paper');renderNewspaper();}}
   else if(a==='paper-card'){if(choosePaperCard(save,paperDate,btn.dataset.id)){persist();effect('note');renderNewspaper();}}
   else if(a==='paper-exclude'){if(excludePaperCard(save,paperDate,btn.dataset.id)){persist();renderNewspaper();}}
@@ -2000,10 +2061,10 @@ function openObservation(id,focused=''){
  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal observation-modal" role="dialog" aria-modal="true" aria-label="Examinar sobre ${i+1} con lupa"><div class="modal-title-row"><div><div class="eyebrow">MESA DE OBSERVACIÓN · SOBRE ${i+1}</div><h2>Los detalles importan</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><p class="observation-intro">Acerca la lupa a cada pieza del informe. Los fragmentos conservan las palabras exactas de la prueba.</p><div class="observation-workbench"><div class="observation-number">EXP. ${String(i+1).padStart(2,'0')} · ${seen.length}/${fields.length}</div><div class="observation-pieces">${fields.map((f,j)=>{const done=seen.includes(f.id);return `<button class="observation-piece ${done?'observed':''} ${focused===f.id?'lens-active':''}" data-action="observation-field" data-id="${esc(id)}" data-field="${esc(f.id)}" aria-label="${done?'Examinado: '+esc(f.value):f.kind==='source'?'Examinar sello de la fuente':'Enfocar detalle '+(j+1)}" ${done?'disabled':''}><span class="observation-figure">${observationArt(f,done)}${done?'':'<span class="lens-glass">'+lensIcon()+'</span>'}</span><small>${f.kind==='source'?'SELLO DE PROCEDENCIA':'DETALLE '+(j+1)}</small><strong>${done?esc(f.value):'Por enfocar'}</strong></button>`;}).join('')}</div><div class="observation-meter"><span style="width:${100*seen.length/fields.length}%"></span></div></div><p class="small">Los dibujos son esquemáticos; sólo las palabras del informe constituyen prueba. Un extracto aislado puede perder contexto.</p><button class="btn" data-action="observation-file" data-id="${esc(id)}" ${ready?'':'disabled'}>Archivar el informe completo</button><button class="btn ghost" data-action="observation-read" data-id="${esc(id)}">Leer informe directamente</button></div></div>`;
 }
 
-let paperDate=dateKeyLocal();
+let paperDate=dateKeyLocal(),paperMode='objects',sequenceSelected=null;
 const PAPER_COL={roja:'#b46552',verde:'#6e8970',azul:'#668ba7',dorada:'#c5a354'},PAPER_SYM={sun:'Sol',moon:'Luna',leaf:'Hoja',star:'Estrella'};
 function newspaperArt(){return '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 9h80v67H12Z" fill="#b9a17a" stroke="#7d6648" stroke-width="2"/><rect x="20" y="5" width="91" height="74" transform="rotate(-5 66 44)" fill="#f3e5be" stroke="#88724f" stroke-width="2"/><g transform="rotate(-5 66 44)" stroke="#a08b65" stroke-width="2"><path d="M29 15h73M29 26h73M29 37h30m-30 8h30m-30 8h30m-30 8h30M66 62h36m-36 8h36"/><rect x="66" y="33" width="36" height="23" fill="#8ca38a"/><path d="M69 51l14-12 17 12" fill="#d9c5a0"/><path d="M30 19h70" stroke="#596c5c" stroke-width="4"/></g></svg>';}
-function newspaperCover(){const today=dateKeyLocal(),g=generateNewspaper(today),s=newspaperState(save,today);return `<button class="paper-cover" data-route="newspaper"><span>${newspaperArt()}</span><div><small>GACETA DE BRAMBLEWICK · ${s.solved?'RESUELTO':'EDICIÓN DE HOY'}</small><strong>El misterio del periódico</strong><em>${esc(g.theme.title)} · 3 indicios · 8 fichas</em></div><i>›</i></button>`;}
+function newspaperCover(){const today=dateKeyLocal(),g=generateNewspaper(today),s=newspaperState(save,today);return `<button class="paper-cover" data-route="newspaper"><span>${newspaperArt()}</span><div><small>GACETA DE BRAMBLEWICK · ${s.solved&&sequenceState(save,today).solved?'EDICIÓN COMPLETA':'EDICIÓN DE HOY'}</small><strong>El misterio del periódico</strong><em>${esc(g.theme.title)} · dos misterios diarios</em></div><i>›</i></button>`;}
 function paperCardArt(theme,card){
  const col=PAPER_COL[card.color],sym=carillonSymbol(card.symbol,70,42,.90);
  const shape=theme.id==='post'? `<path d="M18 28l52-18 52 18v53L70 96 18 80Z" fill="#caa16b" stroke="#80633e" stroke-width="2"/><path d="M18 28l52 16 52-16M70 44v52" stroke="#97764b" fill="none" stroke-width="2"/><path d="M57 15l16-5 1 32v53l-12-3V41L18 28l15-5 37 12" fill="${col}" stroke="#66553d" stroke-width="1"/><rect x="51" y="30" width="38" height="28" fill="#ece0bb" stroke="#8f7752"/>`:theme.id==='station'?`<rect x="16" y="28" width="108" height="60" rx="8" fill="#ae8758" stroke="#654b35" stroke-width="3"/><path d="M51 27v-10q19-15 38 0v10" stroke="#735638" fill="none" stroke-width="7"/><path d="M37 29v59m67-59v59" stroke="${col}" stroke-width="10"/><path d="M17 40h107M17 77h107" stroke="#d3b080" stroke-width="2"/><rect x="51" y="30" width="38" height="28" fill="#ece0bb" stroke="#8f7752"/>`:`<ellipse cx="70" cy="61" rx="58" ry="30" fill="#9d8059" stroke="#7a6244" stroke-width="2"/><ellipse cx="70" cy="56" rx="54" ry="27" fill="${col}" stroke="#78694c" stroke-width="2"/><path d="M30 56h80M70 30v52" stroke="#f4e3b2" stroke-opacity=".42" stroke-width="2"/><ellipse cx="96" cy="56" rx="13" ry="11" fill="#f6e5ba" stroke="#947f54"/><path d="M109 54q8 0 5 5h-5" fill="none" stroke="#947f54" stroke-width="2"/><rect x="51" y="30" width="38" height="28" fill="#ece0bb" stroke="#8f7752"/>`;
@@ -2020,9 +2081,29 @@ function paperClueArt(c){
  if(c.key==='color')return `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M16 21q44 35 88 0v37Q60 23 16 58Z" fill="${PAPER_COL[c.value]}" stroke="#77593f" stroke-width="2"/>${c.op==='neq'?'<circle cx="60" cy="40" r="30" fill="none" stroke="#8c4639" stroke-width="5"/><path d="M39 19 81 61" stroke="#8c4639" stroke-width="5"/>':''}</svg>`;
  return clockEvidence(c.value);
 }
-function renderNewspaper(){
- const g=generateNewspaper(paperDate),s=newspaperState(save,paperDate),today=dateKeyLocal(),solvedCount=Object.values(save.newspaper||{}).filter(x=>x.solved).length;
- view.innerHTML=`<section class="gazette"><header class="gazette-mast"><div class="gazette-top"><small>EDICIÓN LOCAL</small><span>${esc(dateLabel(paperDate))}</span></div><h1>La Gaceta</h1><p>DE BRAMBLEWICK · MISTERIOS COTIDIANOS</p><div class="gazette-date"><button data-action="paper-prev" aria-label="Edición anterior">‹</button><input id="paper-date" type="date" max="${today}" value="${paperDate}" aria-label="Fecha del periódico"><button data-action="paper-date" aria-label="Abrir fecha elegida">Abrir</button><button data-action="paper-next" aria-label="Edición siguiente" ${paperDate===today?'disabled':''}>›</button></div><div class="gazette-progress"><span>${solvedCount} ediciones resueltas</span>${paperDate===today?'HOY':'<button data-action="paper-today">Volver a hoy</button>'}</div></header><article class="gazette-story"><div class="eyebrow">MISTERIO DE LA EDICIÓN</div><h2>${esc(g.theme.title)}</h2><p>${esc(g.theme.intro)} ${s.solved?esc(g.theme.ending):'Lee las tres pistas, tacha lo que no encaja y elige una ficha.'}</p>${s.solved?'<div class="gazette-stamp">RESUELTO · +12 MONEDAS UNA SOLA VEZ</div>':''}</article><section class="gazette-clues"><h3>Tres recortes <span>${s.seen.length}/3</span></h3><div class="gazette-clue-grid">${g.clues.map((c,i)=>{const seen=s.seen.includes(c.id);return `<button class="gazette-clipping ${seen?'opened':''}" data-action="paper-clue" data-id="${c.id}" aria-label="${seen?esc(paperClueText(g,c)):'Leer recorte '+(i+1)}" ${seen||s.solved?'disabled':''}>${seen?paperClueArt(c):'<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="24" y="8" width="72" height="64" fill="#e1cea3" stroke="#a68a60" stroke-width="2"/><path d="M35 21h50m-50 13h44m-44 13h50m-50 13h36" stroke="#ad9368" stroke-width="3"/><circle cx="88" cy="60" r="11" fill="#a56450"/></svg>'}<small>${seen?esc(c.source):'RECORTE '+(i+1)}</small><strong>${seen?esc(paperClueText(g,c)):'Abrir y leer'}</strong></button>`;}).join('')}</div></section><section class="gazette-candidates"><h3>Las ocho fichas</h3><p>Selecciona una. Usa la X para tachar o recuperar las que descartes.</p><div class="gazette-grid">${g.cards.map(c=>{const out=s.excluded.includes(c.id),picked=s.chosen===c.id;return `<article class="gazette-card ${out?'excluded':''} ${picked?'picked':''}"><button class="gazette-pick" data-action="paper-card" data-id="${c.id}" aria-pressed="${picked}" aria-label="${esc(g.theme.object)} ${c.id}, ${PAPER_SYM[c.symbol]}, ${paperColorLabel(g.theme,c.color)}, ${c.time}" ${out||s.solved?'disabled':''}><span class="gazette-letter">${c.id}</span>${paperCardArt(g.theme,c)}<strong>${PAPER_SYM[c.symbol]} · ${paperColorLabel(g.theme,c.color)}</strong><small>${c.time}</small></button><button data-action="paper-exclude" data-id="${c.id}" aria-pressed="${out}" aria-label="${out?'Recuperar':'Tachar'} ficha ${c.id}" class="gazette-exclude" ${s.solved?'disabled':''}>${out?'↶ Recuperar':'× Tachar'}</button></article>`;}).join('')}</div></section>${s.solved?`<div class="gazette-result"><strong>Ficha ${s.chosen} confirmada.</strong><p>${esc(g.theme.ending)} Esta edición queda guardada en tu archivo.</p></div>`:`<button class="btn gazette-submit" data-action="paper-submit" ${s.seen.length!==3||!s.chosen?'disabled':''}>Comprobar ${s.chosen?'ficha '+s.chosen:'mi elección'}</button><p class="small">Sin penalizaciones ni rachas. Los casos grandes no se modifican.</p>`}</section><button class="btn ghost" data-route="home">Volver a la agencia</button>`;
+function newspaperHeader(){
+ const today=dateKeyLocal(),solvedCount=Object.values(save.newspaper||{}).filter(x=>x.solved).length;
+ return `<header class="gazette-mast"><div class="gazette-top"><small>EDICIÓN LOCAL</small><span>${esc(dateLabel(paperDate))}</span></div><h1>La Gaceta</h1><p>DE BRAMBLEWICK · MISTERIOS COTIDIANOS</p><div class="gazette-date"><button data-action="paper-prev" aria-label="Edición anterior">‹</button><input id="paper-date" type="date" max="${today}" value="${paperDate}" aria-label="Fecha del periódico"><button data-action="paper-date" aria-label="Abrir fecha elegida">Abrir</button><button data-action="paper-next" aria-label="Edición siguiente" ${paperDate===today?'disabled':''}>›</button></div><div class="gazette-progress"><span>${solvedCount} objetos · ${Object.values(save.paperSequences||{}).filter(x=>x.solved).length} secuencias</span>${paperDate===today?'HOY':'<button data-action="paper-today">Volver a hoy</button>'}</div></header>`;
+}
+function newspaperModes(){const o=newspaperState(save,paperDate),q=sequenceState(save,paperDate);return `<nav class="gazette-modes" aria-label="Misterios de la edición"><button data-action="paper-mode" data-id="objects" aria-pressed="${paperMode==='objects'}"><span>${newspaperArt()}</span><strong>Objetos</strong><small>${o.solved?'Resuelto':'Cruzar indicios'}</small></button><button data-action="paper-mode" data-id="sequence" aria-pressed="${paperMode==='sequence'}"><span>${sequenceIcon()}</span><strong>Secuencia</strong><small>${q.solved?'Resuelto':'Reconstruir el orden'}</small></button></nav>`;}
+function newspaperObjects(){
+ const g=generateNewspaper(paperDate),s=newspaperState(save,paperDate);
+ return `<article class="gazette-story"><div class="eyebrow">MISTERIO DE LA EDICIÓN</div><h2>${esc(g.theme.title)}</h2><p>${esc(g.theme.intro)} ${s.solved?esc(g.theme.ending):'Lee las tres pistas, tacha lo que no encaja y elige una ficha.'}</p>${s.solved?'<div class="gazette-stamp">RESUELTO · +12 MONEDAS UNA SOLA VEZ</div>':''}</article><section class="gazette-clues"><h3>Tres recortes <span>${s.seen.length}/3</span></h3><div class="gazette-clue-grid">${g.clues.map((c,i)=>{const seen=s.seen.includes(c.id);return `<button class="gazette-clipping ${seen?'opened':''}" data-action="paper-clue" data-id="${c.id}" aria-label="${seen?esc(paperClueText(g,c)):'Leer recorte '+(i+1)}" ${seen||s.solved?'disabled':''}>${seen?paperClueArt(c):'<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="24" y="8" width="72" height="64" fill="#e1cea3" stroke="#a68a60" stroke-width="2"/><path d="M35 21h50m-50 13h44m-44 13h50m-50 13h36" stroke="#ad9368" stroke-width="3"/><circle cx="88" cy="60" r="11" fill="#a56450"/></svg>'}<small>${seen?esc(c.source):'RECORTE '+(i+1)}</small><strong>${seen?esc(paperClueText(g,c)):'Abrir y leer'}</strong></button>`;}).join('')}</div></section><section class="gazette-candidates"><h3>Las ocho fichas</h3><p>Selecciona una. Usa la X para tachar o recuperar las que descartes.</p><div class="gazette-grid">${g.cards.map(c=>{const out=s.excluded.includes(c.id),picked=s.chosen===c.id;return `<article class="gazette-card ${out?'excluded':''} ${picked?'picked':''}"><button class="gazette-pick" data-action="paper-card" data-id="${c.id}" aria-pressed="${picked}" aria-label="${esc(g.theme.object)} ${c.id}, ${PAPER_SYM[c.symbol]}, ${paperColorLabel(g.theme,c.color)}, ${c.time}" ${out||s.solved?'disabled':''}><span class="gazette-letter">${c.id}</span>${paperCardArt(g.theme,c)}<strong>${PAPER_SYM[c.symbol]} · ${paperColorLabel(g.theme,c.color)}</strong><small>${c.time}</small></button><button data-action="paper-exclude" data-id="${c.id}" aria-pressed="${out}" aria-label="${out?'Recuperar':'Tachar'} ficha ${c.id}" class="gazette-exclude" ${s.solved?'disabled':''}>${out?'↶ Recuperar':'× Tachar'}</button></article>`;}).join('')}</div></section>${s.solved?`<div class="gazette-result"><strong>Ficha ${s.chosen} confirmada.</strong><p>${esc(g.theme.ending)} Esta edición queda guardada en tu archivo.</p></div>`:`<button class="btn gazette-submit" data-action="paper-submit" ${s.seen.length!==3||!s.chosen?'disabled':''}>Comprobar ${s.chosen?'ficha '+s.chosen:'mi elección'}</button><p class="small">Sin penalizaciones ni rachas. Los casos grandes no se modifican.</p>`}`;
+}
+function renderNewspaper(){view.innerHTML=`<section class="gazette">${newspaperHeader()}${newspaperModes()}${paperMode==='sequence'?newspaperSequence():newspaperObjects()}</section><button class="btn ghost" data-route="home">Volver a la agencia</button>`;}
+
+
+function sequenceIcon(){return '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M15 70h90" stroke="#997a50" stroke-width="4"/><g fill="#e9d8ae" stroke="#9d8357" stroke-width="2"><rect x="7" y="12" width="30" height="48" transform="rotate(-8 22 35)"/><rect x="45" y="7" width="30" height="48"/><rect x="83" y="12" width="30" height="48" transform="rotate(8 98 35)"/></g><g font-family="Georgia" font-size="23" font-weight="bold" fill="#64806b" text-anchor="middle"><text x="22" y="43">1</text><text x="60" y="40">2</text><text x="98" y="43">3</text></g><path d="m36 70 7-5v10ZM74 70l7-5v10Z" fill="#a16850"/></svg>';}
+function sequenceCardArt(g,id){const card=g.cards.find(c=>c.id===id);if(!card)return '';if(g.theme.id==='route')return villageFacade({id});if(g.theme.id==='visitors')return portrait({name:card.label});return mosaicIcon(id);}
+function sequenceClueText(g,c){const name=id=>g.cards.find(x=>x.id===id)?.label||'';const a=name(c.a),b=name(c.b);return c.op==='at'?`${a}: posición ${c.pos+1}.`:c.op==='before'?`${a} está antes que ${b}.`:c.op==='next'?`${a} va justo antes que ${b}.`:c.op==='gap'?`Entre ${a} y ${b} hay exactamente una ficha; ${a} va antes.`:`${a} y ${b} no están juntos.`;}
+function sequenceClueArt(g,c){
+ if(c.op==='at')return `<div class="sequence-relation"><span>${sequenceCardArt(g,c.a)}</span><b>→</b><i>${c.pos+1}º</i></div>`;
+ const mark=c.op==='before'?'→':c.op==='next'?'⇢':c.op==='gap'?'· 1 ·':'↔';
+ return `<div class="sequence-relation"><span>${sequenceCardArt(g,c.a)}</span><b class="${c.op==='apart'?'separated':''}">${mark}</b><span>${sequenceCardArt(g,c.b)}</span></div>`;
+}
+function newspaperSequence(){
+ const g=generateSequence(paperDate),s=sequenceState(save,paperDate);
+ return `<article class="gazette-story"><div class="eyebrow">LA SECUENCIA DE LA EDICIÓN</div><h2>${esc(g.theme.title)}</h2><p>${esc(g.theme.intro)} ${s.solved?esc(g.theme.ending):'Examina los recortes y toca dos fichas para intercambiar su posición.'}</p>${s.solved?'<div class="gazette-stamp">RESUELTO · +15 MONEDAS UNA SOLA VEZ</div>':''}</article><section class="gazette-clues"><h3>Notas del orden <span>${s.seen.length}/${g.clues.length}</span></h3><div class="sequence-clue-grid">${g.clues.map((c,i)=>{const seen=s.seen.includes(c.id);return `<button class="sequence-clipping ${seen?'opened':''}" data-action="sequence-clue" data-id="${c.id}" aria-label="${seen?esc(sequenceClueText(g,c)):'Leer nota '+(i+1)}" ${seen?'disabled':''}>${seen?sequenceClueArt(g,c):sequenceIcon()}<small>NOTA ${i+1}</small><strong>${seen?esc(sequenceClueText(g,c)):'Abrir recorte'}</strong></button>`;}).join('')}</div></section><section class="sequence-board"><div class="sequence-head"><h3>${g.theme.id==='shelf'?'Posiciones de izquierda a derecha':'Del primero al último'}</h3><p>${s.solved?'Orden confirmado.':sequenceSelected===null?'Selecciona una ficha y luego otra para cambiarlas.':'Selecciona la ficha que ocupará su posición.'}</p></div><div class="sequence-line">${s.order.map((id,i)=>{const card=g.cards.find(c=>c.id===id);return `<button class="sequence-ticket ${sequenceSelected===i?'selected':''}" data-action="sequence-swap" data-slot="${i}" aria-label="Posición ${i+1}: ${esc(card.label)}" aria-pressed="${sequenceSelected===i}" ${s.solved?'disabled':''}><span class="sequence-position">${i+1}º</span><span class="sequence-art">${sequenceCardArt(g,id)}</span><strong>${esc(card.label)}</strong><small>${s.solved?'Confirmado':sequenceSelected===i?'Seleccionada':'Intercambiar'}</small></button>`;}).join('')}</div></section>${s.solved?`<div class="gazette-result"><strong>Secuencia reconstruida.</strong><p>${esc(g.theme.ending)} Queda guardada en esta edición.</p></div>`:`<div class="sequence-controls"><button class="btn ghost" data-action="sequence-reset">Restablecer orden</button><button class="btn" data-action="sequence-submit" ${s.seen.length!==g.clues.length?'disabled':''}>Comprobar secuencia</button></div><p class="small">No se pierde nada por equivocarse. Puedes consultar los recortes.</p>`}`;
 }
 
 render();

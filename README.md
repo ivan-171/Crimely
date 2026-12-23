@@ -220,3 +220,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Puedes tachar y recuperar candidatos, conservar tu selección y tus indicios al salir, consultar cualquier fecha anterior o resolver la edición de hoy. No hay rachas ni pérdida de monedas por error. Cada fecha da 12 monedas una sola vez.
 - `newspaper.test.mjs`: 731 fechas, tres temas, los ocho subconjuntos de indicios, generación reproducible, guardado y recompensa única. Comparación adicional de 605 casos anteriores idénticos.
 - Próxima fase: ampliar las mecánicas de la gaceta con retos de estructura distinta (ordenación y reconstrucción espacial) y una colección visual de ediciones resueltas; que volver otro día aporte variedad real.
+
+## v3.1.0 — La secuencia de la edición
+- Segunda modalidad del periódico: cinco fichas ilustradas de entregas, vecinos o exposición. Toca dos para intercambiarlas y reconstruye su orden a partir de los recortes.
+- Cada edición combina entre tres y seis pistas necesarias (posición exacta, antes, inmediatamente antes, un hueco, no adyacentes). El generador comprueba las 120 permutaciones posibles y elimina las pistas redundantes.
+- Fecha, recortes y borrador independientes de los ocho objetos; ambas modalidades en la misma edición y accesibles por archivo. Recompensa única de 15 monedas, sin penalizar errores ni alterar casos históricos.
+- `sequence.test.mjs`: 731 ediciones, tres temas, cinco tipos de pista, solución única, necesidad de cada pista, guardado y recompensa.
+- Próxima fase: una colección visual de ediciones guardadas (sin rachas), progreso de la agencia y cambios visibles en el despacho conectados a los misterios resueltos.
