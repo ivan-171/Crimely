@@ -149,3 +149,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Cielo, sol, luna, estrellas y luz de ventana cambian según hora local; los faroles y luz del despacho tienen animación sutil, desactivable también mediante la preferencia del dispositivo. La hora ambiental no altera los horarios de los expedientes.
 - Pruebas de límites horarios, migración de ajustes y regresión de casos.
 - Próxima fase: encargos complementarios del pueblo y variedad de deducciones, conectados al vecindario y al despacho, sin alterar los casos históricos.
+
+## v2.1.0 — El tablón del pueblo
+- Tres encargos escritos a mano, independientes de los expedientes: ordenar cuatro entregas para Arlo, identificar el paquete de semillas de Mabel y reconstruir la hora del reloj de la biblioteca. Dos declaraciones comprobables en cada uno; tienen solución única.
+- Tablón ilustrado accesible desde inicio y oficina, sobres, bolsitas atadas y relojes manipulables por pulsación. Visitas reales a los cinco residentes; las indicaciones y los borradores se conservan al salir.
+- Cada encargo concede 15 monedas y un sello visible en el despacho una sola vez. Sin límite de tiempo, castigo por errores, rachas ni influencia en la reputación de los expedientes.
+- `errands.test.mjs` comprueba la solución lógica de cada encargo, borradores, recompensas únicas, las cinco visitas, migraciones y ausencia de efectos sobre el expediente activo.
+- Próxima fase: mejorar la variedad de investigación con una segunda historia de varios capítulos y cambios narrativos visibles en los lugares del pueblo; ampliar la exploración sin alterar los casos anteriores.

@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.0.0';
+export const GAME_VERSION = '2.1.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -457,7 +457,8 @@ export function defaultSave() {
     statsByKind: {},
     residentJournal: {entries:[],seenCases:[]},
     storySolved: {},
-    festivalCards: []
+    festivalCards: [],
+    errands: {}
   };
 }
 
@@ -476,6 +477,7 @@ export function normalizeSave(save) {
   merged.version = GAME_VERSION;
   merged.residentJournal = normalizeResidentJournal(save.residentJournal);
   merged.storySolved = normalizeStoryProgress(save.storySolved);
+  merged.errands=normalizeErrands(save.errands);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -855,3 +857,29 @@ export function dailyArchiveKeys(days=120, now=new Date()) {
 }
 
 export function dayPhase(hour){return hour>=6&&hour<12?'morning':hour>=12&&hour<19?'afternoon':'night';}
+
+// Short authored village commissions; deliberately independent of the case generator.
+export const ERRANDS=[
+ {id:'post',title:'La ruta de los sobres',client:'Arlo Tern',place:'Oficina de correos',intro:'El viento ha mezclado las etiquetas de cuatro sobres. Ayuda a Arlo a reconstruir la ruta de reparto.',kind:'order',instruction:'Coloca las cuatro entregas en el orden de la ruta.',options:[{id:'garden',label:'Vivero'},{id:'clock',label:'Relojería'},{id:'cafe',label:'Café Bellota'},{id:'archive',label:'Archivo'}],clues:[{name:'Arlo Tern',text:'El archivo va justo después del café. La relojería es mi última parada.'},{name:'Mabel Kettle',text:'Vi a Arlo en el café antes de que entregara los sobres del vivero.'}],solution:['cafe','archive','garden','clock'],ending:'Arlo recupera su ruta. Te regala el primer sello de su colección.',reward:15,stamp:'Correo'},
+ {id:'seeds',title:'Las semillas de la señora Bellota',client:'Briar Huxley',place:'Vivero',intro:'Cuatro paquetes han perdido sus etiquetas de destinatario. Uno es el encargo de Mabel para el jardín del café.',kind:'pick',instruction:'Examina los paquetes y escoge el que coincide con ambas indicaciones.',options:[{id:'sun-red',label:'Sol · cordón rojo',symbol:'sun',color:'#a35a49'},{id:'moon-green',label:'Luna · cordón verde',symbol:'moon',color:'#547761'},{id:'sun-green',label:'Sol · cordón verde',symbol:'sun',color:'#547761'},{id:'moon-red',label:'Luna · cordón rojo',symbol:'moon',color:'#a35a49'}],clues:[{name:'Briar Huxley',text:'Los paquetes para flores de sombra llevan una luna. Mabel me pidió flores de sombra.'},{name:'Mabel Kettle',text:'Até el encargo con un cordón verde, del mismo color que mis macetas.'}],solution:['moon-green'],ending:'Las semillas llegan al jardín del café. Briar dibuja una ramita en tu cuaderno.',reward:15,stamp:'Vivero'},
+ {id:'clock',title:'El reloj de la biblioteca',client:'Jasper Rooke',place:'Relojería',intro:'El reloj de la sala de lectura se detuvo. Jasper necesita recordar a qué hora para comparar el mecanismo con el registro del archivo.',kind:'pick',instruction:'Selecciona el reloj que marca la hora exacta.',options:[{id:'315',label:'3:15',hour:3,minute:15},{id:'245',label:'2:45',hour:2,minute:45},{id:'345',label:'3:45',hour:3,minute:45},{id:'215',label:'2:15',hour:2,minute:15}],clues:[{name:'Jasper Rooke',text:'La manecilla de los minutos apuntaba al nueve; eso sí que lo recuerdo.'},{name:'Elara Wick',text:'Cuando se paró, aún no habían dado las tres, pero ya habían pasado las dos.'}],solution:['245'],ending:'Jasper repara el reloj y Elara vuelve a abrir la sala de lectura. Recibes su sello de relojero.',reward:15,stamp:'Relojería'}
+];
+function validErrandDraft(e,d){return Array.isArray(d)&&d.length<=(e.kind==='order'?e.options.length:1)&&new Set(d).size===d.length&&d.every(id=>e.options.some(o=>o.id===id));}
+function correctErrand(e,d){return validErrandDraft(e,d)&&d.length===e.solution.length&&d.every((id,i)=>id===e.solution[i]);}
+export function normalizeErrands(raw){
+ const out={};for(const e of ERRANDS){const r=raw?.[e.id];if(!r||typeof r!=='object')continue;const seen=Array.isArray(r.seen)?[...new Set(r.seen.filter(n=>e.clues.some(c=>c.name===n)))]:[],draft=validErrandDraft(e,r.draft)?[...r.draft]:[];out[e.id]={seen,draft,done:r.done===true&&seen.length===e.clues.length&&correctErrand(e,draft)};}return out;
+}
+export function errandState(save,id){return save.errands?.[id]||{seen:[],draft:[],done:false};}
+function editErrand(save,id){if(!ERRANDS.some(e=>e.id===id))return null;if(!save.errands)save.errands={};return save.errands[id]||(save.errands[id]={seen:[],draft:[],done:false});}
+export function hearErrand(save,id,name){
+ const e=ERRANDS.find(e=>e.id===id),clue=e?.clues.find(c=>c.name===name);if(!clue)return false;const r=editErrand(save,id);if(r.done||r.seen.includes(name))return false;
+ r.seen.push(name);const resident=residentRoster(save).find(p=>p.fixed&&p.name===name);if(resident)meetResident(save,resident.key);return true;
+}
+export function chooseErrand(save,id,option){
+ const e=ERRANDS.find(e=>e.id===id);if(!e||!e.options.some(o=>o.id===option))return false;const r=editErrand(save,id);if(r.done)return false;
+ if(e.kind==='order'){r.draft=r.draft.includes(option)?r.draft.filter(o=>o!==option):[...r.draft,option];}else r.draft=[option];return true;
+}
+export function resetErrandDraft(save,id){const r=editErrand(save,id);if(!r||r.done)return false;r.draft=[];return true;}
+export function completeErrand(save,id){
+ const e=ERRANDS.find(e=>e.id===id);if(!e)return 'invalid';const r=editErrand(save,id);if(r.done)return 'done';if(r.seen.length!==e.clues.length||r.draft.length!==e.solution.length)return 'incomplete';if(!correctErrand(e,r.draft))return 'incorrect';r.done=true;save.coins+=e.reward;return 'success';
+}

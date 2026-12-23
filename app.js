@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '2.0.0';
+const GAME_VERSION = '2.1.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -458,7 +458,8 @@ function defaultSave() {
     statsByKind: {},
     residentJournal: {entries:[],seenCases:[]},
     storySolved: {},
-    festivalCards: []
+    festivalCards: [],
+    errands: {}
   };
 }
 
@@ -477,6 +478,7 @@ function normalizeSave(save) {
   merged.version = GAME_VERSION;
   merged.residentJournal = normalizeResidentJournal(save.residentJournal);
   merged.storySolved = normalizeStoryProgress(save.storySolved);
+  merged.errands=normalizeErrands(save.errands);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -857,6 +859,32 @@ function dailyArchiveKeys(days=120, now=new Date()) {
 
 function dayPhase(hour){return hour>=6&&hour<12?'morning':hour>=12&&hour<19?'afternoon':'night';}
 
+// Short authored village commissions; deliberately independent of the case generator.
+const ERRANDS=[
+ {id:'post',title:'La ruta de los sobres',client:'Arlo Tern',place:'Oficina de correos',intro:'El viento ha mezclado las etiquetas de cuatro sobres. Ayuda a Arlo a reconstruir la ruta de reparto.',kind:'order',instruction:'Coloca las cuatro entregas en el orden de la ruta.',options:[{id:'garden',label:'Vivero'},{id:'clock',label:'Relojería'},{id:'cafe',label:'Café Bellota'},{id:'archive',label:'Archivo'}],clues:[{name:'Arlo Tern',text:'El archivo va justo después del café. La relojería es mi última parada.'},{name:'Mabel Kettle',text:'Vi a Arlo en el café antes de que entregara los sobres del vivero.'}],solution:['cafe','archive','garden','clock'],ending:'Arlo recupera su ruta. Te regala el primer sello de su colección.',reward:15,stamp:'Correo'},
+ {id:'seeds',title:'Las semillas de la señora Bellota',client:'Briar Huxley',place:'Vivero',intro:'Cuatro paquetes han perdido sus etiquetas de destinatario. Uno es el encargo de Mabel para el jardín del café.',kind:'pick',instruction:'Examina los paquetes y escoge el que coincide con ambas indicaciones.',options:[{id:'sun-red',label:'Sol · cordón rojo',symbol:'sun',color:'#a35a49'},{id:'moon-green',label:'Luna · cordón verde',symbol:'moon',color:'#547761'},{id:'sun-green',label:'Sol · cordón verde',symbol:'sun',color:'#547761'},{id:'moon-red',label:'Luna · cordón rojo',symbol:'moon',color:'#a35a49'}],clues:[{name:'Briar Huxley',text:'Los paquetes para flores de sombra llevan una luna. Mabel me pidió flores de sombra.'},{name:'Mabel Kettle',text:'Até el encargo con un cordón verde, del mismo color que mis macetas.'}],solution:['moon-green'],ending:'Las semillas llegan al jardín del café. Briar dibuja una ramita en tu cuaderno.',reward:15,stamp:'Vivero'},
+ {id:'clock',title:'El reloj de la biblioteca',client:'Jasper Rooke',place:'Relojería',intro:'El reloj de la sala de lectura se detuvo. Jasper necesita recordar a qué hora para comparar el mecanismo con el registro del archivo.',kind:'pick',instruction:'Selecciona el reloj que marca la hora exacta.',options:[{id:'315',label:'3:15',hour:3,minute:15},{id:'245',label:'2:45',hour:2,minute:45},{id:'345',label:'3:45',hour:3,minute:45},{id:'215',label:'2:15',hour:2,minute:15}],clues:[{name:'Jasper Rooke',text:'La manecilla de los minutos apuntaba al nueve; eso sí que lo recuerdo.'},{name:'Elara Wick',text:'Cuando se paró, aún no habían dado las tres, pero ya habían pasado las dos.'}],solution:['245'],ending:'Jasper repara el reloj y Elara vuelve a abrir la sala de lectura. Recibes su sello de relojero.',reward:15,stamp:'Relojería'}
+];
+function validErrandDraft(e,d){return Array.isArray(d)&&d.length<=(e.kind==='order'?e.options.length:1)&&new Set(d).size===d.length&&d.every(id=>e.options.some(o=>o.id===id));}
+function correctErrand(e,d){return validErrandDraft(e,d)&&d.length===e.solution.length&&d.every((id,i)=>id===e.solution[i]);}
+function normalizeErrands(raw){
+ const out={};for(const e of ERRANDS){const r=raw?.[e.id];if(!r||typeof r!=='object')continue;const seen=Array.isArray(r.seen)?[...new Set(r.seen.filter(n=>e.clues.some(c=>c.name===n)))]:[],draft=validErrandDraft(e,r.draft)?[...r.draft]:[];out[e.id]={seen,draft,done:r.done===true&&seen.length===e.clues.length&&correctErrand(e,draft)};}return out;
+}
+function errandState(save,id){return save.errands?.[id]||{seen:[],draft:[],done:false};}
+function editErrand(save,id){if(!ERRANDS.some(e=>e.id===id))return null;if(!save.errands)save.errands={};return save.errands[id]||(save.errands[id]={seen:[],draft:[],done:false});}
+function hearErrand(save,id,name){
+ const e=ERRANDS.find(e=>e.id===id),clue=e?.clues.find(c=>c.name===name);if(!clue)return false;const r=editErrand(save,id);if(r.done||r.seen.includes(name))return false;
+ r.seen.push(name);const resident=residentRoster(save).find(p=>p.fixed&&p.name===name);if(resident)meetResident(save,resident.key);return true;
+}
+function chooseErrand(save,id,option){
+ const e=ERRANDS.find(e=>e.id===id);if(!e||!e.options.some(o=>o.id===option))return false;const r=editErrand(save,id);if(r.done)return false;
+ if(e.kind==='order'){r.draft=r.draft.includes(option)?r.draft.filter(o=>o!==option):[...r.draft,option];}else r.draft=[option];return true;
+}
+function resetErrandDraft(save,id){const r=editErrand(save,id);if(!r||r.done)return false;r.draft=[];return true;}
+function completeErrand(save,id){
+ const e=ERRANDS.find(e=>e.id===id);if(!e)return 'invalid';const r=editErrand(save,id);if(r.done)return 'done';if(r.seen.length!==e.clues.length||r.draft.length!==e.solution.length)return 'incomplete';if(!correctErrand(e,r.draft))return 'incorrect';r.done=true;save.coins+=e.reward;return 'success';
+}
+
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const view = $('#view');
@@ -958,8 +986,8 @@ function renderHud() {
   hud.innerHTML=`<span class="hud-pill">🪙 ${save.coins}</span><span class="hud-pill">⭐ Nv. ${lv.level}</span><button class="hud-sound" data-action="audio-toggle" aria-label="${audioArmed&&save.settings.sound?'Silenciar audio':'Activar audio'}" aria-pressed="${audioArmed&&save.settings.sound}">${audioIcon()}</button>`;
 }
 function setRoute(next) {
-  route=next;
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||(route==='residents'&&b.dataset.route==='archive'))));
+  route=next;if(next==='errands')selectedErrand='';
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands')&&b.dataset.route==='archive'))));
   render();
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1066,6 +1094,20 @@ function storyEnding(c){
   return `<section class="chapter-ending"><div class="eyebrow">FIN DEL CAPÍTULO ${c.storyNumber}</div><div class="ending-art">${c.storyId==='ribbon'?festivalArt():placeArt(c.scene,true)}</div><h3>${next?'Una cosa lleva a otra':'Una feria para recordar'}</h3><p>${esc(c.ending)}</p><button class="btn" data-route="story">${next?'Ver siguiente capítulo':'Abrir álbum de la feria'}</button></section>`;
 }
 
+let selectedErrand='';
+function errandArt(e,o){
+ const paths={post:'<rect x="14" y="23" width="72" height="51" rx="3" fill="#ead7af" stroke="#997a50" stroke-width="2"/><path d="M15 24l35 28 35-28M15 73l27-25m43 25L58 48" fill="none" stroke="#ab8d62" stroke-width="2"/><circle cx="50" cy="51" r="10" fill="#a45b48"/><path d="M46 51l4 4 5-7" stroke="#f8dfaf" fill="none" stroke-width="2"/>',seeds:'<path d="M22 18H78L82 81H18Z" fill="#e1c494" stroke="#9c7f54" stroke-width="2"/><path d="M22 18l56 0-5 15H27Z" fill="#f3e2be" stroke="#a88c61"/><path d="M18 45h64v7H18z" fill="'+(o?.color||'#547761')+'"/><path d="M50 49l-12-10 3 12-6 7 15-6 12 6-5-8 3-11Z" fill="'+(o?.color||'#547761')+'"/>'+(!o?'<path d="M40 68q10-15 20 0-10 15-20 0Z" fill="#9c885f"/>':o.symbol==='sun'?'<circle cx="50" cy="68" r="7" fill="#c68e47"/><path d="M50 56v5m0 14v5m-12-12h5m14 0h5" stroke="#c68e47" stroke-width="2"/>':'<path d="M54 60a10 10 0 1 0 1 16 11 11 0 0 1-1-16" fill="#597c79"/>'),clock:'<circle cx="50" cy="50" r="35" fill="#a27e51" stroke="#614d36" stroke-width="2"/><circle cx="50" cy="50" r="29" fill="#f8e8c1" stroke="#665743"/>'+[0,90,180,270].map(a=>'<path d="M50 25v5" stroke="#5d503e" stroke-width="2" transform="rotate('+a+' 50 50)"/>').join('')+(o?'<path d="M50 50V31" stroke="#50483e" stroke-width="4" stroke-linecap="round" transform="rotate('+(o.hour*30+o.minute*.5)+' 50 50)"/><path d="M50 50V24" stroke="#486c5c" stroke-width="2.5" stroke-linecap="round" transform="rotate('+(o.minute*6)+' 50 50)"/><circle cx="50" cy="50" r="3" fill="#987443"/>':'<path d="M44 45q0-6 6-6t6 6q0 3-6 7v3m0 5v2" stroke="#846a46" stroke-width="3" stroke-linecap="round" fill="none"/>')};
+ return '<svg class="errand-art" viewBox="0 0 100 100" aria-hidden="true">'+paths[e.id]+'</svg>';
+}
+function errandCount(){return ERRANDS.filter(e=>errandState(save,e.id).done).length;}
+function errandCover(){return `<button class="commission-cover" data-route="errands"><span class="commission-cover-art">${errandArt(ERRANDS[0])}${errandArt(ERRANDS[1])}</span><span><small>EL TABLÓN DEL PUEBLO · ${errandCount()}/3</small><strong>Pequeños encargos</strong><em>Una visita, unas pistas y un favor para un vecino.</em></span><i aria-hidden="true">›</i></button>`;}
+function renderErrands(){
+ const e=ERRANDS.find(e=>e.id===selectedErrand);
+ if(!e){view.innerHTML=`<section class="commission-board"><div class="commission-heading"><div class="eyebrow">NOTAS DE LOS VECINOS</div><h1>El tablón del pueblo</h1><p>Tres pequeñas investigaciones sin prisa. No interrumpen tu expediente y nunca caducan.</p><span class="commission-progress">${errandCount()}/3 sellos conseguidos</span></div><div class="commission-papers">${ERRANDS.map(x=>{const r=errandState(save,x.id);return `<button class="commission-paper ${r.done?'complete':''}" data-action="errand-open" data-id="${x.id}"><span class="commission-pin"></span>${errandArt(x)}<span class="commission-copy"><small>${esc(x.place)} · ${r.done?'Resuelto':r.seen.length?'En curso':'Nuevo'}</small><strong>${esc(x.title)}</strong><em>${esc(x.client)}</em></span><span class="commission-stamp">${r.done?'✓':'›'}</span></button>`;}).join('')}</div></section><button class="btn secondary" data-route="home">Volver a la agencia</button>`;return;}
+ const s=errandState(save,e.id),full=s.seen.length===e.clues.length;
+ view.innerHTML=`<button class="btn ghost commission-back" data-action="errand-back">‹ Volver al tablón</button><section class="errand-brief">${errandArt(e)}<div><div class="eyebrow">${esc(e.place)}</div><h1>${esc(e.title)}</h1><p>${esc(e.intro)}</p></div></section><div class="section-title"><h2>Habla con los vecinos</h2><p>${s.seen.length}/${e.clues.length}</p></div><div class="errand-witnesses">${e.clues.map(c=>{const r=residentRoster(save).find(x=>x.fixed&&x.name===c.name),seen=s.seen.includes(c.name);return `<article class="errand-witness"><span class="errand-portrait">${portrait(r||{name:c.name})}</span><div><h3>${esc(c.name)}</h3>${seen?`<blockquote>«${esc(c.text)}»</blockquote>`:`<button class="btn secondary" data-action="errand-hear" data-id="${e.id}" data-name="${esc(c.name)}">Preguntar</button>`}</div></article>`;}).join('')}</div><section class="errand-work"><div class="eyebrow">MESA DE TRABAJO</div><h2>${esc(e.instruction)}</h2>${e.kind==='order'?`<div class="errand-order" aria-label="Orden elegido">${e.options.map((_,i)=>`<button data-action="errand-choose" data-id="${e.id}" data-option="${s.draft[i]||''}" ${!s.draft[i]||s.done?'disabled':''}><span>${i+1}</span><strong>${esc(e.options.find(o=>o.id===s.draft[i])?.label||'Vacío')}</strong></button>`).join('')}</div>`:''}<div class="errand-options">${e.options.map(o=>`<button class="errand-option ${s.draft.includes(o.id)?'picked':''}" aria-pressed="${s.draft.includes(o.id)}" data-action="errand-choose" data-id="${e.id}" data-option="${o.id}" ${s.done?'disabled':''}>${errandArt(e,o)}<strong>${esc(o.label)}</strong>${e.kind==='order'&&s.draft.includes(o.id)?`<span class="choice-number">${s.draft.indexOf(o.id)+1}</span>`:''}</button>`).join('')}</div>${s.done?`<div class="errand-reward"><span>${errandArt(e)}</span><div><h3>Sello de ${esc(e.stamp)} conseguido</h3><p>${esc(e.ending)}</p><strong>+ ${e.reward} monedas (una vez)</strong></div></div><button class="btn" data-action="errand-back">Volver al tablón</button>`:`<p class="small">${full?'Revisa las declaraciones y tu elección.':'Escucha primero a los dos vecinos.'}</p><div class="btn-row"><button class="btn ghost" data-action="errand-reset" data-id="${e.id}" ${!s.draft.length?'disabled':''}>Reordenar / borrar</button><button class="btn" data-action="errand-submit" data-id="${e.id}" ${!full||s.draft.length!==e.solution.length?'disabled':''}>Entregar encargo</button></div>`}</section>`;
+}
+
 function renderHome() {
   const today=dateKeyLocal();
   const dailyDone=!!save.dailySolved[today];
@@ -1084,6 +1126,7 @@ function renderHome() {
     </section>
 
     ${storyCover()}
+    ${errandCover()}
     <div class="neighborhood-home">${residentGuestCard()}<button class="btn ghost" data-route="residents">Abrir cuaderno del pueblo · ${residentRoster(save).length} caras</button></div>
     <div class="section-title"><h2>☕ Caso diario</h2><p>Se queda en tu archivo</p></div>
     <section class="grid">
@@ -1311,7 +1354,7 @@ function officeRoom(eq){
   const ordered=['window','bookcase','clock','fireplace','plant','rug','lamp','teaset','typewriter','catbed'];
   return `<div class="room-frame"><div class="room-stage"><svg class="room-art" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interior de la oficina del detective, con mobiliario de roble y tus decoraciones"><defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#d8c5a5"/><stop offset="1" stop-color="#bda785"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b18b62"/><stop offset="1" stop-color="#806448"/></linearGradient><linearGradient id="pane" x2="0" y2="1"><stop stop-color="#9db6ad"/><stop offset="1" stop-color="#c2c9a8"/></linearGradient><radialGradient id="glow"><stop stop-color="#f5c57b" stop-opacity=".5"/><stop offset="1" stop-color="#f5c57b" stop-opacity="0"/></radialGradient></defs><rect width="640" height="288" fill="url(#wall)"/><path d="M0 0H640V8H0ZM0 277H640V290H0Z" fill="#8b7351"/><path d="M0 280L640 280V400H0Z" fill="#997555"/><g stroke="#72573e" stroke-width="1.5" opacity=".7"><path d="M0 310h640M0 344h640M0 382h640M0 400 108 280M141 400 215 280M275 400 303 280M400 400 390 280M540 400 480 280M640 386 570 280"/></g><g stroke="#b29e7d" stroke-width="2" opacity=".65">${Array.from({length:9},(_,i)=>`<path d="M${i*78+9} 10v267"/>`).join('')}</g>
   <rect x="220" y="22" width="200" height="143" rx="2" fill="#947a59" stroke="#6f5a41" stroke-width="4"/><rect class="office-window-sky" x="229" y="30" width="182" height="125" fill="${window?'#849c9d':'url(#pane)'}"/><path d="M229 117Q283 64 338 109Q379 84 411 117V155H229Z" fill="#7c9983"/><path d="M229 130Q280 105 317 126T411 116V155H229Z" fill="#698a76"/>${window?'<g stroke="#ccdcd4" stroke-width="2.4" opacity=".85"><path d="M248 39l-7 21m30-13-7 22m30-17-8 24m51-28-8 23m32-14-7 22m29-27-8 25M251 104l-7 22m27-13-8 23m31-18-8 24m53-27-8 22m29-13-8 25m28-22-7 19"/></g>':''}<path d="M320 31v124M229 91h182" stroke="#987c5b" stroke-width="7"/><rect x="208" y="155" width="224" height="9" fill="#ac8a61"/><path d="M211 21q-18 49-9 146m216-145q19 54 12 145" stroke="#829482" stroke-width="15" fill="none" opacity=".85"/><path d="M211 23q-7 46-9 143m216-143q8 46 10 143" stroke="#576f60" stroke-width="3" fill="none"/>
-  ${festivalUnlocked(save)?'<g><rect x="110" y="8" width="81" height="38" fill="#987b53" stroke="#725638" stroke-width="2"/><rect x="115" y="13" width="71" height="28" fill="#6e8b88"/><path d="M115 29h71v12h-71z" fill="#dbd0ac"/><path d="M146 24v11h10V24z" fill="#c6b38a"/><path d="M145 24l6-7 6 7z" fill="#586d62"/><circle cx="151" cy="26" r="2" fill="#ecd196"/><path d="M119 29h18v10h-18zM164 29h18v10h-18z" fill="#be9b70"/><path d="M118 29l3-5h14l3 5z" fill="#a96a54"/><path d="M163 29l3-5h14l3 5z" fill="#5e8b7a"/><path d="M118 17q34 12 65 0" stroke="#f1cd80" stroke-width="2" stroke-dasharray="3 4" fill="none"/></g>':''}<rect x="111" y="54" width="79" height="84" rx="2" fill="#977752" stroke="#6d5940" stroke-width="3"/><rect x="119" y="62" width="63" height="68" fill="#c8b68b"/><g fill="#f2dfb9" stroke="#ac986c" stroke-width="1.4"><rect x="124" y="68" width="26" height="32" transform="rotate(-5 137 84)"/><rect x="151" y="73" width="25" height="32" transform="rotate(6 164 89)"/><rect x="135" y="101" width="30" height="23"/></g><circle cx="137" cy="72" r="2" fill="#a05d48"/><circle cx="164" cy="76" r="2" fill="#a05d48"/>
+  ${festivalUnlocked(save)?'<g><rect x="110" y="8" width="81" height="38" fill="#987b53" stroke="#725638" stroke-width="2"/><rect x="115" y="13" width="71" height="28" fill="#6e8b88"/><path d="M115 29h71v12h-71z" fill="#dbd0ac"/><path d="M146 24v11h10V24z" fill="#c6b38a"/><path d="M145 24l6-7 6 7z" fill="#586d62"/><circle cx="151" cy="26" r="2" fill="#ecd196"/><path d="M119 29h18v10h-18zM164 29h18v10h-18z" fill="#be9b70"/><path d="M118 29l3-5h14l3 5z" fill="#a96a54"/><path d="M163 29l3-5h14l3 5z" fill="#5e8b7a"/><path d="M118 17q34 12 65 0" stroke="#f1cd80" stroke-width="2" stroke-dasharray="3 4" fill="none"/></g>':''}${errandCount()?'<g><rect x="444" y="95" width="113" height="34" fill="#997d51" stroke="#69543a" stroke-width="2"/><rect x="449" y="100" width="103" height="24" fill="#e9d8b2"/>'+ERRANDS.filter(e=>errandState(save,e.id).done).map((e,i)=>'<circle cx="'+(465+i*34)+'" cy="112" r="9" fill="#527b65" stroke="#a78b59"/><path d="M'+(460+i*34)+' 112l3 3 6-6" fill="none" stroke="#f1dfb8" stroke-width="2"/>').join('')+'</g>':''}<rect x="111" y="54" width="79" height="84" rx="2" fill="#977752" stroke="#6d5940" stroke-width="3"/><rect x="119" y="62" width="63" height="68" fill="#c8b68b"/><g fill="#f2dfb9" stroke="#ac986c" stroke-width="1.4"><rect x="124" y="68" width="26" height="32" transform="rotate(-5 137 84)"/><rect x="151" y="73" width="25" height="32" transform="rotate(6 164 89)"/><rect x="135" y="101" width="30" height="23"/></g><circle cx="137" cy="72" r="2" fill="#a05d48"/><circle cx="164" cy="76" r="2" fill="#a05d48"/>
   <rect x="460" y="72" width="121" height="8" fill="#97714f" stroke="#71573e" stroke-width="2"/><g stroke="#655a46" stroke-width="2"><rect x="470" y="37" width="12" height="34" fill="#a87f62"/><rect x="484" y="44" width="12" height="27" fill="#7d9b87"/><rect x="498" y="30" width="13" height="41" fill="#b59a65"/><rect x="513" y="40" width="13" height="31" fill="#84919d"/></g><path d="M548 71h22l-5-21h-12Z" fill="#b5906a"/>
   ${equipped.has('rug')?draw('rug'):''}
   <path d="M174 270L466 270 495 340 143 340Z" fill="#5c493657" opacity=".7"/>
@@ -1331,7 +1374,7 @@ function inspectDecor(id){
 
 function renderOffice() {
   const eq=save.equippedDecor.map(id=>catalog.find(x=>x.id===id)).filter(Boolean);
-  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}${festivalUnlocked(save)?'<button class="btn secondary festival-office-link" data-route="story">Ver postal de la feria y álbum</button>':''}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}${errandCover()}${festivalUnlocked(save)?'<button class="btn secondary festival-office-link" data-route="story">Ver postal de la feria y álbum</button>':''}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
 }
 
 function renderStats() {
@@ -1343,8 +1386,8 @@ function renderStats() {
 function render() {
   updateAmbience();
   renderHud();
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||(route==='residents'&&b.dataset.route==='archive'))));
-  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory(); else renderHome();
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands')&&b.dataset.route==='archive'))));
+  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory(); else if(route==='errands')renderErrands(); else renderHome();
 }
 
 function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);effect('paper');persist();renderCase();}}
@@ -1394,6 +1437,12 @@ document.addEventListener('click',e=>{
   if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();return;}
   const a=btn.dataset.action;
   if(a==='audio-toggle'){if(audioArmed&&save.settings.sound)silenceAudio();else enableAudio();}
+  else if(a==='errand-open'){if(ERRANDS.some(e=>e.id===btn.dataset.id)){selectedErrand=btn.dataset.id;renderErrands();window.scrollTo({top:0,behavior:'instant'});}}
+  else if(a==='errand-back'){selectedErrand='';renderErrands();window.scrollTo({top:0,behavior:'instant'});}
+  else if(a==='errand-hear'){if(hearErrand(save,btn.dataset.id,btn.dataset.name)){effect('paper');persist();renderErrands();}}
+  else if(a==='errand-choose'){if(chooseErrand(save,btn.dataset.id,btn.dataset.option)){effect('note');persist();renderErrands();}}
+  else if(a==='errand-reset'){if(resetErrandDraft(save,btn.dataset.id)){persist();renderErrands();}}
+  else if(a==='errand-submit'){const result=completeErrand(save,btn.dataset.id);if(result==='success'){effect('closed');persist();renderErrands();showToast('Encargo resuelto. Has recibido un sello.');}else if(result==='incorrect')showToast('No coincide con las dos indicaciones. Revisa las notas.');else if(result==='incomplete')showToast('Faltan indicaciones o elecciones.');}
   else if(a==='start-daily')startDaily(btn.dataset.date);
   else if(a==='start-endless')startEndless(btn.dataset.mode);
   else if(a==='start-story')startStory(btn.dataset.id);
