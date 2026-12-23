@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.2.0';
+export const GAME_VERSION = '2.3.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -380,13 +380,59 @@ const STORY_EPISODES=[
   }
 
 ];
-export function storyCatalog(){return STORY_EPISODES.map(({id,number,title,scene,kind,intro})=>({id,number,title,scene,kind,intro}));}
+const RAIL_EPISODES=[
+ {id:'railmap',number:1,campaign:'rail',title:'El plano del viejo andén',scene:'Estación',object:'el plano histórico del andén',kind:'Plano desaparecido',intro:'Arlo está preparando una exposición para celebrar la reapertura del viejo andén. El plano antiguo que Elara prestó a la estación ha desaparecido de su marco.',stakes:'El plano explica cómo era el pueblo antes de que llegara el ferrocarril. Descubre quién lo retiró, cómo lo sacó y para qué.',briefing:'Arlo: «No falta dinero, ni tampoco el marco. Solo el plano. Elara nos ha pedido que lo recuperemos antes de abrir la exposición.»',briefingPerson:'Arlo Tern',
+ ending:'Briar había enrollado el plano en un tubo de cartón para comprobar las antiguas lindes del jardín con un mapa del vivero. Al descubrir que lo necesitaban para la exposición, lo devuelve y prepara una copia de consulta. Elara coloca el original en el archivo. Arlo ya puede preparar el día de la reapertura.',
+ crimeTime:'15:20',times:['14:30','15:00','15:20','16:00'],culprit:'briar',method:'enrollarlo dentro de un tubo de cartón',motive:'comparar los antiguos límites del jardín',
+ methodOptions:['llevarlo dentro del marco','enrollarlo dentro de un tubo de cartón','doblarlo dentro de un sobre','esconderlo bajo la mesa del andén'],motiveOptions:['venderlo a un coleccionista','impedir que abriera la exposición','comparar los antiguos límites del jardín','buscar una antigua llave'],
+ people:[
+ ['mabel','Mabel Kettle','bandeja de tazas','llave del café','harina fina',1,'preparaba una merienda para la reapertura',['Café Bellota','Estación','Café Bellota','Café Bellota'],'Llevé tazas a la estación a las tres. Volví al café antes de que retiraran el plano.'],
+ ['arlo','Arlo Tern','bolsa de correspondencia','llave del marco','tinta azul',2,'organizaba la exposición',['Estación','Plaza del Reloj','Estación','Estación'],'El marco estaba limpio. Habíamos preparado una llave para cambiar lo expuesto. Yo llevaba mi bolsa, pero la estación tenía también material de embalaje.'],
+ ['elara','Elara Wick','carpeta de archivo','permiso del archivo','polen de caléndula',2,'prestó el plano de su colección',['Archivo Municipal','Estación','Estación','Archivo Municipal'],'Vi el plano a través del cristal. Briar había preguntado por la linde del jardín. Había flores en el mostrador y las estábamos catalogando.'],
+ ['briar','Briar Huxley','tubo de cartón','llave del marco','polen de caléndula',3,'estudiaba las lindes del antiguo vivero',['Jardín de Invierno','Plaza del Reloj','Estación','Jardín de Invierno'],'Pedí una copia del plano para comparar las lindes. No había fotocopias preparadas, y yo llevaba un tubo para guardar un dibujo grande.'],
+ ['jasper','Jasper Rooke','estuche de herramientas','llave del marco','polen de caléndula',1,'había revisado el cierre del marco',['Estación','Estación','Taller del Relojero','Plaza del Reloj'],'El cierre funcionaba a las tres. Antes fui al vivero y traje flores; a las tres y veinte estaba ya en mi taller.']
+ ],
+ evidence:[
+ ['scene','Registro de sala','A las **15:20**, una persona retiró el plano de su marco en la **Estación**. La encargada de sala no distinguió su rostro.','Registro horario','route','Estación'],
+ ['access','Cierre del marco','El cristal no está roto. Para retirar el plano se usó una **llave del marco**, una de las copias registradas.','Inventario de llaves','access','llave del marco'],
+ ['trace','Polvo de la moldura','Un análisis encontró **polen de caléndula** adherido a la esquina que se tocó al retirar el plano.','Inspección de la moldura','trace','polen de caléndula'],
+ ['theory-method','Papel de embalaje','En la moldura quedó una fibra cilíndrica de cartón; el plano recuperado conserva una curvatura suave sin dobleces. El marco sigue en su sitio y el plano no estaba debajo de la mesa.','Comparación de embalaje','method','enrollarlo dentro de un tubo de cartón'],
+ ['theory-motive','Petición de consulta','En una solicitud escrita antes de la retirada se lee: **«Necesito comparar la linde dibujada con el plano de nuestro jardín actual.»** No hay referencia a ventas, llaves ni cierre de la exposición.','Archivo de consultas','motive','comparar los antiguos límites del jardín']
+ ],
+ explanation:'La presencia incluye a Arlo, Elara y Briar; la llave incluye a Arlo, Briar y Jasper; el polen incluye a Elara, Briar y Jasper. Cualquier pareja deja dos personas y las tres dejan a Briar. Las fibras y la petición explican el tubo y su intención.'
+ },
+ {id:'railticket',number:2,campaign:'rail',title:'La lista de la reapertura',scene:'Estación',object:'la lista de asistentes a la reapertura',kind:'Acta modificada',intro:'Con el plano recuperado, Arlo termina los preparativos de la reapertura. Sin embargo, la lista de asistentes tiene dos plazas adjudicadas sin que consten en el registro original.',stakes:'La pequeña sala tiene espacio limitado. Reconstruye quién añadió los nombres, de qué forma y qué pretendía conseguir.',briefing:'Arlo: «Los dos nombres nuevos están en el papel, no en el registro. Quiero resolverlo antes de invitar a la gente.»',briefingPerson:'Arlo Tern',
+ ending:'Mabel había transcrito dos nombres de una carta de vecinos a la copia de la lista, pensando que podía reservarles sitio a dos antiguas trabajadoras de la estación. Reconoce que debió consultarlo, y Arlo abre una segunda visita para que todos tengan oportunidad. La estación estrena su cartel y Elara conserva una copia del programa.',
+ crimeTime:'17:15',times:['16:10','16:40','17:15','17:45'],culprit:'mabel',method:'añadir dos nombres a una copia de la lista',motive:'reservar sitio a dos antiguas trabajadoras',
+ methodOptions:['alterar los números de una entrada','añadir dos nombres a una copia de la lista','sustituir la lista original','borrar dos nombres de la lista'],motiveOptions:['cobrar dos entradas adicionales','dar prioridad al puesto del café','reservar sitio a dos antiguas trabajadoras','evitar que la estación abriera'],
+ people:[
+ ['mabel','Mabel Kettle','carpeta de recetas','credencial de organización','tinta verde',3,'conocía a antiguas trabajadoras de la estación',['Café Bellota','Plaza del Reloj','Estación','Café Bellota'],'Dos vecinas me dijeron que habían trabajado allí hace años y querían asistir. Llevaba la carta en mi carpeta cuando fui a ayudar a Arlo.'],
+ ['arlo','Arlo Tern','bolsa de correspondencia','credencial de organización','tinta azul',3,'controlaba las plazas de la sala',['Estación','Plaza del Reloj','Estación','Estación'],'Hice una copia para el tablón. El original estaba dentro del registro. Dejé un bolígrafo verde al lado, pero escribí la hora con el mío azul.'],
+ ['elara','Elara Wick','libro de actas','credencial de organización','tinta verde',2,'custodiaba el registro original',['Archivo Municipal','Estación','Archivo Municipal','Estación'],'La copia sirve para el tablón. Yo volví al archivo a buscar el programa y me llevé el bolígrafo verde con el libro de actas.'],
+ ['briar','Briar Huxley','cesta de flores','llave del invernadero','polen de caléndula',1,'preparaba un adorno para la entrada',['Jardín de Invierno','Estación','Jardín de Invierno','Plaza del Reloj'],'Dejé un ramo en el andén. No me quedé para preparar la lista; volví al vivero a buscar más flores.'],
+ ['jasper','Jasper Rooke','estuche de herramientas','llave del taller','tinta verde',2,'colocó el soporte del tablón',['Taller del Relojero','Plaza del Reloj','Estación','Taller del Relojero'],'Atornillé el marco del tablón. Usé un marcador verde en el plano del soporte, pero mi llave no corresponde al cajón de organización.']
+ ],
+ evidence:[
+ ['scene','Registro del tablón','La copia fue alterada en **Estación** a las **17:15**, mientras se colocaba en su soporte. El registro confirma la presencia de tres personas.','Registro de sala','route','Estación'],
+ ['access','Cajón de organización','Se abrió el cajón de copias con una **credencial de organización** antes de mostrar la lista en el tablón.','Registro del cajón','access','credencial de organización'],
+ ['trace','Color de las adiciones','Los dos nombres añadidos aparecen en **tinta verde**, y ambas anotaciones son recientes. Tres personas utilizaron ese tipo de tinta.','Inspección de la lista','trace','tinta verde'],
+ ['theory-method','Comparación de actas','El registro original está intacto. Los números y nombres previos de la copia coinciden; solo se añadieron dos renglones con nombres nuevos. No se suprimió ninguna plaza.','Registro original y copia','method','añadir dos nombres a una copia de la lista'],
+ ['theory-motive','Carta adjunta','La carta con los dos nombres dice: **«Trabajamos en la estación hace años; nos gustaría ver cómo vuelve a abrir.»** No se solicitó dinero ni prioridad para un negocio.','Correspondencia de asistentes','motive','reservar sitio a dos antiguas trabajadoras']
+ ],
+ explanation:'La presencia deja Mabel, Arlo y Jasper; la credencial deja Mabel, Arlo y Elara; la tinta deja Mabel, Elara y Jasper. Solo las tres identifican a Mabel. El cotejo de actas y la carta separan método y motivo.'
+ }
+];
+const ALL_STORY_EPISODES=[...STORY_EPISODES,...RAIL_EPISODES];
+export function railFinished(save){return !!save.storySolved?.railticket;}
+
+export function storyCatalog(campaign='festival'){return (campaign==='rail'?RAIL_EPISODES:STORY_EPISODES).map(({id,number,title,scene,kind,intro})=>({id,number,title,scene,kind,intro}));}
 export function storyUnlocked(save,id){
-  const index=STORY_EPISODES.findIndex(x=>x.id===id);
-  return index===0||(index>0&&STORY_EPISODES.slice(0,index).every(x=>!!save.storySolved?.[x.id]));
+  const episodes=RAIL_EPISODES.some(x=>x.id===id)?RAIL_EPISODES:STORY_EPISODES;
+  const index=episodes.findIndex(x=>x.id===id);
+  return index===0||(index>0&&episodes.slice(0,index).every(x=>!!save.storySolved?.[x.id]));
 }
 export function generateStoryCase(id){
-  const e=STORY_EPISODES.find(x=>x.id===id);if(!e)return null;
+  const e=ALL_STORY_EPISODES.find(x=>x.id===id);if(!e)return null;
   const suspects=e.people.map(([sid,name,item,access,trace,motiveStrength,relation,locations])=>{
     const actor=TOWN_RESIDENTS.find(r=>r.name===name);
     return {id:sid,name,role:actor.role,personality:'vecino de Bramblewick',item,access,trace,motiveStrength,relation,route:Object.fromEntries(e.times.map((t,i)=>[t,locations[i]]))};
@@ -397,7 +443,7 @@ export function generateStoryCase(id){
     return {id:'story-clue-'+i,label,text,source,predicateKey:key,matchedIds,...(theoryType?{theoryType}:{})};
   });
   const responsible=suspects.find(s=>s.id===e.culprit);
-  return {id:'story-'+e.id,storyId:e.id,storyNumber:e.number,seed:hashString('story-v1|'+e.id),mode:'standard',isDaily:false,dateKey:null,templateId:'story-'+e.id,kind:e.kind,title:e.title,object:e.object,intro:e.intro,stakes:e.stakes,briefing:e.briefing,ending:e.ending,scene:e.scene,crimeTime:e.crimeTime,times:[...e.times],method:e.method,motive:e.motive,suspects,culpritId:e.culprit,focusMax:3,baseReward:110,clues,methodOptions:[...e.methodOptions],motiveOptions:[...e.motiveOptions],statements:e.people.map(row=>({suspectId:row[0],text:row[8]})),solution:{culpritId:e.culprit,culpritName:responsible.name,method:e.method,motive:e.motive,explanation:e.explanation},signature:'story-'+e.id};
+  return {id:'story-'+e.id,storyId:e.id,storyNumber:e.number,...(e.campaign?{storyCampaign:e.campaign,briefingPerson:e.briefingPerson}:{}),seed:hashString('story-v1|'+e.id),mode:'standard',isDaily:false,dateKey:null,templateId:'story-'+e.id,kind:e.kind,title:e.title,object:e.object,intro:e.intro,stakes:e.stakes,briefing:e.briefing,ending:e.ending,scene:e.scene,crimeTime:e.crimeTime,times:[...e.times],method:e.method,motive:e.motive,suspects,culpritId:e.culprit,focusMax:3,baseReward:110,clues,methodOptions:[...e.methodOptions],motiveOptions:[...e.motiveOptions],statements:e.people.map(row=>({suspectId:row[0],text:row[8]})),solution:{culpritId:e.culprit,culpritName:responsible.name,method:e.method,motive:e.motive,explanation:e.explanation},signature:'story-'+e.id};
 }
 export function completeStory(save,ac){
   const id=ac?.caseData?.storyId;
@@ -407,8 +453,8 @@ export function completeStory(save,ac){
 }
 function normalizeStoryProgress(raw){
   const out={};
-  for(const e of STORY_EPISODES){
-    const x=raw?.[e.id];if(!x||typeof x!=='object'||!Number.isFinite(x.solvedAt)||x.solvedAt<=0||!storyUnlocked({storySolved:out},e.id))break;
+  for(const e of ALL_STORY_EPISODES){
+    const x=raw?.[e.id];if(!x||typeof x!=='object'||!Number.isFinite(x.solvedAt)||x.solvedAt<=0||!storyUnlocked({storySolved:out},e.id))continue;
     out[e.id]={solvedAt:x.solvedAt,reward:Math.max(0,Math.min(110,Number(x.reward)||0))};
   }
   return out;
@@ -902,5 +948,5 @@ const VILLAGE_ROUTINES={
 export function villageState(save,hour=new Date().getHours()){
  const phase=dayPhase(hour),i=phase==='morning'?0:phase==='afternoon'?1:2;
  const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity,x};});
- return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,restored:errandState(save,p.errand).done,people:people.filter(r=>r.place===p.id)}))};
+ return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,restored:errandState(save,p.errand).done,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id)}))};
 }

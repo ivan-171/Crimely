@@ -164,3 +164,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Se puede conversar o abrir un encargo desde el establecimiento sin modificar el expediente activo. Las rutinas actuales no constituyen pistas.
 - `village.test.mjs` valida horarios completos, ubicaciones, movimientos, restauraciones persistentes y ausencia de efectos secundarios.
 - Próxima fase: segunda historia conectada al pueblo, con nuevos capítulos y cambios de escenario al resolverlos; preservar todos los casos y guardados anteriores.
+
+## v2.3.0 — El último tren de Bramblewick
+- Segunda temporada independiente de La feria de invierno: El plano del viejo andén y La lista de la reapertura, con ilustración de la estación y un tren, diálogos propios y dos casos conectados. Los dos requieren cruzar tres pistas de identidad para identificar a una única persona; cada pareja deja dos posibilidades.
+- Tras el primer capítulo aparece el plano histórico en el archivo; tras el segundo se expone el programa en correos. El progreso de la feria y su álbum sigue siendo independiente.
+- Ambos relatos pueden empezarse desde el inicio. La historia de la estación también se abre desde el paseo libre. Repetir capítulos no da monedas extra.
+- `rail.test.mjs` verifica lógica, progresión independiente, migraciones, recompensas y persistencia de escenas; comparación adicional de los cinco campos de progreso y los casos históricos con 2.2.0.
+- Próxima fase: ampliar las herramientas del detective con una vista de comparación simultánea de indicios, y más acciones de exploración y diálogo dentro de los locales.

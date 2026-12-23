@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '2.2.0';
+const GAME_VERSION = '2.3.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -381,13 +381,59 @@ const STORY_EPISODES=[
   }
 
 ];
-function storyCatalog(){return STORY_EPISODES.map(({id,number,title,scene,kind,intro})=>({id,number,title,scene,kind,intro}));}
+const RAIL_EPISODES=[
+ {id:'railmap',number:1,campaign:'rail',title:'El plano del viejo andén',scene:'Estación',object:'el plano histórico del andén',kind:'Plano desaparecido',intro:'Arlo está preparando una exposición para celebrar la reapertura del viejo andén. El plano antiguo que Elara prestó a la estación ha desaparecido de su marco.',stakes:'El plano explica cómo era el pueblo antes de que llegara el ferrocarril. Descubre quién lo retiró, cómo lo sacó y para qué.',briefing:'Arlo: «No falta dinero, ni tampoco el marco. Solo el plano. Elara nos ha pedido que lo recuperemos antes de abrir la exposición.»',briefingPerson:'Arlo Tern',
+ ending:'Briar había enrollado el plano en un tubo de cartón para comprobar las antiguas lindes del jardín con un mapa del vivero. Al descubrir que lo necesitaban para la exposición, lo devuelve y prepara una copia de consulta. Elara coloca el original en el archivo. Arlo ya puede preparar el día de la reapertura.',
+ crimeTime:'15:20',times:['14:30','15:00','15:20','16:00'],culprit:'briar',method:'enrollarlo dentro de un tubo de cartón',motive:'comparar los antiguos límites del jardín',
+ methodOptions:['llevarlo dentro del marco','enrollarlo dentro de un tubo de cartón','doblarlo dentro de un sobre','esconderlo bajo la mesa del andén'],motiveOptions:['venderlo a un coleccionista','impedir que abriera la exposición','comparar los antiguos límites del jardín','buscar una antigua llave'],
+ people:[
+ ['mabel','Mabel Kettle','bandeja de tazas','llave del café','harina fina',1,'preparaba una merienda para la reapertura',['Café Bellota','Estación','Café Bellota','Café Bellota'],'Llevé tazas a la estación a las tres. Volví al café antes de que retiraran el plano.'],
+ ['arlo','Arlo Tern','bolsa de correspondencia','llave del marco','tinta azul',2,'organizaba la exposición',['Estación','Plaza del Reloj','Estación','Estación'],'El marco estaba limpio. Habíamos preparado una llave para cambiar lo expuesto. Yo llevaba mi bolsa, pero la estación tenía también material de embalaje.'],
+ ['elara','Elara Wick','carpeta de archivo','permiso del archivo','polen de caléndula',2,'prestó el plano de su colección',['Archivo Municipal','Estación','Estación','Archivo Municipal'],'Vi el plano a través del cristal. Briar había preguntado por la linde del jardín. Había flores en el mostrador y las estábamos catalogando.'],
+ ['briar','Briar Huxley','tubo de cartón','llave del marco','polen de caléndula',3,'estudiaba las lindes del antiguo vivero',['Jardín de Invierno','Plaza del Reloj','Estación','Jardín de Invierno'],'Pedí una copia del plano para comparar las lindes. No había fotocopias preparadas, y yo llevaba un tubo para guardar un dibujo grande.'],
+ ['jasper','Jasper Rooke','estuche de herramientas','llave del marco','polen de caléndula',1,'había revisado el cierre del marco',['Estación','Estación','Taller del Relojero','Plaza del Reloj'],'El cierre funcionaba a las tres. Antes fui al vivero y traje flores; a las tres y veinte estaba ya en mi taller.']
+ ],
+ evidence:[
+ ['scene','Registro de sala','A las **15:20**, una persona retiró el plano de su marco en la **Estación**. La encargada de sala no distinguió su rostro.','Registro horario','route','Estación'],
+ ['access','Cierre del marco','El cristal no está roto. Para retirar el plano se usó una **llave del marco**, una de las copias registradas.','Inventario de llaves','access','llave del marco'],
+ ['trace','Polvo de la moldura','Un análisis encontró **polen de caléndula** adherido a la esquina que se tocó al retirar el plano.','Inspección de la moldura','trace','polen de caléndula'],
+ ['theory-method','Papel de embalaje','En la moldura quedó una fibra cilíndrica de cartón; el plano recuperado conserva una curvatura suave sin dobleces. El marco sigue en su sitio y el plano no estaba debajo de la mesa.','Comparación de embalaje','method','enrollarlo dentro de un tubo de cartón'],
+ ['theory-motive','Petición de consulta','En una solicitud escrita antes de la retirada se lee: **«Necesito comparar la linde dibujada con el plano de nuestro jardín actual.»** No hay referencia a ventas, llaves ni cierre de la exposición.','Archivo de consultas','motive','comparar los antiguos límites del jardín']
+ ],
+ explanation:'La presencia incluye a Arlo, Elara y Briar; la llave incluye a Arlo, Briar y Jasper; el polen incluye a Elara, Briar y Jasper. Cualquier pareja deja dos personas y las tres dejan a Briar. Las fibras y la petición explican el tubo y su intención.'
+ },
+ {id:'railticket',number:2,campaign:'rail',title:'La lista de la reapertura',scene:'Estación',object:'la lista de asistentes a la reapertura',kind:'Acta modificada',intro:'Con el plano recuperado, Arlo termina los preparativos de la reapertura. Sin embargo, la lista de asistentes tiene dos plazas adjudicadas sin que consten en el registro original.',stakes:'La pequeña sala tiene espacio limitado. Reconstruye quién añadió los nombres, de qué forma y qué pretendía conseguir.',briefing:'Arlo: «Los dos nombres nuevos están en el papel, no en el registro. Quiero resolverlo antes de invitar a la gente.»',briefingPerson:'Arlo Tern',
+ ending:'Mabel había transcrito dos nombres de una carta de vecinos a la copia de la lista, pensando que podía reservarles sitio a dos antiguas trabajadoras de la estación. Reconoce que debió consultarlo, y Arlo abre una segunda visita para que todos tengan oportunidad. La estación estrena su cartel y Elara conserva una copia del programa.',
+ crimeTime:'17:15',times:['16:10','16:40','17:15','17:45'],culprit:'mabel',method:'añadir dos nombres a una copia de la lista',motive:'reservar sitio a dos antiguas trabajadoras',
+ methodOptions:['alterar los números de una entrada','añadir dos nombres a una copia de la lista','sustituir la lista original','borrar dos nombres de la lista'],motiveOptions:['cobrar dos entradas adicionales','dar prioridad al puesto del café','reservar sitio a dos antiguas trabajadoras','evitar que la estación abriera'],
+ people:[
+ ['mabel','Mabel Kettle','carpeta de recetas','credencial de organización','tinta verde',3,'conocía a antiguas trabajadoras de la estación',['Café Bellota','Plaza del Reloj','Estación','Café Bellota'],'Dos vecinas me dijeron que habían trabajado allí hace años y querían asistir. Llevaba la carta en mi carpeta cuando fui a ayudar a Arlo.'],
+ ['arlo','Arlo Tern','bolsa de correspondencia','credencial de organización','tinta azul',3,'controlaba las plazas de la sala',['Estación','Plaza del Reloj','Estación','Estación'],'Hice una copia para el tablón. El original estaba dentro del registro. Dejé un bolígrafo verde al lado, pero escribí la hora con el mío azul.'],
+ ['elara','Elara Wick','libro de actas','credencial de organización','tinta verde',2,'custodiaba el registro original',['Archivo Municipal','Estación','Archivo Municipal','Estación'],'La copia sirve para el tablón. Yo volví al archivo a buscar el programa y me llevé el bolígrafo verde con el libro de actas.'],
+ ['briar','Briar Huxley','cesta de flores','llave del invernadero','polen de caléndula',1,'preparaba un adorno para la entrada',['Jardín de Invierno','Estación','Jardín de Invierno','Plaza del Reloj'],'Dejé un ramo en el andén. No me quedé para preparar la lista; volví al vivero a buscar más flores.'],
+ ['jasper','Jasper Rooke','estuche de herramientas','llave del taller','tinta verde',2,'colocó el soporte del tablón',['Taller del Relojero','Plaza del Reloj','Estación','Taller del Relojero'],'Atornillé el marco del tablón. Usé un marcador verde en el plano del soporte, pero mi llave no corresponde al cajón de organización.']
+ ],
+ evidence:[
+ ['scene','Registro del tablón','La copia fue alterada en **Estación** a las **17:15**, mientras se colocaba en su soporte. El registro confirma la presencia de tres personas.','Registro de sala','route','Estación'],
+ ['access','Cajón de organización','Se abrió el cajón de copias con una **credencial de organización** antes de mostrar la lista en el tablón.','Registro del cajón','access','credencial de organización'],
+ ['trace','Color de las adiciones','Los dos nombres añadidos aparecen en **tinta verde**, y ambas anotaciones son recientes. Tres personas utilizaron ese tipo de tinta.','Inspección de la lista','trace','tinta verde'],
+ ['theory-method','Comparación de actas','El registro original está intacto. Los números y nombres previos de la copia coinciden; solo se añadieron dos renglones con nombres nuevos. No se suprimió ninguna plaza.','Registro original y copia','method','añadir dos nombres a una copia de la lista'],
+ ['theory-motive','Carta adjunta','La carta con los dos nombres dice: **«Trabajamos en la estación hace años; nos gustaría ver cómo vuelve a abrir.»** No se solicitó dinero ni prioridad para un negocio.','Correspondencia de asistentes','motive','reservar sitio a dos antiguas trabajadoras']
+ ],
+ explanation:'La presencia deja Mabel, Arlo y Jasper; la credencial deja Mabel, Arlo y Elara; la tinta deja Mabel, Elara y Jasper. Solo las tres identifican a Mabel. El cotejo de actas y la carta separan método y motivo.'
+ }
+];
+const ALL_STORY_EPISODES=[...STORY_EPISODES,...RAIL_EPISODES];
+function railFinished(save){return !!save.storySolved?.railticket;}
+
+function storyCatalog(campaign='festival'){return (campaign==='rail'?RAIL_EPISODES:STORY_EPISODES).map(({id,number,title,scene,kind,intro})=>({id,number,title,scene,kind,intro}));}
 function storyUnlocked(save,id){
-  const index=STORY_EPISODES.findIndex(x=>x.id===id);
-  return index===0||(index>0&&STORY_EPISODES.slice(0,index).every(x=>!!save.storySolved?.[x.id]));
+  const episodes=RAIL_EPISODES.some(x=>x.id===id)?RAIL_EPISODES:STORY_EPISODES;
+  const index=episodes.findIndex(x=>x.id===id);
+  return index===0||(index>0&&episodes.slice(0,index).every(x=>!!save.storySolved?.[x.id]));
 }
 function generateStoryCase(id){
-  const e=STORY_EPISODES.find(x=>x.id===id);if(!e)return null;
+  const e=ALL_STORY_EPISODES.find(x=>x.id===id);if(!e)return null;
   const suspects=e.people.map(([sid,name,item,access,trace,motiveStrength,relation,locations])=>{
     const actor=TOWN_RESIDENTS.find(r=>r.name===name);
     return {id:sid,name,role:actor.role,personality:'vecino de Bramblewick',item,access,trace,motiveStrength,relation,route:Object.fromEntries(e.times.map((t,i)=>[t,locations[i]]))};
@@ -398,7 +444,7 @@ function generateStoryCase(id){
     return {id:'story-clue-'+i,label,text,source,predicateKey:key,matchedIds,...(theoryType?{theoryType}:{})};
   });
   const responsible=suspects.find(s=>s.id===e.culprit);
-  return {id:'story-'+e.id,storyId:e.id,storyNumber:e.number,seed:hashString('story-v1|'+e.id),mode:'standard',isDaily:false,dateKey:null,templateId:'story-'+e.id,kind:e.kind,title:e.title,object:e.object,intro:e.intro,stakes:e.stakes,briefing:e.briefing,ending:e.ending,scene:e.scene,crimeTime:e.crimeTime,times:[...e.times],method:e.method,motive:e.motive,suspects,culpritId:e.culprit,focusMax:3,baseReward:110,clues,methodOptions:[...e.methodOptions],motiveOptions:[...e.motiveOptions],statements:e.people.map(row=>({suspectId:row[0],text:row[8]})),solution:{culpritId:e.culprit,culpritName:responsible.name,method:e.method,motive:e.motive,explanation:e.explanation},signature:'story-'+e.id};
+  return {id:'story-'+e.id,storyId:e.id,storyNumber:e.number,...(e.campaign?{storyCampaign:e.campaign,briefingPerson:e.briefingPerson}:{}),seed:hashString('story-v1|'+e.id),mode:'standard',isDaily:false,dateKey:null,templateId:'story-'+e.id,kind:e.kind,title:e.title,object:e.object,intro:e.intro,stakes:e.stakes,briefing:e.briefing,ending:e.ending,scene:e.scene,crimeTime:e.crimeTime,times:[...e.times],method:e.method,motive:e.motive,suspects,culpritId:e.culprit,focusMax:3,baseReward:110,clues,methodOptions:[...e.methodOptions],motiveOptions:[...e.motiveOptions],statements:e.people.map(row=>({suspectId:row[0],text:row[8]})),solution:{culpritId:e.culprit,culpritName:responsible.name,method:e.method,motive:e.motive,explanation:e.explanation},signature:'story-'+e.id};
 }
 function completeStory(save,ac){
   const id=ac?.caseData?.storyId;
@@ -408,8 +454,8 @@ function completeStory(save,ac){
 }
 function normalizeStoryProgress(raw){
   const out={};
-  for(const e of STORY_EPISODES){
-    const x=raw?.[e.id];if(!x||typeof x!=='object'||!Number.isFinite(x.solvedAt)||x.solvedAt<=0||!storyUnlocked({storySolved:out},e.id))break;
+  for(const e of ALL_STORY_EPISODES){
+    const x=raw?.[e.id];if(!x||typeof x!=='object'||!Number.isFinite(x.solvedAt)||x.solvedAt<=0||!storyUnlocked({storySolved:out},e.id))continue;
     out[e.id]={solvedAt:x.solvedAt,reward:Math.max(0,Math.min(110,Number(x.reward)||0))};
   }
   return out;
@@ -903,7 +949,7 @@ const VILLAGE_ROUTINES={
 function villageState(save,hour=new Date().getHours()){
  const phase=dayPhase(hour),i=phase==='morning'?0:phase==='afternoon'?1:2;
  const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity,x};});
- return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,restored:errandState(save,p.errand).done,people:people.filter(r=>r.place===p.id)}))};
+ return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,restored:errandState(save,p.errand).done,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id)}))};
 }
 
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -1097,7 +1143,7 @@ function claimPostcard(){
 }
 
 function storyCover(){
-  const solved=Object.keys(save.storySolved||{}).length,total=storyCatalog().length;
+  const solved=storyCatalog().filter(e=>save.storySolved?.[e.id]).length,total=storyCatalog().length;
   const next=storyCatalog().find(e=>!save.storySolved?.[e.id])||storyCatalog()[0];
   return `<section class="story-cover"><div class="story-cover-art">${placeArt('Café Bellota',true)}<div class="cover-stamp">CAPÍTULOS</div></div><div class="story-cover-info"><div class="eyebrow">MODO HISTORIA</div><h2>La feria de invierno</h2><p>Tres misterios conectados y cinco vecinos que conocerás de verdad.</p><div class="story-progress"><span>${solved}/${total} capítulos</span><div><i style="width:${solved/total*100}%"></i></div></div><button class="btn" data-route="story">${solved===total?'Volver al relato':solved?'Continuar historia':'Comenzar historia'}</button></div></section>`;
 }
@@ -1109,10 +1155,22 @@ function startStory(id){
   if(!storyUnlocked(save,id)){showToast('Resuelve primero el capítulo anterior.');return;}
   const c=generateStoryCase(id);if(c)startCase(c,!!save.storySolved?.[id]);
 }
+function railwayArt(){
+ return `<svg class="railway-art" viewBox="0 0 640 265" role="img" aria-label="Estación de Bramblewick y un tren de vapor junto al andén"><defs><linearGradient id="railsky" x2="0" y2="1"><stop stop-color="#6e8b94"/><stop offset="1" stop-color="#d5c9ab"/></linearGradient></defs><rect width="640" height="265" fill="url(#railsky)"/><circle cx="509" cy="49" r="29" fill="#f3d89b"/><path d="M0 121Q114 44 227 113Q373 46 640 110V265H0Z" fill="#8ca995"/><path d="M0 139Q202 93 365 138T640 125V265H0Z" fill="#5f806c"/><path d="M0 170H640V265H0Z" fill="#bba787"/> <g stroke="#6f5b41" stroke-width="2.5"><rect x="30" y="81" width="270" height="103" fill="#d2bd99"/><path d="M14 82 164 28 315 82Z" fill="#5c776a"/><rect x="47" y="105" width="51" height="44" fill="#eacb87"/><path d="M72 105v44m-25-22h51" stroke="#8d704b"/><rect x="234" y="105" width="48" height="44" fill="#eacb87"/><path d="M258 105v44m-24-22h48" stroke="#8d704b"/><rect x="144" y="117" width="43" height="67" fill="#6b8273"/><path d="M92 80h145v24H92Z" fill="#44675c"/><text x="164" y="96" text-anchor="middle" fill="#f5e1b4" stroke="none" font-family="Georgia" font-size="15" font-weight="bold">BRAMBLEWICK</text><path d="M21 184h306v8H21z" fill="#e1c89d"/></g><g stroke="#6b6152" stroke-width="3"><path d="M0 224h640M0 245h640" fill="none"/>${Array.from({length:15},(_,i)=>`<path d="M${14+i*46} 217v36" stroke="#8b7557" stroke-width="5"/>`).join('')}</g><g transform="translate(347 110)" stroke="#384c46" stroke-width="3"><rect x="0" y="74" width="265" height="11" fill="#4a5149"/><rect x="100" y="12" width="67" height="62" rx="3" fill="#547668"/><path d="M91 13h87L170 2h-72Z" fill="#384e46"/><rect x="117" y="25" width="34" height="31" rx="3" fill="#e5c78b"/><rect x="15" y="36" width="89" height="37" rx="15" fill="#617b6b"/><path d="M26 37V14h18v23M19 14h32V9H19Z" fill="#394c46"/><rect x="182" y="43" width="76" height="32" fill="#94704f"/><path d="M175 42h91v8h-91Z" fill="#655640"/><g fill="#4a5048" stroke="#293b34"><circle cx="38" cy="87" r="15"/><circle cx="81" cy="87" r="18"/><circle cx="136" cy="87" r="17"/><circle cx="207" cy="87" r="12"/><circle cx="239" cy="87" r="12"/></g><path d="M38 87h98" stroke="#b09b75" stroke-width="5"/><path d="M0 73 17 63v18H0Z" fill="#b78357"/></g><g fill="#eee7d6" opacity=".8"><ellipse cx="371" cy="108" rx="15" ry="7"/><ellipse cx="390" cy="92" rx="26" ry="10"/><ellipse cx="422" cy="80" rx="33" ry="12"/><ellipse cx="469" cy="70" rx="39" ry="13"/></g><g fill="#d9c69d" stroke="#987d55" stroke-width="2"><rect x="303" y="143" width="32" height="25"/><rect x="329" y="159" width="27" height="19"/></g></svg>`;
+}
+function railCover(){
+ const eps=storyCatalog('rail'),done=eps.filter(e=>save.storySolved?.[e.id]).length;
+ return `<section class="story-cover rail-cover"><div class="story-cover-art">${railwayArt()}<div class="cover-stamp">TEMPORADA 2</div></div><div class="story-cover-info"><div class="eyebrow">MODO HISTORIA</div><h2>El último tren de Bramblewick</h2><p>Dos misterios en la estación y una reapertura que depende de ti.</p><div class="story-progress"><span>${done}/${eps.length} capítulos</span><div><i style="width:${done/eps.length*100}%"></i></div></div><button class="btn" data-route="rail">${done===eps.length?'Volver al relato':done?'Continuar historia':'Comenzar historia'}</button></div></section>`;
+}
+function renderRail(){
+ const eps=storyCatalog('rail'),done=eps.filter(e=>save.storySolved?.[e.id]).length;
+ view.innerHTML=`<section class="story-hero rail-hero">${railwayArt()}<div><div class="eyebrow">CRÓNICAS DE BRAMBLEWICK · TEMPORADA 2</div><h1>El último tren de Bramblewick</h1><p>El viejo andén vuelve a abrir. Una exposición y una lista de asistentes esconden dos pequeños misterios.</p><p class="story-progress-line">${done}/${eps.length} capítulos resueltos · historia independiente</p></div></section><div class="chapter-track">${eps.map(e=>{const open=storyUnlocked(save,e.id),complete=!!save.storySolved?.[e.id];return `<article class="chapter-card ${complete?'complete':open?'available':'locked'}"><div class="chapter-art">${railwayArt()}<span>CAPÍTULO ${e.number}</span></div><div class="chapter-body"><small>${complete?'EXPEDIENTE CERRADO':open?'DISPONIBLE':'PENDIENTE DE DESBLOQUEAR'}</small><h2>${open?esc(e.title):'Un asunto pendiente'}</h2><p>${open?esc(e.intro):'Resuelve el primer expediente para continuar la reapertura.'}</p><button class="btn ${complete?'secondary':''}" data-action="start-story" data-id="${e.id}" ${open?'':'disabled'}>${complete?'Volver a jugar':open?'Investigar':'Capítulo bloqueado'}</button></div></article>`;}).join('')}</div>${railFinished(save)?`<section class="rail-memento"><div class="eyebrow">ESTACIÓN REABIERTA</div>${railwayArt()}<h2>Un recuerdo del andén</h2><p>La lista ya está corregida y han vuelto las visitas. El plano recuperado está en el archivo y el programa de la reapertura en correos.</p><button class="btn" data-route="village">Visitar el pueblo</button></section>`:''}<button class="btn ghost" data-route="home">Volver a la agencia</button>`;
+}
+
 function storyEnding(c){
   if(!c.storyId)return '';
-  const next=storyCatalog().find(e=>e.number===c.storyNumber+1);
-  return `<section class="chapter-ending"><div class="eyebrow">FIN DEL CAPÍTULO ${c.storyNumber}</div><div class="ending-art">${c.storyId==='ribbon'?festivalArt():placeArt(c.scene,true)}</div><h3>${next?'Una cosa lleva a otra':'Una feria para recordar'}</h3><p>${esc(c.ending)}</p><button class="btn" data-route="story">${next?'Ver siguiente capítulo':'Abrir álbum de la feria'}</button></section>`;
+  const rail=c.storyCampaign==='rail',next=storyCatalog(rail?'rail':'festival').find(e=>e.number===c.storyNumber+1);
+  return `<section class="chapter-ending"><div class="eyebrow">FIN DEL CAPÍTULO ${c.storyNumber}</div><div class="ending-art">${rail?railwayArt():c.storyId==='ribbon'?festivalArt():placeArt(c.scene,true)}</div><h3>${next?'Una cosa lleva a otra':rail?'El andén vuelve a abrir':'Una feria para recordar'}</h3><p>${esc(c.ending)}</p><button class="btn" data-route="${rail?'rail':'story'}">${next?'Ver siguiente capítulo':rail?'Ver recuerdo del andén':'Abrir álbum de la feria'}</button></section>`;
 }
 
 let selectedErrand='';
@@ -1170,12 +1228,12 @@ function villageInterior(p){
  garden:'<g fill="#c5dacf" stroke="#789587" stroke-width="5"><path d="M15 15h610v136H15Z"/><path d="M120 15v136M240 15v136M360 15v136M480 15v136M15 81h610" fill="none"/></g>'+desk(17,188,190)+desk(424,188,195)+[51,115,176,470,531,584].map((x,i)=>plant(x,174,i%2?.72:.88)).join('')+(p.restored?'<g fill="#d2bd84" stroke="#9c8154"><rect x="253" y="220" width="133" height="28"/><path d="M270 220v-15m25 15v-22m27 22v-13m26 13v-19m20 19v-15" stroke="#668f62" stroke-width="5"/></g>':'<path d="M259 238h120" stroke="#a9b28a" stroke-width="3" stroke-dasharray="6 8"/>'),
  clock:shelves(445,24)+windowArt(243,28)+desk(24,184,240)+clock(80,45,24)+clock(140,67,32)+clock(205,37,18)+(p.restored?'<rect x="68" y="164" width="80" height="14" rx="2" fill="#e5cdaa" stroke="#9f7d50"/>':clock(95,164,22))+'<path d="M164 166l32-5m-10-4 9 4-7 6M217 168l17-14" stroke="#6a6b63" stroke-width="4" stroke-linecap="round"/>'
  };
- return `<svg class="village-room-art" viewBox="0 0 640 315" role="img" aria-label="Interior ilustrado de ${esc(p.name)}"><rect width="640" height="199" fill="${p.id==='garden'?'#9eb4a3':'#d9c5a3'}"/><path d="M0 0h640v9H0ZM0 190h640v12H0Z" fill="#907452"/><rect y="202" width="640" height="113" fill="#a68a62"/><g stroke="#806b50" stroke-width="1.5" opacity=".7"><path d="M0 232h640M0 268h640M0 305h640M0 315l110-113M160 315l62-113M320 315v-113M480 315l-60-113M640 315l-110-113"/></g>${props[p.id]}<rect width="640" height="315" class="village-night-shade" fill="#354661" pointer-events="none"/></svg>`;
+ return `<svg class="village-room-art" viewBox="0 0 640 315" role="img" aria-label="Interior ilustrado de ${esc(p.name)}"><rect width="640" height="199" fill="${p.id==='garden'?'#9eb4a3':'#d9c5a3'}"/><path d="M0 0h640v9H0ZM0 190h640v12H0Z" fill="#907452"/><rect y="202" width="640" height="113" fill="#a68a62"/><g stroke="#806b50" stroke-width="1.5" opacity=".7"><path d="M0 232h640M0 268h640M0 305h640M0 315l110-113M160 315l62-113M320 315v-113M480 315l-60-113M640 315l-110-113"/></g>${props[p.id]}${p.railRestored?'<g transform="translate(397 31)"><rect width="52" height="78" fill="#96754d" stroke="#75553a" stroke-width="3"/><rect x="5" y="5" width="42" height="68" fill="#f3e2b9"/>'+(p.id==='archive'?'<path d="M10 15l9 15 18-11m-27 30 18-10 14 12M26 8v62" stroke="#81977b" stroke-width="2" fill="none"/><circle cx="35" cy="48" r="5" fill="#b07c4a"/>':'<path d="M11 16h30m-30 9h30m-30 9h22m-22 9h28m-28 9h25m-25 9h30" stroke="#a98859" stroke-width="2"/><circle cx="35" cy="62" r="6" fill="#5d8065"/>')+'</g>':''}<rect width="640" height="315" class="village-night-shade" fill="#354661" pointer-events="none"/></svg>`;
 }
 function renderVillage(){
  const state=villageState(save);shownVillagePhase=state.phase;const p=state.places.find(x=>x.id===villagePlace),phaseLabel={morning:'Mañana',afternoon:'Tarde',night:'Noche'}[state.phase];
- if(!p){view.innerHTML=`<section class="village-title"><div class="eyebrow">PASEO LIBRE · ${phaseLabel}</div><h1>Las calles de Bramblewick</h1><p>Toca un edificio para entrar. Las rutinas son las de hoy, no forman parte de tu expediente.</p></section><div class="village-map">${villageMapArt()}${[...state.places,{id:'office',short:'Despacho',people:[]}].map(x=>{const [left,top]=villagePositions[x.id];return `<button class="village-building" style="left:${left}%;top:${top}%" ${x.id==='office'?'data-route="office"':'data-action="village-enter" data-id="'+x.id+'"'} aria-label="Entrar en ${esc(x.name||x.short)}">${villageFacade(x)}<strong>${esc(x.short)}</strong>${x.people.length?`<span class="village-occupants">${x.people.length}</span>`:''}</button>`;}).join('')}</div><div class="section-title"><h2>¿Dónde están los vecinos?</h2><p>${phaseLabel}</p></div><div class="village-routines">${state.people.map(r=>`<button data-action="village-enter" data-id="${r.place}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(state.places.find(p=>p.id===r.place).short)} · ${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`;return;}
- view.innerHTML=`<button class="btn ghost" data-action="village-back">‹ Volver a las calles</button><section class="village-title"><div class="eyebrow">${phaseLabel} · PASEO LIBRE</div><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p></section><div class="village-scene">${villageInterior(p)}${p.people.map(r=>`<button class="village-person" style="left:${r.x}%" data-action="resident-visit" data-id="${esc(r.key)}" aria-label="Hablar con ${esc(r.name)}">${villageSprite(r)}<strong>${esc(r.name.split(' ')[0])}</strong></button>`).join('')}</div>${p.restored?`<aside class="village-restored"><span>✓</span><p>${esc(p.changed)}</p></aside>`:''}<div class="section-title"><h2>En este momento</h2><p>${p.people.length} vecino${p.people.length===1?'':'s'}</p></div>${p.people.length?`<div class="village-routines">${p.people.map(r=>`<button data-action="resident-visit" data-id="${esc(r.key)}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`:'<p class="village-empty">El local está tranquilo. Puedes visitar a sus habitantes en el paseo o consultar sus encargos sin esperar.</p>'}<button class="commission-cover" data-action="village-errand" data-id="${p.errand}"><span class="commission-cover-art">${errandArt(ERRANDS.find(e=>e.id===p.errand))}</span><span><small>ENCARGO DEL PUEBLO</small><strong>${esc(ERRANDS.find(e=>e.id===p.errand).title)}</strong><em>${p.restored?'Resuelto · vuelve a consultarlo':'Continuar la investigación'}</em></span><i>›</i></button>`;
+ if(!p){view.innerHTML=`<section class="village-title"><div class="eyebrow">PASEO LIBRE · ${phaseLabel}</div><h1>Las calles de Bramblewick</h1><p>Toca un edificio para entrar. Las rutinas son las de hoy, no forman parte de tu expediente.</p></section><div class="village-map">${villageMapArt()}${[...state.places,{id:'office',short:'Despacho',people:[]}].map(x=>{const [left,top]=villagePositions[x.id];return `<button class="village-building" style="left:${left}%;top:${top}%" ${x.id==='office'?'data-route="office"':'data-action="village-enter" data-id="'+x.id+'"'} aria-label="Entrar en ${esc(x.name||x.short)}">${villageFacade(x)}<strong>${esc(x.short)}</strong>${x.people.length?`<span class="village-occupants">${x.people.length}</span>`:''}</button>`;}).join('')}</div><div class="village-rail-link">${railCover()}</div><div class="section-title"><h2>¿Dónde están los vecinos?</h2><p>${phaseLabel}</p></div><div class="village-routines">${state.people.map(r=>`<button data-action="village-enter" data-id="${r.place}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(state.places.find(p=>p.id===r.place).short)} · ${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`;return;}
+ view.innerHTML=`<button class="btn ghost" data-action="village-back">‹ Volver a las calles</button><section class="village-title"><div class="eyebrow">${phaseLabel} · PASEO LIBRE</div><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p></section><div class="village-scene">${villageInterior(p)}${p.people.map(r=>`<button class="village-person" style="left:${r.x}%" data-action="resident-visit" data-id="${esc(r.key)}" aria-label="Hablar con ${esc(r.name)}">${villageSprite(r)}<strong>${esc(r.name.split(' ')[0])}</strong></button>`).join('')}</div>${p.restored?`<aside class="village-restored"><span>✓</span><p>${esc(p.changed)}</p></aside>`:''}${p.railRestored?'<aside class="village-restored rail-restored"><span>✓</span><p>'+(p.id==='archive'?'El plano histórico está en su nuevo marco.':'El programa de la reapertura ya está expuesto.')+'</p></aside>':''}<div class="section-title"><h2>En este momento</h2><p>${p.people.length} vecino${p.people.length===1?'':'s'}</p></div>${p.people.length?`<div class="village-routines">${p.people.map(r=>`<button data-action="resident-visit" data-id="${esc(r.key)}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`:'<p class="village-empty">El local está tranquilo. Puedes visitar a sus habitantes en el paseo o consultar sus encargos sin esperar.</p>'}<button class="commission-cover" data-action="village-errand" data-id="${p.errand}"><span class="commission-cover-art">${errandArt(ERRANDS.find(e=>e.id===p.errand))}</span><span><small>ENCARGO DEL PUEBLO</small><strong>${esc(ERRANDS.find(e=>e.id===p.errand).title)}</strong><em>${p.restored?'Resuelto · vuelve a consultarlo':'Continuar la investigación'}</em></span><i>›</i></button>`;
 }
 
 function renderHome() {
@@ -1197,6 +1255,7 @@ function renderHome() {
 
     ${villageCover()}
     ${storyCover()}
+    ${railCover()}
     ${errandCover()}
     <div class="neighborhood-home">${residentGuestCard()}<button class="btn ghost" data-route="residents">Abrir cuaderno del pueblo · ${residentRoster(save).length} caras</button></div>
     <div class="section-title"><h2>☕ Caso diario</h2><p>Se queda en tu archivo</p></div>
@@ -1245,7 +1304,7 @@ function renderCase() {
       <div class="file-tab">AGENCIA BRAMBLEWICK <span>${ac.solved?'CERRADO':'ABIERTO'}</span></div>
       <div class="eyebrow">${c.storyId?`Historia · capítulo ${c.storyNumber}`:c.isDaily?`Caso diario · ${esc(dateLabel(c.dateKey))}`:`Caso ${modeLabel(c.mode)}`} · ${esc(c.kind)}</div>
       <h1>${esc(c.title)}</h1>
-      <p>${esc(c.intro)} ${esc(c.stakes)}</p>${c.storyId?'<div class="story-brief"><span>'+portrait(c.suspects.find(s=>s.name==='Mabel Kettle')||c.suspects[0])+'</span><blockquote>'+esc(c.briefing)+'</blockquote></div>':''}
+      <p>${esc(c.intro)} ${esc(c.stakes)}</p>${c.storyId?'<div class="story-brief"><span>'+portrait(c.suspects.find(s=>s.name===(c.briefingPerson||'Mabel Kettle'))||c.suspects[0])+'</span><blockquote>'+esc(c.briefing)+'</blockquote></div>':''}
       <div class="case-summary">
         <div class="fact"><small>Lugar del incidente</small><strong>${esc(c.scene)}</strong></div>
         <div class="fact"><small>Momento clave</small><strong>${esc(c.crimeTime)}</strong></div>
@@ -1458,7 +1517,7 @@ function render() {
   updateAmbience();
   renderHud();
   $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village')&&b.dataset.route==='archive'))));
-  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory(); else if(route==='errands')renderErrands();else if(route==='village')renderVillage(); else renderHome();
+  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory();else if(route==='rail')renderRail(); else if(route==='errands')renderErrands();else if(route==='village')renderVillage(); else renderHome();
 }
 
 function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);effect('paper');persist();renderCase();}}
