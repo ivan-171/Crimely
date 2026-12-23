@@ -213,3 +213,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Selecciones, hora y notas persistentes por expediente. No hay cambios en las reglas, el generador ni la economía.
 - `route-board.test.mjs`: prueba los registros de 600 casos procedurales y cinco capítulos, selecciones, movimientos, guardado y rechazo de referencias inválidas.
 - Próxima fase: ampliar la variedad con un nuevo modo independiente de expedientes de deducción visual corta, reutilizando hechos comprobables y sin cambiar casos diarios históricos.
+
+## v3.0.0 — El misterio del periódico
+- Nuevo modo independiente de misterio breve diario, ilustrado como un periódico: paquetes, maletas o reservas. Cada edición tiene ocho fichas físicas y tres recortes con símbolos, colores y horarios (también pistas negativas y relativas).
+- Cada combinación de tres indicios tiene una solución única; cualquier subconjunto de dos deja exactamente dos posibilidades. El motor usa una semilla propia por fecha, sin alterar los expedientes grandes.
+- Puedes tachar y recuperar candidatos, conservar tu selección y tus indicios al salir, consultar cualquier fecha anterior o resolver la edición de hoy. No hay rachas ni pérdida de monedas por error. Cada fecha da 12 monedas una sola vez.
+- `newspaper.test.mjs`: 731 fechas, tres temas, los ocho subconjuntos de indicios, generación reproducible, guardado y recompensa única. Comparación adicional de 605 casos anteriores idénticos.
+- Próxima fase: ampliar las mecánicas de la gaceta con retos de estructura distinta (ordenación y reconstrucción espacial) y una colección visual de ediciones resueltas; que volver otro día aporte variedad real.

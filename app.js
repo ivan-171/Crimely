@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '2.9.0';
+const GAME_VERSION = '3.0.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -508,7 +508,8 @@ function defaultSave() {
     errands: {},
     discoveries: [],
     carillon: normalizeCarillon(null),
-    mosaic: normalizeMosaic(null)
+    mosaic: normalizeMosaic(null),
+    newspaper: {}
   };
 }
 
@@ -531,6 +532,7 @@ function normalizeSave(save) {
   merged.discoveries=normalizeDiscoveries(merged,save.discoveries);
   merged.carillon=normalizeCarillon(save.carillon);
   merged.mosaic=normalizeMosaic(save.mosaic);
+  merged.newspaper=normalizeNewspapers(save.newspaper);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -1125,6 +1127,50 @@ function routePinNote(ac,person,time,note){
  if(!ac||ac.solved)return false;const s=normalizeRouteBoard(ac),p=s.pins.find(p=>p.person===person&&p.time===time);if(!p)return false;p.note=String(note||'').slice(0,240);ac.routeBoard=s;return true;
 }
 
+// Independent daily short mysteries; their seed and save never enter the case generator.
+const PAPER_SYMBOLS=['sun','moon','leaf','star'];
+const PAPER_COLORS=['roja','verde','azul','dorada'];
+const PAPER_THEMES=[
+ {id:'post',title:'El envío equivocado',intro:'Arlo encontró ocho paquetes en el casillero equivocado. Tres registros pertenecen al envío que debe entregar.',object:'Paquete',source:['Etiqueta del remitente','Nota del cartero','Registro de llegada'],fields:['Sello','Cinta','Llegada'],ending:'Arlo recupera el envío correcto y vuelve a su ruta.'},
+ {id:'station',title:'La maleta sin dueño',intro:'Ocho maletas esperan en la estación. Elara recuperó tres detalles de la ficha de una viajera.',object:'Maleta',source:['Dibujo de la etiqueta','Descripción de la correa','Billete de llegada'],fields:['Etiqueta','Correa','Llegada'],ending:'La maleta vuelve a su dueña antes de que salga el tren.'},
+ {id:'cafe',title:'La reserva extraviada',intro:'Mabel perdió el nombre de una reserva. Conserva ocho fichas idénticas a primera vista y tres anotaciones de la mesa.',object:'Reserva',source:['Marca de la tarjeta','Apunte del mantel','Hora de reserva'],fields:['Marca','Mantel','Hora'],ending:'Mabel coloca la tarjeta correcta en la mesa y sirve el té.'}
+];
+function validPaperDate(date){if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;const d=new Date(date+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date;}
+function generateNewspaper(date){
+ if(!validPaperDate(date))return null;
+ const rng=mulberry32(hashString('bramblewick|newspaper-v1|'+date)),theme=pick(rng,PAPER_THEMES);
+ const symbols=sample(rng,PAPER_SYMBOLS,2),colors=sample(rng,PAPER_COLORS,2),h=8+Math.floor(rng()*10),m=pick(rng,[0,15,30]),times=[h*60+m,h*60+m+pick(rng,[15,30,45])].map(t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'));
+ const combos=symbols.flatMap(symbol=>colors.flatMap(color=>times.map(time=>({symbol,color,time}))));
+ const cards=shuffle(rng,combos).map((a,i)=>({id:String.fromCharCode(65+i),...a}));
+ const target=pick(rng,cards),otherColor=colors.find(x=>x!==target.color);
+ const negative=rng()>.45, timeRelative=rng()>.35;
+ const clues=[
+  {id:'stamp',key:'symbol',op:'eq',value:target.symbol,source:theme.source[0]},
+  {id:'ribbon',key:'color',op:negative?'neq':'eq',value:negative?otherColor:target.color,source:theme.source[1]},
+  {id:'time',key:'time',op:timeRelative?(target.time===times[0]?'before':'after'):'eq',value:timeRelative?times.find(t=>t!==target.time):target.time,source:theme.source[2]}
+ ];
+ return {date,theme:{...theme},cards,clues:shuffle(rng,clues),target:target.id};
+}
+function newspaperMatches(card,clues){return !!card&&clues.every(c=>c.op==='eq'?card[c.key]===c.value:c.op==='neq'?card[c.key]!==c.value:c.op==='before'?card[c.key]<c.value:c.op==='after'?card[c.key]>c.value:false);}
+function normalizePaperEntry(date,raw){
+ const game=generateNewspaper(date);if(!game)return null;
+ const ids=game.cards.map(c=>c.id),seen=Array.isArray(raw?.seen)?[...new Set(raw.seen.filter(x=>game.clues.some(c=>c.id===x)))]:[],excluded=Array.isArray(raw?.excluded)?[...new Set(raw.excluded.filter(x=>ids.includes(x)))]:[];
+ const chosen=ids.includes(raw?.chosen)?raw.chosen:null,solved=raw?.solved===true&&seen.length===game.clues.length&&chosen===game.target;
+ return {seen,excluded:excluded.filter(x=>x!==chosen),chosen,solved};
+}
+function normalizeNewspapers(raw){const result={};if(!raw||typeof raw!=='object')return result;for(const [date,value] of Object.entries(raw)){const entry=normalizePaperEntry(date,value);if(entry)result[date]=entry;}return result;}
+function newspaperState(save,date){return normalizePaperEntry(date,save.newspaper?.[date]);}
+function paperSet(save,date,state){if(!save.newspaper||typeof save.newspaper!=='object')save.newspaper={};save.newspaper[date]=state;}
+function paperEditable(save,date){const s=newspaperState(save,date);return validPaperDate(date)&&date<=dateKeyLocal()&&s&&!s.solved?s:null;}
+function readPaperClue(save,date,id){const s=paperEditable(save,date),g=generateNewspaper(date);if(!s||!g.clues.some(c=>c.id===id)||s.seen.includes(id))return false;s.seen.push(id);paperSet(save,date,s);return true;}
+function choosePaperCard(save,date,id){const s=paperEditable(save,date),g=generateNewspaper(date);if(!s||!g.cards.some(c=>c.id===id)||s.excluded.includes(id))return false;s.chosen=s.chosen===id?null:id;paperSet(save,date,s);return true;}
+function excludePaperCard(save,date,id){const s=paperEditable(save,date),g=generateNewspaper(date);if(!s||!g.cards.some(c=>c.id===id))return false;if(s.excluded.includes(id))s.excluded=s.excluded.filter(x=>x!==id);else{s.excluded.push(id);if(s.chosen===id)s.chosen=null;}paperSet(save,date,s);return true;}
+function solveNewspaper(save,date){
+ if(!validPaperDate(date)||date>dateKeyLocal())return 'invalid';const g=generateNewspaper(date),s=newspaperState(save,date);
+ if(s.solved)return 'done';if(s.seen.length!==3||!s.chosen)return 'incomplete';if(!newspaperMatches(g.cards.find(c=>c.id===s.chosen),g.clues))return 'incorrect';
+ s.solved=true;paperSet(save,date,s);save.coins+=12;return 'success';
+}
+
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const view = $('#view');
@@ -1227,8 +1273,8 @@ function renderHud() {
   hud.innerHTML=`<span class="hud-pill">🪙 ${save.coins}</span><span class="hud-pill">⭐ Nv. ${lv.level}</span><button class="hud-sound" data-action="audio-toggle" aria-label="${audioArmed&&save.settings.sound?'Silenciar audio':'Activar audio'}" aria-pressed="${audioArmed&&save.settings.sound}">${audioIcon()}</button>`;
 }
 function setRoute(next) {
-  route=next;mosaicSelected=null;mosaicHint='';if(next==='errands')selectedErrand='';if(next==='village')villagePlace='';
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon'||route==='mosaic')&&b.dataset.route==='archive'))));
+  route=next;mosaicSelected=null;mosaicHint='';if(next==='errands')selectedErrand='';if(next==='village')villagePlace='';if(next==='newspaper')paperDate=dateKeyLocal();
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon'||route==='mosaic'||route==='newspaper')&&b.dataset.route==='archive'))));
   render();
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1476,6 +1522,7 @@ function renderHome() {
       </div>
     </section>
 
+    ${newspaperCover()}
     ${villageCover()}
     ${storyCover()}
     ${railCover()}
@@ -1703,7 +1750,7 @@ function renderResult(ac){const c=ac.caseData;const methodClue=c.clues.find(x=>x
 function renderArchive() {
   const keys=dailyArchiveKeys(archiveDays);
   const today=dateKeyLocal();
-  view.innerHTML=`<div class="section-title"><h2>🗂️ Archivo diario</h2><p>Ningún caso caduca</p></div><div class="btn-row archive-neighbors"><button class="btn secondary" data-route="residents">Cuaderno de vecinos</button></div><article class="card" style="margin-bottom:12px"><h3>Ir a una fecha</h3><p>Cada fecha tiene su propio expediente: volver al mismo día abre el mismo caso.</p><div class="btn-row"><input id="archive-date" type="date" max="${today}" value="${today}" style="border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--card);color:var(--ink)"><button class="btn secondary" data-action="open-archive-date">Abrir fecha</button></div></article><div class="archive-controls"><p class="small">Expedientes recientes</p><select id="archive-range"><option value="30" ${archiveDays===30?'selected':''}>30 días</option><option value="90" ${archiveDays===90?'selected':''}>90 días</option><option value="365" ${archiveDays===365?'selected':''}>365 días</option></select></div><div class="archive-list">${keys.map(key=>{const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key});const done=!!save.dailySolved[key];return `<article class="archive-item"><span class="status-dot ${done?'done':''}"></span><div class="left" style="flex:1"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)} ${done?'· resuelto':''}</small></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}">${done?'Repetir':'Abrir'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="section-title"><h2>🗂️ Archivo diario</h2><p>Ningún caso caduca</p></div>${newspaperCover()}<div class="btn-row archive-neighbors"><button class="btn secondary" data-route="residents">Cuaderno de vecinos</button></div><article class="card" style="margin-bottom:12px"><h3>Ir a una fecha</h3><p>Cada fecha tiene su propio expediente: volver al mismo día abre el mismo caso.</p><div class="btn-row"><input id="archive-date" type="date" max="${today}" value="${today}" style="border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--card);color:var(--ink)"><button class="btn secondary" data-action="open-archive-date">Abrir fecha</button></div></article><div class="archive-controls"><p class="small">Expedientes recientes</p><select id="archive-range"><option value="30" ${archiveDays===30?'selected':''}>30 días</option><option value="90" ${archiveDays===90?'selected':''}>90 días</option><option value="365" ${archiveDays===365?'selected':''}>365 días</option></select></div><div class="archive-list">${keys.map(key=>{const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key});const done=!!save.dailySolved[key];return `<article class="archive-item"><span class="status-dot ${done?'done':''}"></span><div class="left" style="flex:1"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)} ${done?'· resuelto':''}</small></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}">${done?'Repetir':'Abrir'}</button></article>`;}).join('')}</div>`;
 }
 
 const decorArt={
@@ -1759,8 +1806,8 @@ function renderStats() {
 function render() {
   updateAmbience();
   renderHud();
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon'||route==='mosaic')&&b.dataset.route==='archive'))));
-  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory();else if(route==='rail')renderRail(); else if(route==='errands')renderErrands();else if(route==='village')renderVillage();else if(route==='discoveries')renderDiscoveries();else if(route==='carillon')renderCarillon();else if(route==='mosaic')renderMosaic(); else renderHome();
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon'||route==='mosaic'||route==='newspaper')&&b.dataset.route==='archive'))));
+  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory();else if(route==='rail')renderRail(); else if(route==='errands')renderErrands();else if(route==='village')renderVillage();else if(route==='discoveries')renderDiscoveries();else if(route==='carillon')renderCarillon();else if(route==='mosaic')renderMosaic();else if(route==='newspaper')renderNewspaper(); else renderHome();
 }
 
 function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);effect('paper');persist();renderCase();}}
@@ -1810,6 +1857,13 @@ document.addEventListener('click',e=>{
   if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();return;}
   const a=btn.dataset.action;
   if(a==='audio-toggle'){if(audioArmed&&save.settings.sound)silenceAudio();else enableAudio();}
+  else if(a==='paper-date'){const date=$('#paper-date')?.value;if(validPaperDate(date)&&date<=dateKeyLocal()){paperDate=date;renderNewspaper();}else showToast('Elige una fecha válida de hoy o anterior.');}
+  else if(a==='paper-prev'||a==='paper-next'){const d=new Date(paperDate+'T12:00:00');d.setDate(d.getDate()+(a==='paper-prev'?-1:1));const date=dateKeyLocal(d);if(validPaperDate(date)&&date<=dateKeyLocal()){paperDate=date;renderNewspaper();}}
+  else if(a==='paper-today'){paperDate=dateKeyLocal();renderNewspaper();}
+  else if(a==='paper-clue'){if(readPaperClue(save,paperDate,btn.dataset.id)){persist();effect('paper');renderNewspaper();}}
+  else if(a==='paper-card'){if(choosePaperCard(save,paperDate,btn.dataset.id)){persist();effect('note');renderNewspaper();}}
+  else if(a==='paper-exclude'){if(excludePaperCard(save,paperDate,btn.dataset.id)){persist();renderNewspaper();}}
+  else if(a==='paper-submit'){const r=solveNewspaper(save,paperDate);if(r==='success'){persist();effect('closed');renderNewspaper();showToast('Misterio resuelto.');}else if(r==='incorrect')showToast('No encaja con los tres registros. Revisa tus pistas.');}
   else if(a==='mosaic-start'){if(beginMosaic(save)){persist();renderMosaic();}}
   else if(a==='mosaic-find'){const id=btn.dataset.id;if(findMosaic(save,id)){mosaicHint='';effect('paper');persist();renderMosaic();}else showToast('No es una de las cuatro placas.');}
   else if(a==='mosaic-hint'){const s=normalizeMosaic(save.mosaic);mosaicHint=MOSAIC_TARGETS.find(x=>!s.found.includes(x))||'';renderMosaic();}
@@ -1944,6 +1998,31 @@ function openObservation(id,focused=''){
  if(ac.revealed.includes(id)){inspectClue(id);return;}if(ac.solved)return;
  const i=ac.caseData.clues.indexOf(cl),fields=observationFields(cl),seen=normalizeObservations(ac)[id]||[],ready=observationReady(ac,id);
  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal observation-modal" role="dialog" aria-modal="true" aria-label="Examinar sobre ${i+1} con lupa"><div class="modal-title-row"><div><div class="eyebrow">MESA DE OBSERVACIÓN · SOBRE ${i+1}</div><h2>Los detalles importan</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><p class="observation-intro">Acerca la lupa a cada pieza del informe. Los fragmentos conservan las palabras exactas de la prueba.</p><div class="observation-workbench"><div class="observation-number">EXP. ${String(i+1).padStart(2,'0')} · ${seen.length}/${fields.length}</div><div class="observation-pieces">${fields.map((f,j)=>{const done=seen.includes(f.id);return `<button class="observation-piece ${done?'observed':''} ${focused===f.id?'lens-active':''}" data-action="observation-field" data-id="${esc(id)}" data-field="${esc(f.id)}" aria-label="${done?'Examinado: '+esc(f.value):f.kind==='source'?'Examinar sello de la fuente':'Enfocar detalle '+(j+1)}" ${done?'disabled':''}><span class="observation-figure">${observationArt(f,done)}${done?'':'<span class="lens-glass">'+lensIcon()+'</span>'}</span><small>${f.kind==='source'?'SELLO DE PROCEDENCIA':'DETALLE '+(j+1)}</small><strong>${done?esc(f.value):'Por enfocar'}</strong></button>`;}).join('')}</div><div class="observation-meter"><span style="width:${100*seen.length/fields.length}%"></span></div></div><p class="small">Los dibujos son esquemáticos; sólo las palabras del informe constituyen prueba. Un extracto aislado puede perder contexto.</p><button class="btn" data-action="observation-file" data-id="${esc(id)}" ${ready?'':'disabled'}>Archivar el informe completo</button><button class="btn ghost" data-action="observation-read" data-id="${esc(id)}">Leer informe directamente</button></div></div>`;
+}
+
+let paperDate=dateKeyLocal();
+const PAPER_COL={roja:'#b46552',verde:'#6e8970',azul:'#668ba7',dorada:'#c5a354'},PAPER_SYM={sun:'Sol',moon:'Luna',leaf:'Hoja',star:'Estrella'};
+function newspaperArt(){return '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M12 9h80v67H12Z" fill="#b9a17a" stroke="#7d6648" stroke-width="2"/><rect x="20" y="5" width="91" height="74" transform="rotate(-5 66 44)" fill="#f3e5be" stroke="#88724f" stroke-width="2"/><g transform="rotate(-5 66 44)" stroke="#a08b65" stroke-width="2"><path d="M29 15h73M29 26h73M29 37h30m-30 8h30m-30 8h30m-30 8h30M66 62h36m-36 8h36"/><rect x="66" y="33" width="36" height="23" fill="#8ca38a"/><path d="M69 51l14-12 17 12" fill="#d9c5a0"/><path d="M30 19h70" stroke="#596c5c" stroke-width="4"/></g></svg>';}
+function newspaperCover(){const today=dateKeyLocal(),g=generateNewspaper(today),s=newspaperState(save,today);return `<button class="paper-cover" data-route="newspaper"><span>${newspaperArt()}</span><div><small>GACETA DE BRAMBLEWICK · ${s.solved?'RESUELTO':'EDICIÓN DE HOY'}</small><strong>El misterio del periódico</strong><em>${esc(g.theme.title)} · 3 indicios · 8 fichas</em></div><i>›</i></button>`;}
+function paperCardArt(theme,card){
+ const col=PAPER_COL[card.color],sym=carillonSymbol(card.symbol,70,42,.90);
+ const shape=theme.id==='post'? `<path d="M18 28l52-18 52 18v53L70 96 18 80Z" fill="#caa16b" stroke="#80633e" stroke-width="2"/><path d="M18 28l52 16 52-16M70 44v52" stroke="#97764b" fill="none" stroke-width="2"/><path d="M57 15l16-5 1 32v53l-12-3V41L18 28l15-5 37 12" fill="${col}" stroke="#66553d" stroke-width="1"/><rect x="51" y="30" width="38" height="28" fill="#ece0bb" stroke="#8f7752"/>`:theme.id==='station'?`<rect x="16" y="28" width="108" height="60" rx="8" fill="#ae8758" stroke="#654b35" stroke-width="3"/><path d="M51 27v-10q19-15 38 0v10" stroke="#735638" fill="none" stroke-width="7"/><path d="M37 29v59m67-59v59" stroke="${col}" stroke-width="10"/><path d="M17 40h107M17 77h107" stroke="#d3b080" stroke-width="2"/><rect x="51" y="30" width="38" height="28" fill="#ece0bb" stroke="#8f7752"/>`:`<ellipse cx="70" cy="61" rx="58" ry="30" fill="#9d8059" stroke="#7a6244" stroke-width="2"/><ellipse cx="70" cy="56" rx="54" ry="27" fill="${col}" stroke="#78694c" stroke-width="2"/><path d="M30 56h80M70 30v52" stroke="#f4e3b2" stroke-opacity=".42" stroke-width="2"/><ellipse cx="96" cy="56" rx="13" ry="11" fill="#f6e5ba" stroke="#947f54"/><path d="M109 54q8 0 5 5h-5" fill="none" stroke="#947f54" stroke-width="2"/><rect x="51" y="30" width="38" height="28" fill="#ece0bb" stroke="#8f7752"/>`;
+ return `<svg viewBox="0 0 140 104" aria-hidden="true"><ellipse cx="70" cy="92" rx="60" ry="8" fill="#5b452c" opacity=".17"/>${shape}${sym}</svg>`;
+}
+function paperColorLabel(theme,colour){return theme.id==='cafe'?({roja:'rojo',dorada:'dorado'}[colour]||colour):colour;}
+function paperClueText(g,c){
+ if(c.key==='symbol')return g.theme.fields[0]+': '+PAPER_SYM[c.value]+'.';
+ if(c.key==='color')return g.theme.fields[1]+': '+(c.op==='neq'?'no es ':'es ')+paperColorLabel(g.theme,c.value)+'.';
+ return g.theme.fields[2]+': '+(c.op==='before'?'antes de ':c.op==='after'?'después de ':'a las ')+c.value+'.';
+}
+function paperClueArt(c){
+ if(c.key==='symbol')return `<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="19" y="11" width="82" height="58" fill="#ead6a8" stroke="#a58a56" stroke-width="2"/>${carillonSymbol(c.value,60,40,1.45)}</svg>`;
+ if(c.key==='color')return `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M16 21q44 35 88 0v37Q60 23 16 58Z" fill="${PAPER_COL[c.value]}" stroke="#77593f" stroke-width="2"/>${c.op==='neq'?'<circle cx="60" cy="40" r="30" fill="none" stroke="#8c4639" stroke-width="5"/><path d="M39 19 81 61" stroke="#8c4639" stroke-width="5"/>':''}</svg>`;
+ return clockEvidence(c.value);
+}
+function renderNewspaper(){
+ const g=generateNewspaper(paperDate),s=newspaperState(save,paperDate),today=dateKeyLocal(),solvedCount=Object.values(save.newspaper||{}).filter(x=>x.solved).length;
+ view.innerHTML=`<section class="gazette"><header class="gazette-mast"><div class="gazette-top"><small>EDICIÓN LOCAL</small><span>${esc(dateLabel(paperDate))}</span></div><h1>La Gaceta</h1><p>DE BRAMBLEWICK · MISTERIOS COTIDIANOS</p><div class="gazette-date"><button data-action="paper-prev" aria-label="Edición anterior">‹</button><input id="paper-date" type="date" max="${today}" value="${paperDate}" aria-label="Fecha del periódico"><button data-action="paper-date" aria-label="Abrir fecha elegida">Abrir</button><button data-action="paper-next" aria-label="Edición siguiente" ${paperDate===today?'disabled':''}>›</button></div><div class="gazette-progress"><span>${solvedCount} ediciones resueltas</span>${paperDate===today?'HOY':'<button data-action="paper-today">Volver a hoy</button>'}</div></header><article class="gazette-story"><div class="eyebrow">MISTERIO DE LA EDICIÓN</div><h2>${esc(g.theme.title)}</h2><p>${esc(g.theme.intro)} ${s.solved?esc(g.theme.ending):'Lee las tres pistas, tacha lo que no encaja y elige una ficha.'}</p>${s.solved?'<div class="gazette-stamp">RESUELTO · +12 MONEDAS UNA SOLA VEZ</div>':''}</article><section class="gazette-clues"><h3>Tres recortes <span>${s.seen.length}/3</span></h3><div class="gazette-clue-grid">${g.clues.map((c,i)=>{const seen=s.seen.includes(c.id);return `<button class="gazette-clipping ${seen?'opened':''}" data-action="paper-clue" data-id="${c.id}" aria-label="${seen?esc(paperClueText(g,c)):'Leer recorte '+(i+1)}" ${seen||s.solved?'disabled':''}>${seen?paperClueArt(c):'<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="24" y="8" width="72" height="64" fill="#e1cea3" stroke="#a68a60" stroke-width="2"/><path d="M35 21h50m-50 13h44m-44 13h50m-50 13h36" stroke="#ad9368" stroke-width="3"/><circle cx="88" cy="60" r="11" fill="#a56450"/></svg>'}<small>${seen?esc(c.source):'RECORTE '+(i+1)}</small><strong>${seen?esc(paperClueText(g,c)):'Abrir y leer'}</strong></button>`;}).join('')}</div></section><section class="gazette-candidates"><h3>Las ocho fichas</h3><p>Selecciona una. Usa la X para tachar o recuperar las que descartes.</p><div class="gazette-grid">${g.cards.map(c=>{const out=s.excluded.includes(c.id),picked=s.chosen===c.id;return `<article class="gazette-card ${out?'excluded':''} ${picked?'picked':''}"><button class="gazette-pick" data-action="paper-card" data-id="${c.id}" aria-pressed="${picked}" aria-label="${esc(g.theme.object)} ${c.id}, ${PAPER_SYM[c.symbol]}, ${paperColorLabel(g.theme,c.color)}, ${c.time}" ${out||s.solved?'disabled':''}><span class="gazette-letter">${c.id}</span>${paperCardArt(g.theme,c)}<strong>${PAPER_SYM[c.symbol]} · ${paperColorLabel(g.theme,c.color)}</strong><small>${c.time}</small></button><button data-action="paper-exclude" data-id="${c.id}" aria-pressed="${out}" aria-label="${out?'Recuperar':'Tachar'} ficha ${c.id}" class="gazette-exclude" ${s.solved?'disabled':''}>${out?'↶ Recuperar':'× Tachar'}</button></article>`;}).join('')}</div></section>${s.solved?`<div class="gazette-result"><strong>Ficha ${s.chosen} confirmada.</strong><p>${esc(g.theme.ending)} Esta edición queda guardada en tu archivo.</p></div>`:`<button class="btn gazette-submit" data-action="paper-submit" ${s.seen.length!==3||!s.chosen?'disabled':''}>Comprobar ${s.chosen?'ficha '+s.chosen:'mi elección'}</button><p class="small">Sin penalizaciones ni rachas. Los casos grandes no se modifican.</p>`}</section><button class="btn ghost" data-route="home">Volver a la agencia</button>`;
 }
 
 render();

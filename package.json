@@ -1,11 +1,11 @@
 {
   "name": "bramblewick-mysteries",
-  "version": "2.9.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests.mjs && node residents.test.mjs && node board.test.mjs && node story.test.mjs && node festival.test.mjs && node ambience.test.mjs && node errands.test.mjs && node village.test.mjs && node rail.test.mjs && node compare.test.mjs && node discoveries.test.mjs && node carillon.test.mjs && node mosaic.test.mjs && node observations.test.mjs && node route-board.test.mjs && node smoke-ui.mjs && node smoke-bundle.mjs",
+    "test": "node tests.mjs && node residents.test.mjs && node board.test.mjs && node story.test.mjs && node festival.test.mjs && node ambience.test.mjs && node errands.test.mjs && node village.test.mjs && node rail.test.mjs && node compare.test.mjs && node discoveries.test.mjs && node carillon.test.mjs && node mosaic.test.mjs && node observations.test.mjs && node route-board.test.mjs && node newspaper.test.mjs && node smoke-ui.mjs && node smoke-bundle.mjs",
     "serve": "python3 -m http.server 8080"
   }
 }

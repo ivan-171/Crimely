@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.9.0';
+export const GAME_VERSION = '3.0.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -507,7 +507,8 @@ export function defaultSave() {
     errands: {},
     discoveries: [],
     carillon: normalizeCarillon(null),
-    mosaic: normalizeMosaic(null)
+    mosaic: normalizeMosaic(null),
+    newspaper: {}
   };
 }
 
@@ -530,6 +531,7 @@ export function normalizeSave(save) {
   merged.discoveries=normalizeDiscoveries(merged,save.discoveries);
   merged.carillon=normalizeCarillon(save.carillon);
   merged.mosaic=normalizeMosaic(save.mosaic);
+  merged.newspaper=normalizeNewspapers(save.newspaper);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -1122,4 +1124,48 @@ export function toggleRoutePin(ac,person,time){
 }
 export function routePinNote(ac,person,time,note){
  if(!ac||ac.solved)return false;const s=normalizeRouteBoard(ac),p=s.pins.find(p=>p.person===person&&p.time===time);if(!p)return false;p.note=String(note||'').slice(0,240);ac.routeBoard=s;return true;
+}
+
+// Independent daily short mysteries; their seed and save never enter the case generator.
+export const PAPER_SYMBOLS=['sun','moon','leaf','star'];
+export const PAPER_COLORS=['roja','verde','azul','dorada'];
+const PAPER_THEMES=[
+ {id:'post',title:'El envío equivocado',intro:'Arlo encontró ocho paquetes en el casillero equivocado. Tres registros pertenecen al envío que debe entregar.',object:'Paquete',source:['Etiqueta del remitente','Nota del cartero','Registro de llegada'],fields:['Sello','Cinta','Llegada'],ending:'Arlo recupera el envío correcto y vuelve a su ruta.'},
+ {id:'station',title:'La maleta sin dueño',intro:'Ocho maletas esperan en la estación. Elara recuperó tres detalles de la ficha de una viajera.',object:'Maleta',source:['Dibujo de la etiqueta','Descripción de la correa','Billete de llegada'],fields:['Etiqueta','Correa','Llegada'],ending:'La maleta vuelve a su dueña antes de que salga el tren.'},
+ {id:'cafe',title:'La reserva extraviada',intro:'Mabel perdió el nombre de una reserva. Conserva ocho fichas idénticas a primera vista y tres anotaciones de la mesa.',object:'Reserva',source:['Marca de la tarjeta','Apunte del mantel','Hora de reserva'],fields:['Marca','Mantel','Hora'],ending:'Mabel coloca la tarjeta correcta en la mesa y sirve el té.'}
+];
+export function validPaperDate(date){if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;const d=new Date(date+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date;}
+export function generateNewspaper(date){
+ if(!validPaperDate(date))return null;
+ const rng=mulberry32(hashString('bramblewick|newspaper-v1|'+date)),theme=pick(rng,PAPER_THEMES);
+ const symbols=sample(rng,PAPER_SYMBOLS,2),colors=sample(rng,PAPER_COLORS,2),h=8+Math.floor(rng()*10),m=pick(rng,[0,15,30]),times=[h*60+m,h*60+m+pick(rng,[15,30,45])].map(t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'));
+ const combos=symbols.flatMap(symbol=>colors.flatMap(color=>times.map(time=>({symbol,color,time}))));
+ const cards=shuffle(rng,combos).map((a,i)=>({id:String.fromCharCode(65+i),...a}));
+ const target=pick(rng,cards),otherColor=colors.find(x=>x!==target.color);
+ const negative=rng()>.45, timeRelative=rng()>.35;
+ const clues=[
+  {id:'stamp',key:'symbol',op:'eq',value:target.symbol,source:theme.source[0]},
+  {id:'ribbon',key:'color',op:negative?'neq':'eq',value:negative?otherColor:target.color,source:theme.source[1]},
+  {id:'time',key:'time',op:timeRelative?(target.time===times[0]?'before':'after'):'eq',value:timeRelative?times.find(t=>t!==target.time):target.time,source:theme.source[2]}
+ ];
+ return {date,theme:{...theme},cards,clues:shuffle(rng,clues),target:target.id};
+}
+export function newspaperMatches(card,clues){return !!card&&clues.every(c=>c.op==='eq'?card[c.key]===c.value:c.op==='neq'?card[c.key]!==c.value:c.op==='before'?card[c.key]<c.value:c.op==='after'?card[c.key]>c.value:false);}
+export function normalizePaperEntry(date,raw){
+ const game=generateNewspaper(date);if(!game)return null;
+ const ids=game.cards.map(c=>c.id),seen=Array.isArray(raw?.seen)?[...new Set(raw.seen.filter(x=>game.clues.some(c=>c.id===x)))]:[],excluded=Array.isArray(raw?.excluded)?[...new Set(raw.excluded.filter(x=>ids.includes(x)))]:[];
+ const chosen=ids.includes(raw?.chosen)?raw.chosen:null,solved=raw?.solved===true&&seen.length===game.clues.length&&chosen===game.target;
+ return {seen,excluded:excluded.filter(x=>x!==chosen),chosen,solved};
+}
+export function normalizeNewspapers(raw){const result={};if(!raw||typeof raw!=='object')return result;for(const [date,value] of Object.entries(raw)){const entry=normalizePaperEntry(date,value);if(entry)result[date]=entry;}return result;}
+export function newspaperState(save,date){return normalizePaperEntry(date,save.newspaper?.[date]);}
+function paperSet(save,date,state){if(!save.newspaper||typeof save.newspaper!=='object')save.newspaper={};save.newspaper[date]=state;}
+function paperEditable(save,date){const s=newspaperState(save,date);return validPaperDate(date)&&date<=dateKeyLocal()&&s&&!s.solved?s:null;}
+export function readPaperClue(save,date,id){const s=paperEditable(save,date),g=generateNewspaper(date);if(!s||!g.clues.some(c=>c.id===id)||s.seen.includes(id))return false;s.seen.push(id);paperSet(save,date,s);return true;}
+export function choosePaperCard(save,date,id){const s=paperEditable(save,date),g=generateNewspaper(date);if(!s||!g.cards.some(c=>c.id===id)||s.excluded.includes(id))return false;s.chosen=s.chosen===id?null:id;paperSet(save,date,s);return true;}
+export function excludePaperCard(save,date,id){const s=paperEditable(save,date),g=generateNewspaper(date);if(!s||!g.cards.some(c=>c.id===id))return false;if(s.excluded.includes(id))s.excluded=s.excluded.filter(x=>x!==id);else{s.excluded.push(id);if(s.chosen===id)s.chosen=null;}paperSet(save,date,s);return true;}
+export function solveNewspaper(save,date){
+ if(!validPaperDate(date)||date>dateKeyLocal())return 'invalid';const g=generateNewspaper(date),s=newspaperState(save,date);
+ if(s.solved)return 'done';if(s.seen.length!==3||!s.chosen)return 'incomplete';if(!newspaperMatches(g.cards.find(c=>c.id===s.chosen),g.clues))return 'incorrect';
+ s.solved=true;paperSet(save,date,s);save.coins+=12;return 'success';
 }
