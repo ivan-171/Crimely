@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.7.0';
+export const GAME_VERSION = '2.8.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -543,7 +543,7 @@ export function normalizeSave(save) {
       marks: merged.activeCase.marks && typeof merged.activeCase.marks==='object' ? merged.activeCase.marks : {}
     };
   }
-  if (merged.activeCase?.caseData) {merged.activeCase.board=normalizeBoard(merged.activeCase);merged.activeCase.comparison=normalizeComparison(merged.activeCase);}
+  if (merged.activeCase?.caseData) {merged.activeCase.board=normalizeBoard(merged.activeCase);merged.activeCase.comparison=normalizeComparison(merged.activeCase);merged.activeCase.observations=normalizeObservations(merged.activeCase);}
   if (merged.activeCase?.solved && merged.activeCase.caseData && verifyCase(merged.activeCase.caseData).ok) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
   return merged;
 }
@@ -1068,3 +1068,27 @@ export function beginMosaic(save){const s=normalizeMosaic(save.mosaic);if(s.begu
 export function findMosaic(save,id){const s=normalizeMosaic(save.mosaic);if(!s.begun||s.solved||!MOSAIC_TARGETS.includes(id)||s.found.includes(id))return false;s.found.push(id);save.mosaic=s;return true;}
 export function swapMosaic(save,a,b){const s=normalizeMosaic(save.mosaic);if(!s.begun||s.solved||s.found.length!==4||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>3||b>3||a===b)return false;[s.order[a],s.order[b]]=[s.order[b],s.order[a]];save.mosaic=s;return true;}
 export function solveMosaic(save){const s=normalizeMosaic(save.mosaic);if(s.solved)return 'done';if(s.found.length!==4)return 'incomplete';if(!mosaicMatches(s.order))return 'incorrect';s.solved=true;save.mosaic=s;save.coins+=45;return 'success';}
+
+// Observation excerpts are taken exclusively from the existing report; never from
+// culprit IDs, matches or suspect data. No changes to the deterministic generator.
+export function observationFields(cl){
+ if(!cl||typeof cl.text!=='string')return [];
+ const key=cl.predicateKey||'', terms=[...new Set([...cl.text.matchAll(/\*\*(.*?)\*\*/g)].map(m=>m[1]).filter(x=>x.trim()))];
+ const fields=(terms.length?terms:[cl.text]).map((value,i)=>({id:'f'+i,value,kind:/^\d{2}:\d{2}$/.test(value)?'time':TRACES.includes(value)?'trace':ACCESS.includes(value)?'access':(key==='scene'||key.startsWith('route-'))?'location':ITEMS.includes(value)?'object':'document'}));
+ return [...fields,{id:'source',value:String(cl.source||''),kind:'source'}];
+}
+export function normalizeObservations(ac){
+ const raw=ac?.observations, out={};if(!raw||typeof raw!=='object')return out;
+ for(const cl of ac.caseData?.clues||[]){const keys=observationFields(cl).map(f=>f.id),seen=Array.isArray(raw[cl.id])?[...new Set(raw[cl.id].filter(k=>keys.includes(k)))]:[];if(seen.length)out[cl.id]=seen;}
+ return out;
+}
+export function observeField(ac,id,field){
+ const cl=ac?.caseData?.clues.find(c=>c.id===id);if(!cl||ac.solved||ac.revealed?.includes(id))return false;
+ const fields=observationFields(cl);if(!fields.some(f=>f.id===field))return false;
+ const o=normalizeObservations(ac),seen=o[id]||[];if(seen.includes(field))return false;
+ o[id]=[...seen,field];ac.observations=o;return true;
+}
+export function observationReady(ac,id){
+ const cl=ac?.caseData?.clues.find(c=>c.id===id);if(!cl)return false;
+ const seen=normalizeObservations(ac)[id]||[];return observationFields(cl).every(f=>seen.includes(f.id));
+}

@@ -199,3 +199,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Progreso guardado, recompensa única de 45 monedas y cuadro visitable en el archivo; no modifica el expediente ni los casos diarios.
 - `mosaic.test.mjs` verifica las 24 permutaciones, objetos válidos, guardado y recompensa.
 - Próxima fase: ampliar las variaciones de investigación cotidiana sin alterar las semillas existentes; incorporar una nueva clase de pistas visuales en expedientes futuros.
+
+## v2.8.0 — La lupa del detective
+- Opción de observar cada sobre con lupa: enfoca los fragmentos del informe y el sello de procedencia, guarda el avance y archiva el informe completo. Siempre está disponible la lectura directa, sin penalizaciones.
+- Los fragmentos reproducen las palabras exactas de cada prueba. Las muestras ilustradas distinguen los doce rastros materiales, los relojes muestran la hora indicada y las escenas reproducen sus lugares; no se añade ninguna característica que deba influir en la deducción.
+- El informe se conserva íntegro y las herramientas de cotejo y tablero siguen funcionando. No se muestran coincidencias internas ni se cambia el culpable, método, motivo, recompensa o semilla.
+- `observations.test.mjs`: 4.425 informes probados, persistencia, validación y ausencia de modificaciones de los expedientes. Comparación adicional con V2.7: 600 expedientes procedurales y cinco capítulos idénticos.
+- Próxima fase: reconstruir la cronología con un tablero manipulable que reúna los movimientos verificados sin confundir anotaciones propias con hechos.
