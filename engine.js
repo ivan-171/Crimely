@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.1.0';
+export const GAME_VERSION = '3.2.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1022,7 +1022,8 @@ const TOWN_REACTIONS={
 };
 export function contextualResidentLine(save,r,date=dateKeyLocal()){
  const available=(r.fixed?TOWN_REACTIONS[r.name]||[]:[]).filter(x=>x.story?!!save.storySolved?.[x.story]:errandState(save,x.errand).done);
- const key=r.key||residentKey(r);
+ const key=r.key||residentKey(r),paper=paperResidentReaction(save,r,date);
+ if(paper)return paper;
  return available.length?available[hashString(date+key+'|reactions')%available.length].text:residentLine(r,date);
 }
 
@@ -1224,4 +1225,40 @@ export function solveSequence(save,date){
  if(!validPaperDate(date)||date>dateKeyLocal())return 'invalid';const g=generateSequence(date),s=sequenceState(save,date);
  if(s.solved)return 'done';if(s.seen.length!==g.clues.length)return 'incomplete';if(!sequenceMatches(s.order,g.clues))return 'incorrect';
  s.solved=true;sequenceSet(save,date,s);save.coins+=15;return 'success';
+}
+
+// Collection summaries use normalized save flags, not re-generating every puzzle
+// during browsing. A date counts once even when both independent modes are solved.
+export function collectionSummary(save,today=dateKeyLocal()){
+ const ids=new Set([...Object.keys(save.newspaper||{}),...Object.keys(save.paperSequences||{})]);let objects=0,sequences=0,days=0,complete=0;
+ for(const d of ids){if(!validPaperDate(d)||d>today)continue;const o=save.newspaper?.[d]?.solved===true,q=save.paperSequences?.[d]?.solved===true;if(o)objects++;if(q)sequences++;if(o||q)days++;if(o&&q)complete++;}
+ const milestones=[1,3,7,15],volumes=milestones.filter(n=>days>=n).length;
+ return {objects,sequences,days,complete,volumes,next:milestones.find(n=>n>days)||null};
+}
+export function collectionMonth(save,month,filter='all',today=dateKeyLocal()){
+ if(typeof month!=='string'||!/^\d{4}-\d{2}$/.test(month)||!validPaperDate(month+'-01')||month>today.slice(0,7))return [];
+ const days=[];for(let i=1;i<=31;i++){const date=month+'-'+String(i).padStart(2,'0');if(!validPaperDate(date)||date>today)break;const objects=save.newspaper?.[date]?.solved===true,sequences=save.paperSequences?.[date]?.solved===true;
+  const status=objects&&sequences?'complete':objects||sequences?'partial':'pending';if(filter==='complete'&&status!=='complete'||filter==='solved'&&status==='pending'||filter==='pending'&&status==='complete')continue;
+  days.push({date,objects,sequences,status});
+ }return days.reverse();
+}
+export const COLLECTION_MEMORIES=[
+ {id:'post',title:'La ruta de los sobres',hint:'Ayuda a Arlo con el reparto.',kind:'errand',route:'errands'},
+ {id:'seeds',title:'Semillas para el jardín',hint:'Encuentra el paquete de Mabel.',kind:'errand',route:'errands'},
+ {id:'clock',title:'El reloj de la biblioteca',hint:'Reconstruye la hora del reloj.',kind:'errand',route:'errands'},
+ {id:'carillon',title:'El carillón de la plaza',hint:'Encuentra los tres indicios y restaura el mecanismo.',kind:'carillon',route:'carillon'},
+ {id:'mosaic',title:'La imagen perdida',hint:'Recupera las cuatro placas del archivo.',kind:'mosaic',route:'mosaic'},
+ {id:'festival',title:'La feria de invierno',hint:'Cierra los tres capítulos de la feria.',kind:'festival',route:'story'},
+ {id:'rail',title:'El último tren',hint:'Cierra los dos capítulos de la estación.',kind:'rail',route:'rail'}
+];
+export function collectionMemories(save){return COLLECTION_MEMORIES.map(m=>({...m,done:m.kind==='errand'?errandState(save,m.id).done:m.kind==='carillon'?normalizeCarillon(save.carillon).solved:m.kind==='mosaic'?normalizeMosaic(save.mosaic).solved:m.kind==='festival'?festivalUnlocked(save):railFinished(save)}));}
+export function paperResidentReaction(save,r,date){
+ if(!r.fixed||!validPaperDate(date))return '';
+ const o=save.newspaper?.[date]?.solved===true?generateNewspaper(date).theme.id:'',q=save.paperSequences?.[date]?.solved===true?generateSequence(date).theme.id:'';
+ if(r.name==='Arlo Tern'&&(o==='post'||q==='route'))return 'He leído la edición de la Gaceta. Gracias por ayudar con el reparto.';
+ if(r.name==='Mabel Kettle'&&o==='cafe')return 'La reserva de la Gaceta está aclarada. Ya puedo poner el mantel que corresponde.';
+ if(r.name==='Elara Wick'&&o==='station')return 'La maleta que aparecía en la Gaceta vuelve a su dueña. Me alegra que la encontraras.';
+ if(q==='visitors'&&r.name==='Elara Wick')return 'La lista de visitas de la plaza ya está en el orden correcto. La Gaceta ha quedado impecable.';
+ if(q==='shelf'&&r.name==='Jasper Rooke')return 'He visto la exposición de la Gaceta. Los cinco objetos ya vuelven a estar colocados.';
+ return '';
 }

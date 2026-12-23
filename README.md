@@ -227,3 +227,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Fecha, recortes y borrador independientes de los ocho objetos; ambas modalidades en la misma edición y accesibles por archivo. Recompensa única de 15 monedas, sin penalizar errores ni alterar casos históricos.
 - `sequence.test.mjs`: 731 ediciones, tres temas, cinco tipos de pista, solución única, necesidad de cada pista, guardado y recompensa.
 - Próxima fase: una colección visual de ediciones guardadas (sin rachas), progreso de la agencia y cambios visibles en el despacho conectados a los misterios resueltos.
+
+## v3.2.0 — El archivador de Bramblewick
+- Archivador físico en el despacho: crece a 1, 3, 7 y 15 ediciones distintas con alguna solución. Cuenta cada fecha una vez aunque se resuelvan los dos desafíos. Sin rachas ni pérdida de progreso.
+- Colección por mes con filtros, ocho ediciones por página y acceso directo a ambos retos históricos. Sólo se generan los títulos de las fechas que se muestran.
+- Siete recuerdos visuales de encargos, carillón, mural y campañas, conectados a los lugares y capítulos reales. Los vecinos reaccionan a los misterios del periódico de su tema cuando se han resuelto ese día.
+- `collection.test.mjs`: límites de calendario, filtros, hitos por fecha única, compatibilidad de guardados, reacciones auténticas y ninguna recompensa adicional por abrir la colección.
+- Próxima fase: ampliar la vida del pueblo con nuevos habitantes permanentes y escenas de conversación/acciones conectadas a rutinas reales, sin convertirlo en una lista de recados.
