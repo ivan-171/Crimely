@@ -171,3 +171,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Ambos relatos pueden empezarse desde el inicio. La historia de la estación también se abre desde el paseo libre. Repetir capítulos no da monedas extra.
 - `rail.test.mjs` verifica lógica, progresión independiente, migraciones, recompensas y persistencia de escenas; comparación adicional de los cinco campos de progreso y los casos históricos con 2.2.0.
 - Próxima fase: ampliar las herramientas del detective con una vista de comparación simultánea de indicios, y más acciones de exploración y diálogo dentro de los locales.
+
+## v2.4.0 — La mesa de cotejo
+- Dos fichas frente a frente: escoge dos sospechosos, fija un indicio abierto y compara objetos, accesos, rastros, cronología y declaraciones en la misma mesa. Accesible desde Personas, Tablero y el informe ampliado de cada prueba.
+- Las fichas son hechos existentes; las declaraciones sólo se muestran tras entrevistar. La mesa no ve listas internas de coincidencias ni decide quién encaja. Se pueden alternar las personas y quitar el indicio.
+- Marca hipótesis o escribe notas en cualquiera de las fichas: comparten los hilos y apuntes del tablero original. Tu selección se guarda junto al expediente sin efecto en puntuación o solución.
+- `compare.test.mjs` prueba selecciones, intercambio, migración, rechazo de pistas ocultas, declaraciones, notas y ausencia de efectos secundarios en casos diarios y ambas historias.
+- Próxima fase: pequeñas interacciones con objetos físicos de los establecimientos y conversaciones contextuales que recuerden los casos y el progreso sin convertir el paseo en otra lista de formularios.

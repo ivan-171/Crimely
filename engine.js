@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.3.0';
+export const GAME_VERSION = '2.4.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -537,7 +537,7 @@ export function normalizeSave(save) {
       marks: merged.activeCase.marks && typeof merged.activeCase.marks==='object' ? merged.activeCase.marks : {}
     };
   }
-  if (merged.activeCase?.caseData) merged.activeCase.board=normalizeBoard(merged.activeCase);
+  if (merged.activeCase?.caseData) {merged.activeCase.board=normalizeBoard(merged.activeCase);merged.activeCase.comparison=normalizeComparison(merged.activeCase);}
   if (merged.activeCase?.solved && merged.activeCase.caseData && verifyCase(merged.activeCase.caseData).ok) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
   return merged;
 }
@@ -949,4 +949,34 @@ export function villageState(save,hour=new Date().getHours()){
  const phase=dayPhase(hour),i=phase==='morning'?0:phase==='afternoon'?1:2;
  const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity,x};});
  return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,restored:errandState(save,p.errand).done,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id)}))};
+}
+
+// A comparison is a player-selected view, never an evaluator of the solution.
+export function normalizeComparison(ac,raw=ac?.comparison){
+ const ids=(ac?.caseData?.suspects||[]).map(s=>s.id);
+ if(ids.length<2)return {people:ids,clue:null};
+ const saved=Array.isArray(raw?.people)?[...new Set(raw.people.filter(id=>ids.includes(id)))].slice(0,2):[];
+ const people=[...saved,...ids.filter(id=>!saved.includes(id))].slice(0,2);
+ const revealed=(ac.caseData.clues||[]).filter(c=>ac.revealed?.includes(c.id)).map(c=>c.id);
+ return {people,clue:revealed.includes(raw?.clue)?raw.clue:null};
+}
+export function selectComparisonPerson(ac,slot,id){
+ if(!ac||![0,1].includes(slot)||!ac.caseData?.suspects.some(s=>s.id===id))return false;
+ const next=normalizeComparison(ac),other=1-slot;if(next.people[slot]===id)return false;
+ if(next.people[other]===id)next.people[other]=next.people[slot];
+ next.people[slot]=id;ac.comparison=next;return true;
+}
+export function selectComparisonClue(ac,id){
+ if(!ac||!ac.caseData)return false;
+ const next=normalizeComparison(ac);
+ if(id!==null&&(!ac.revealed?.includes(id)||!ac.caseData.clues.some(c=>c.id===id)))return false;
+ next.clue=id;ac.comparison=next;return true;
+}
+export function comparisonView(ac){
+ const c=ac?.caseData;if(!c)return null;
+ const selection=normalizeComparison(ac),board=normalizeBoard(ac);
+ const clues=c.clues.filter(cl=>ac.revealed?.includes(cl.id)).map(cl=>({id:cl.id,label:cl.label,text:cl.text,source:cl.source,index:c.clues.indexOf(cl)+1,predicateKey:cl.predicateKey,theoryType:cl.theoryType}));
+ const people=selection.people.map(id=>{const p=c.suspects.find(p=>p.id===id),interviewed=ac.interviewed?.includes(id)||false;
+ return {id:p.id,name:p.name,role:p.role,personality:p.personality,item:p.item,access:p.access,trace:p.trace,route:Object.fromEntries(c.times.map(t=>[t,p.route[t]])),interviewed,mark:ac.marks?.[id]||'',note:board.notes.find(n=>n.person===id)?.text||'',links:board.links.filter(l=>l.person===id).map(l=>({clue:l.clue,stance:l.stance})),...(interviewed?{relation:p.relation,motiveStrength:p.motiveStrength,statement:c.statements.find(x=>x.suspectId===id)?.text||''}:{})};});
+ return {selection,people,clues,roster:c.suspects.map(p=>({id:p.id,name:p.name,role:p.role})),times:[...c.times],crimeTime:c.crimeTime,solved:!!ac.solved};
 }
