@@ -41,7 +41,11 @@ globalThis.setTimeout=(fn)=>{ fn(); return 1; };
 globalThis.clearTimeout=()=>{};
 
 await import('./game.js');
-assert.match(node('view').innerHTML,/Un pequeño misterio nunca viene solo/,'home renders');
+assert.match(node('view').innerHTML,/Tu despacho/,'office renders first');
+assert.match(node('view').innerHTML,/Hablar con Mabel/,'welcome is playable');
+handlers.click({target:{closest(){return {dataset:{action:'office-skip'}};}}});
+handlers.click({target:{closest(){return {dataset:{route:'home'}};}}});
+assert.match(node('view').innerHTML,/Un pequeño misterio nunca viene solo/,'agenda renders');
 assert.match(node('hud').innerHTML,/Nv\. 1/,'HUD renders');
 
 function click(dataset){ handlers.click({target:{closest(){return {dataset};}}}); }
@@ -71,12 +75,14 @@ assert.match(node('modal').innerHTML,/Persona responsable/,'resolution pickers o
 click({action:'close-modal'});
 assert.equal(node('modal').innerHTML,'','modal close button works through delegated click handler');
 click({action:'open-resolution'});
-node('accuse').value=saved.activeCase.caseData.culpritId;
+click({action:'resolution-pick',field:'culpritId',id:saved.activeCase.caseData.culpritId});
 click({action:'accuse'});
 saved=JSON.parse(localStorage.getItem('bramblewick_mysteries_save_v1'));
 assert.equal(saved.activeCase.solved,false,'culprit alone must never solve a case');
-node('method').value=saved.activeCase.caseData.method;
-node('motive').value=saved.activeCase.caseData.motive;
+click({action:'resolution-field',id:'method'});
+click({action:'resolution-pick',field:'method',id:saved.activeCase.caseData.method});
+click({action:'resolution-field',id:'motive'});
+click({action:'resolution-pick',field:'motive',id:saved.activeCase.caseData.motive});
 click({action:'accuse'});
 saved=JSON.parse(localStorage.getItem('bramblewick_mysteries_save_v1'));
 assert.equal(saved.activeCase.solved,true,'full correct reconstruction solves');

@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.3.0';
+export const GAME_VERSION = '3.4.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -501,6 +501,8 @@ export function defaultSave() {
     equippedDecor: [],
     achievements: {},
     activeCase: null,
+    officeIntro: 'new',
+    villageMemories: [],
     settings: { reducedMotion: false, sound: false, music: true, effects: true, volume: .45 },
     statsByKind: {},
     residentJournal: {entries:[],seenCases:[]},
@@ -515,20 +517,50 @@ export function defaultSave() {
   };
 }
 
+const isRecord = x => !!x && typeof x==='object' && !Array.isArray(x);
+const natural = (value,fallback=0) => Number.isSafeInteger(value)&&value>=0?value:fallback;
+const validDate = n => Number.isFinite(n)&&n>0&&n<=8640000000000000?n:null;
+function normalizeActiveCase(raw){
+  if(!isRecord(raw)||!isRecord(raw.caseData))return null;
+  let c=raw.caseData;
+  try{
+    // Old procedural saves predate the two reconstruction options.
+    if(!Array.isArray(c.methodOptions)||!Array.isArray(c.motiveOptions)){
+      if(!Number.isFinite(c.seed))return null;
+      c=c.storyId?generateStoryCase(c.storyId):generateCase(c.seed,['quick','standard','long'].includes(c.mode)?c.mode:'standard',{isDaily:c.isDaily===true,dateKey:c.dateKey||null});
+    }
+    if(!c||!Array.isArray(c.suspects)||!Array.isArray(c.clues)||!Array.isArray(c.times)||!c.times.length||!isRecord(c.solution)||typeof c.id!=='string'||typeof c.title!=='string'||!Number.isSafeInteger(c.focusMax)||c.focusMax<0||!Number.isFinite(c.baseReward)||
+      c.suspects.some(s=>!isRecord(s)||typeof s.id!=='string'||typeof s.name!=='string'||!isRecord(s.route)||c.times.some(t=>typeof s.route[t]!=='string'))||
+      c.clues.some(cl=>!isRecord(cl)||typeof cl.id!=='string'||typeof cl.text!=='string'||!Array.isArray(cl.matchedIds))||!verifyCase(c).ok)return null;
+    const people=new Set(c.suspects.map(s=>s.id)),clues=new Set(c.clues.map(cl=>cl.id));
+    const validIds=(value,ids)=>Array.isArray(value)?[...new Set(value.filter(id=>ids.has(id)))]:[];
+    const draft=isRecord(raw.resolutionDraft)?raw.resolutionDraft:{};
+    const ac={...raw,caseData:c,revealed:validIds(raw.revealed,clues),interviewed:validIds(raw.interviewed,people),marks:Object.fromEntries(Object.entries(isRecord(raw.marks)?raw.marks:{}).filter(([id,v])=>people.has(id)&&['suspect','clear'].includes(v))),wrongCount:natural(raw.wrongCount),focus:Math.min(c.focusMax,natural(raw.focus,c.focusMax)),solved:raw.solved===true,reward:natural(raw.reward),replay:raw.replay===true,startedAt:validDate(raw.startedAt)||Date.now(),finishedAt:validDate(raw.finishedAt),resolutionDraft:{culpritId:people.has(draft.culpritId)?draft.culpritId:'',method:c.methodOptions.includes(draft.method)?draft.method:'',motive:c.motiveOptions.includes(draft.motive)?draft.motive:''}};
+    if(!isRecord(ac.lastAttempt)||!Number.isInteger(ac.lastAttempt.correctCount)||ac.lastAttempt.correctCount<0||ac.lastAttempt.correctCount>3)delete ac.lastAttempt;
+    ac.board=normalizeBoard(ac);ac.comparison=normalizeComparison(ac);ac.observations=normalizeObservations(ac);ac.routeBoard=normalizeRouteBoard(ac);
+    return ac;
+  }catch{return null;}
+}
 export function normalizeSave(save) {
   const base = defaultSave();
-  if (!save || typeof save !== 'object') return base;
+  if (!isRecord(save)) return base;
   const merged = { ...base, ...save };
-  merged.dailySolved = { ...base.dailySolved, ...(save.dailySolved || {}) };
-  merged.achievements = { ...base.achievements, ...(save.achievements || {}) };
-  merged.settings = { ...base.settings, ...(save.settings || {}) };
+  for(const k of ['coins','reputation','solved','perfect','wrongAccusations','endlessCounter'])merged[k]=natural(save[k],base[k]);
+  merged.endlessCounter=Math.max(1,merged.endlessCounter);merged.perfect=Math.min(merged.perfect,merged.solved);
+  merged.createdAt=validDate(save.createdAt)||base.createdAt;
+  merged.dailySolved=Object.fromEntries(Object.entries(isRecord(save.dailySolved)?save.dailySolved:{}).filter(([d,v])=>validPaperDate(d)&&isRecord(v)&&validDate(v.solvedAt)).map(([d,v])=>[d,{...v,solvedAt:validDate(v.solvedAt),reward:natural(v.reward),title:typeof v.title==='string'?v.title:''}]));
+  const knownAchievements=new Set(achievementDefinitions().map(a=>a.id));
+  merged.achievements=Object.fromEntries(Object.entries(isRecord(save.achievements)?save.achievements:{}).filter(([id,v])=>knownAchievements.has(id)&&validDate(v)));
+  merged.settings = { ...base.settings, ...(isRecord(save.settings)?save.settings:{}) };
   for (const k of ['reducedMotion','sound','music','effects']) merged.settings[k]=typeof merged.settings[k]==='boolean'?merged.settings[k]:base.settings[k];
   merged.settings.volume=Number.isFinite(merged.settings.volume)?Math.max(0,Math.min(1,merged.settings.volume)):base.settings.volume;
-  merged.statsByKind = { ...base.statsByKind, ...(save.statsByKind || {}) };
-  merged.ownedDecor = Array.isArray(save.ownedDecor) ? save.ownedDecor : [];
-  merged.equippedDecor = Array.isArray(save.equippedDecor) ? save.equippedDecor : [];
+  merged.statsByKind=Object.fromEntries(Object.entries(isRecord(save.statsByKind)?save.statsByKind:{}).filter(([k,v])=>k.length<=100&&Number.isSafeInteger(v)&&v>=0));
+  const owned=new Set(DECOR.map(d=>d.id));
+  merged.ownedDecor=Array.isArray(save.ownedDecor)?[...new Set(save.ownedDecor.filter(id=>owned.has(id)))]:[];
+  merged.equippedDecor=Array.isArray(save.equippedDecor)?[...new Set(save.equippedDecor.filter(id=>merged.ownedDecor.includes(id)))].slice(0,6):[];
   merged.version = GAME_VERSION;
   merged.residentJournal = normalizeResidentJournal(save.residentJournal);
+  merged.villageMemories = normalizeVillageMemories(save.villageMemories);
   merged.storySolved = normalizeStoryProgress(save.storySolved);
   merged.errands=normalizeErrands(save.errands);
   merged.discoveries=normalizeDiscoveries(merged,save.discoveries);
@@ -537,20 +569,11 @@ export function normalizeSave(save) {
   merged.newspaper=normalizeNewspapers(save.newspaper);
   merged.paperSequences=normalizeSequences(save.paperSequences);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
-  if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
-    const oldCase = merged.activeCase.caseData;
-    const rebuilt = generateCase(oldCase.seed, oldCase.mode || 'standard', {isDaily:!!oldCase.isDaily,dateKey:oldCase.dateKey || null});
-    const validClueIds = new Set(rebuilt.clues.map(c=>c.id));
-    merged.activeCase = {
-      ...merged.activeCase,
-      caseData: rebuilt,
-      revealed: Array.isArray(merged.activeCase.revealed) ? merged.activeCase.revealed.filter(id=>validClueIds.has(id)) : [],
-      interviewed: Array.isArray(merged.activeCase.interviewed) ? merged.activeCase.interviewed : [],
-      marks: merged.activeCase.marks && typeof merged.activeCase.marks==='object' ? merged.activeCase.marks : {}
-    };
-  }
-  if (merged.activeCase?.caseData) {merged.activeCase.board=normalizeBoard(merged.activeCase);merged.activeCase.comparison=normalizeComparison(merged.activeCase);merged.activeCase.observations=normalizeObservations(merged.activeCase);merged.activeCase.routeBoard=normalizeRouteBoard(merged.activeCase);}
-  if (merged.activeCase?.solved && merged.activeCase.caseData && verifyCase(merged.activeCase.caseData).ok) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
+  merged.activeCase=normalizeActiveCase(save.activeCase);
+  merged.officeIntro=['new','skip','done'].includes(save.officeIntro)?save.officeIntro:'skip';
+  if(merged.errands.seeds?.done)merged.officeIntro='done';
+  else if(merged.activeCase||merged.solved>0)merged.officeIntro='skip';
+  if (merged.activeCase?.solved) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
   return merged;
 }
 
@@ -855,6 +878,35 @@ export function generateCase(seed, mode='standard', meta={}) {
   return caseData;
 }
 
+// Public information only: a quick route into the investigation, never an evaluator.
+// Bookkeeping for a player's hypothesis, independent of the correct answers.
+export function resolutionDraftState(ac){
+ const c=ac?.caseData;if(!c||!Array.isArray(c.suspects)||!Array.isArray(c.methodOptions)||!Array.isArray(c.motiveOptions))return null;
+ const fields={culpritId:c.suspects.map(s=>s.id),method:[...c.methodOptions],motive:[...c.motiveOptions]};
+ const raw=ac.resolutionDraft||{},draft=Object.fromEntries(Object.keys(fields).map(k=>[k,fields[k].includes(raw[k])?raw[k]:'']));
+ return {fields,draft,count:Object.values(draft).filter(Boolean).length};
+}
+export function pickResolution(ac,field,value){
+ if(!ac||ac.solved)return false;
+ const s=resolutionDraftState(ac);if(!s||!Object.hasOwn(s.fields,field)||!s.fields[field].includes(value))return false;
+ ac.resolutionDraft={...s.draft,[field]:value};return true;
+}
+export function evaluateResolution(ac){
+ if(!ac||ac.solved)return null;
+ const s=resolutionDraftState(ac);if(!s||s.count!==3)return null;
+ const c=ac.caseData;
+ return Number(s.draft.culpritId===c.culpritId)+Number(s.draft.method===c.method)+Number(s.draft.motive===c.motive);
+}
+
+export function investigationDesk(ac){
+ const c=ac?.caseData;if(!c||!Array.isArray(c.clues)||!Array.isArray(c.suspects)||!c.times?.includes(c.crimeTime))return null;
+ const revealed=new Set(ac.revealed||[]);
+ const unopened=c.clues.findIndex(cl=>!revealed.has(cl.id));
+ const i=unopened>=0?unopened:0;
+ const cl=c.clues[i];
+ return {scene:c.scene,time:c.crimeTime,object:c.object,report:cl?{id:cl.id,number:i+1,opened:revealed.has(cl.id)}:null,peopleAtScene:c.suspects.filter(s=>s.route?.[c.crimeTime]===c.scene).map(s=>({id:s.id,name:s.name})),totalPeople:c.suspects.length};
+}
+
 export function verifyCase(caseData) {
   const ids = caseData.suspects.map(s=>s.id);
   let candidates = [...ids];
@@ -872,9 +924,8 @@ export function verifyCase(caseData) {
 }
 
 export function rewardForResult(caseData, wrongCount, revealedCount) {
-  const cluePenalty = Math.max(0, revealedCount - Math.ceil(caseData.clues.length*0.6)) * 3;
-  const wrongPenalty = wrongCount * 12;
-  return Math.max(20, caseData.baseReward - cluePenalty - wrongPenalty);
+  const wrongPenalty = natural(wrongCount) * 12;
+  return Math.max(20, caseData.baseReward - wrongPenalty);
 }
 
 export function levelFromReputation(rep) {
@@ -882,6 +933,20 @@ export function levelFromReputation(rep) {
   const currentFloor = 120*(level-1)*(level-1);
   const nextFloor = 120*level*level;
   return { level, currentFloor, nextFloor, progress:(rep-currentFloor)/(nextFloor-currentFloor) };
+}
+
+export const CAREER_STAGES=[
+ {n:1,title:'Primer caso',desc:'Abre tu agencia'},{n:10,title:'Detective habitual',desc:'Gana la confianza del pueblo'},{n:50,title:'Nombre conocido',desc:'Consolida tu trayectoria'},{n:100,title:'Leyenda de Bramblewick',desc:'El gran reconocimiento'}
+];
+export function careerGoals(save){
+ const solved=natural(save.solved),next=CAREER_STAGES.find(x=>solved<x.n)||null,last=CAREER_STAGES.filter(x=>solved>=x.n).at(-1)||null;
+ const from=last?.n||0,to=next?.n||100,span=to-from;
+ const lv=levelFromReputation(natural(save.reputation));
+ const coins=natural(save.coins),owned=new Set(save.ownedDecor||[]);
+ const item=getDecorCatalog().filter(x=>!owned.has(x.id)).sort((a,b)=>a.price-b.price)[0]||null;
+ const decor=item?{id:item.id,name:item.name,price:item.price,missing:Math.max(0,item.price-coins)}:null;
+ const stories=['festival','rail'].map(campaign=>{const chapters=storyCatalog(campaign),done=chapters.filter(x=>save.storySolved?.[x.id]).length;return {campaign,done,total:chapters.length,next:chapters.find(x=>!save.storySolved?.[x.id]&&storyUnlocked(save,x.id))||null};});
+ return {next,last,segment:{value:next?solved-from:100,max:next?span:100,percent:next?100*(solved-from)/span:100},remaining:next?next.n-solved:0,level:lv.level,reputationNeeded:lv.nextFloor-natural(save.reputation),decor,stories};
 }
 
 export function achievementDefinitions() {
@@ -942,6 +1007,25 @@ export function completeErrand(save,id){
  const e=ERRANDS.find(e=>e.id===id);if(!e)return 'invalid';const r=editErrand(save,id);if(r.done)return 'done';if(r.seen.length!==e.clues.length||r.draft.length!==e.solution.length)return 'incomplete';if(!correctErrand(e,r.draft))return 'incorrect';r.done=true;save.coins+=e.reward;return 'success';
 }
 
+// Office welcome reuses the existing seeds commission and its one-time payout.
+export function officeWelcomeStep(save){
+ if(save.officeIntro!=='new'||save.activeCase||save.solved>0||errandState(save,'seeds').done)return 'return';
+ const seen=errandState(save,'seeds').seen;
+ return !seen.includes('Mabel Kettle')?'mabel':!seen.includes('Briar Huxley')?'briar':'deduce';
+}
+export function officeWelcomeHear(save,name){
+ const step=officeWelcomeStep(save);
+ if((step==='mabel'&&name==='Mabel Kettle')||(step==='briar'&&name==='Briar Huxley'))return hearErrand(save,'seeds',name);
+ return false;
+}
+export function officeWelcomeChoose(save,id){return officeWelcomeStep(save)==='deduce'&&chooseErrand(save,'seeds',id);}
+export function officeWelcomeFinish(save){
+ if(officeWelcomeStep(save)!=='deduce')return 'incomplete';
+ const result=completeErrand(save,'seeds');
+ if(result==='success')save.officeIntro='done';
+ return result;
+}
+
 // Free-roaming neighbourhood; not a case timeline or evidence.
 export const VILLAGE_PLACES=[
  {id:'cafe',name:'Café Bellota',short:'Café Bellota',owner:'Mabel Kettle',errand:'seeds',description:'Huele a té tostado, miel y pan recién hecho.',changed:'Las macetas de Mabel están llenas de flores de sombra gracias a tu encargo.'},
@@ -951,13 +1035,24 @@ export const VILLAGE_PLACES=[
  {id:'clock',name:'Taller del Relojero',short:'Relojería',owner:'Jasper Rooke',errand:'clock',description:'Los pequeños mecanismos ocupan todo el banco de trabajo.',changed:'El reloj de la biblioteca funciona; Jasper ha dejado libre la mesa de reparación.'},
  {id:'station',name:'Estación de Bramblewick',short:'Estación',owner:'Nora Vale',description:'Un andén de piedra, maletas y un reloj que espera nuevas historias.'}
 ];
+// Street-level coordinates in the village's 100×100 map space; paths avoid the fountain.
+export const VILLAGE_FOOT={cafe:[13,39],archive:[37,39],post:[63,39],station:[87,39],garden:[19,60],office:[50,60],clock:[81,60]};
+export function villageWalkPath(from,to){
+ const start=VILLAGE_FOOT[from],end=VILLAGE_FOOT[to];if(!start||!end)return [];
+ if(from===to)return [[...start]];
+ const north=start[1]<50, endNorth=end[1]<50;
+ if(north===endNorth)return [[...start],[...end]];
+ const crossing=start[0]+end[0]<100?37:63;
+ const raw=[[...start],[crossing,start[1]],[crossing,end[1]],[...end]];
+ return raw.filter((v,i)=>!i||v[0]!==raw[i-1][0]||v[1]!==raw[i-1][1]);
+}
 const VILLAGE_ROUTINES={
  'Mabel Kettle':[['cafe','Prepara la primera tetera.',27],['cafe','Sirve bollos junto a la ventana.',66],['cafe','Limpia el mostrador.',42]],
  'Arlo Tern':[['post','Clasifica las cartas de la mañana.',27],['cafe','Toma un té durante su descanso.',22],['clock','Recoge su reloj antes de volver a casa.',71]],
  'Elara Wick':[['archive','Ordena las fichas del catálogo.',72],['garden','Busca flores para prensar entre los libros.',24],['archive','Lee junto a la lámpara.',37]],
  'Briar Huxley':[['garden','Riega las macetas del invernadero.',73],['garden','Trasplanta unos esquejes.',62],['garden','Revisa los brotes antes de irse.',40]],
  'Jasper Rooke':[['clock','Ajusta los engranajes del taller.',26],['clock','Prueba un reloj de bolsillo.',65],['clock','Recibe a Arlo junto al banco.',33]],
- 'Nora Vale':[['station','Ordena los billetes y comprueba el reloj.',22],['cafe','Descansa con una taza de té.',88],['station','Revisa los faroles del andén.',24]],
+ 'Nora Vale':[['station','Ordena los billetes y comprueba el reloj.',22],['cafe','Descansa con una taza de té.',44],['station','Revisa los faroles del andén.',24]],
  'Tobias Reed':[['station','Encuaderna un cuaderno en el banco.',78],['archive','Consulta los antiguos registros de viaje.',78],['station','Recoge su caja de herramientas.',78]]
 };
 export function villageState(save,hour=new Date().getHours()){
@@ -965,6 +1060,172 @@ export function villageState(save,hour=new Date().getHours()){
  const stage=railFinished(save)?2:save.storySolved?.railmap?1:0;
  const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity:r.name==='Nora Vale'&&place==='station'&&stage===2?(i===0?'Revisa los billetes de la reapertura.':'Enciende los faroles del andén restaurado.'):activity,x};});
  return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,stationStage:p.id==='station'?stage:undefined,restored:p.errand?errandState(save,p.errand).done:false,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id)}))};
+}
+
+// Short, authored slices of the town's ordinary life. Never clues or currency.
+const SCENE=(id,place,phase,people,title,variants,invitation,reply,listen)=>({id,place,phase,people,title,variants,invitation,reply,listen});
+const SCENE_CATALOG=[
+ SCENE('station-morning','station','morning',['Nora Vale','Tobias Reed'],'El primer tren',[
+  [['Nora Vale','Estoy ordenando los billetes antiguos. Cuando el andén esté listo, quiero que cada uno tenga su sitio.'],['Tobias Reed','Los guardaré en un álbum. Hasta las esquinas dobladas cuentan historias.']],
+  [['Nora Vale','Ya tenemos el plano histórico. Falta preparar la reapertura.'],['Tobias Reed','He dejado un hueco en el álbum para el nuevo programa.']],
+  [['Nora Vale','Hoy he vuelto a sellar billetes junto al reloj. Bramblewick ya no se siente tan lejos.'],['Tobias Reed','El primer viajero me pidió que anotara su nombre en el cuaderno.']]
+ ],'Decir que guardarías un billete.','Nora sonríe. «Los pequeños viajes también merecen un recuerdo.»','Tobias cierra el álbum. «Me gusta que alguien se detenga a escuchar.»'),
+ SCENE('station-night','station','night',['Nora Vale','Tobias Reed'],'La última luz',[
+  [['Tobias Reed','Voy a guardar las herramientas. La estación está tan tranquila cuando cae la noche.'],['Nora Vale','Dejaré una luz encendida junto al reloj.']],
+  [['Nora Vale','El plano vuelve a estar en el pueblo. Mañana seguiremos arreglando el andén.'],['Tobias Reed','He preparado un cuaderno para el día de la reapertura.']],
+  [['Nora Vale','El último viajero ya se ha marchado. Apagaré los faroles uno a uno.'],['Tobias Reed','Mañana habrá más historias que encuadernar.']]
+ ],'Ofrecer cerrar la puerta al salir.','Nora asiente. «Gracias, detective. Nos vemos mañana.»','Se escucha el roce del último farol al apagarse.'),
+ SCENE('cafe-afternoon','cafe','afternoon',['Mabel Kettle','Arlo Tern','Nora Vale'],'Una taza entre amigos',[
+  [['Mabel Kettle','He guardado los bollos de miel para el descanso.'],['Arlo Tern','Hoy he repartido tantas cartas que casi olvido comer.'],['Nora Vale','Entonces nos sentamos un momento. El andén puede esperar.']],
+  [['Arlo Tern','Un vecino dejó una postal dibujada en su buzón. No llevaba destinatario.'],['Mabel Kettle','Ponla en nuestra pared. Que cualquiera pueda disfrutarla.'],['Nora Vale','Eso suena a Bramblewick.']]
+ ],'Pedir una taza de té.','Mabel sirve otra taza. «Aquí siempre hay sitio para ti.»','Mabel acerca el plato de bollos a sus amigos.'),
+ SCENE('garden-afternoon','garden','afternoon',['Elara Wick','Briar Huxley'],'Flores entre páginas',[
+  [['Elara Wick','Me llevo una hoja caída para marcar una página del cuaderno.'],['Briar Huxley','Elige la que ya está seca. Las demás necesitan seguir creciendo.']],
+  [['Briar Huxley','Las semillas ya están en el café. Qué bien sienta ver una maceta nueva.'],['Elara Wick','Guardaré una hoja para recordar esta tarde.']]
+ ],'Elegir una hoja caída también.','Elara sonríe. «Los libros guardan lugares, no solo palabras.»','Briar recoge una maceta y Elara se guarda la hoja.'),
+ SCENE('clock-night','clock','night',['Jasper Rooke','Arlo Tern'],'El tiempo de los vecinos',[
+  [['Arlo Tern','Cuando termino el reparto, siempre me pregunto si mi reloj se adelanta.'],['Jasper Rooke','Probemos el mecanismo. No todo se arregla corriendo.']],
+  [['Jasper Rooke','El reloj de la biblioteca ya marca bien la hora.'],['Arlo Tern','Ahora sí podré llegar a tiempo a la sala de lectura.']]
+ ],'Recordarles que mañana hay otro día.','Jasper ríe. «Nunca está de más que un detective nos recuerde eso.»','Arlo escucha el tic-tac y se guarda el reloj.')
+];
+function sceneVariant(save,scene,date){
+ if(scene.id.startsWith('station-'))return railFinished(save)?2:save.storySolved?.railmap?1:0;
+ if(scene.id==='garden-afternoon')return errandState(save,'seeds').done?1:0;
+ if(scene.id==='clock-night')return errandState(save,'clock').done?1:0;
+ return Math.abs(Math.floor(Date.parse(date+'T00:00:00Z')/86400000))%2;
+}
+function sceneByKey(key){
+ if(typeof key!=='string')return null;
+ const [id,index,...rest]=key.split(':');if(rest.length||!/^\d+$/.test(index||''))return null;
+ const scene=SCENE_CATALOG.find(x=>x.id===id),v=Number(index);
+ if(!scene||!scene.variants[v])return null;
+ return {key:id+':'+v,id,variant:v,place:scene.place,phase:scene.phase,people:[...scene.people],title:scene.title,lines:scene.variants[v].map(([speaker,text])=>({speaker,text})),invitation:scene.invitation,reply:scene.reply,listen:scene.listen};
+}
+export function normalizeVillageMemories(raw){
+ if(!Array.isArray(raw))return [];
+ const seen=new Set(),out=[];
+ for(const entry of raw){
+  const scene=sceneByKey(entry?.key);
+  if(!scene||seen.has(scene.key)||!validPaperDate(entry.date)||!['join','listen'].includes(entry.choice))continue;
+  seen.add(scene.key);out.push({key:scene.key,date:entry.date,choice:entry.choice});
+ }
+ return out;
+}
+export function villageScene(save,place,hour=new Date().getHours(),date=dateKeyLocal()){
+ if(!validPaperDate(date)||!Number.isInteger(hour)||hour<0||hour>23)return null;
+ const town=villageState(save,hour),p=town.places.find(p=>p.id===place);if(!p)return null;
+ const scene=SCENE_CATALOG.find(s=>s.place===place&&s.phase===town.phase&&s.people.every(name=>p.people.some(r=>r.name===name)));
+ if(!scene)return null;
+ const entry=sceneByKey(scene.id+':'+sceneVariant(save,scene,date));
+ return {...entry,date,hour,remembered:normalizeVillageMemories(save.villageMemories).some(m=>m.key===entry.key)};
+}
+export function recordVillageScene(save,snapshot,choice){
+ if(!snapshot||!['join','listen'].includes(choice))return false;
+ // Recheck the recorded start context, not the clock at the end of the dialogue.
+ const live=villageScene(save,snapshot.place,snapshot.hour,snapshot.date);
+ if(!live||live.key!==snapshot.key)return false;
+ const entries=normalizeVillageMemories(save.villageMemories);
+ if(entries.some(m=>m.key===live.key))return false;
+ entries.push({key:live.key,date:live.date,choice});save.villageMemories=entries;return true;
+}
+export function villageSceneMemories(save,person){
+ return normalizeVillageMemories(save.villageMemories).map(m=>({...sceneByKey(m.key),date:m.date,choice:m.choice})).filter(m=>!person||m.people.includes(person));
+}
+
+// Presentation only. Preserve the deterministic dossier, but avoid the old
+// culprit-only generic "guarded" quotes accidentally functioning as a spoiler.
+export function interviewPresentation(ac,id){
+ const c=ac?.caseData,p=c?.suspects.find(x=>x.id===id);
+ if(!p||!ac.interviewed?.includes(id))return null;
+ if(c.storyId){const actual=c.statements.find(x=>x.suspectId===id);return {label:'Declaración',text:actual?.text||'',quoted:true};}
+ const time=c.crimeTime,location=p.route[time];
+ const adjacent=c.times.find(t=>t>time)||[...c.times].reverse().find(t=>t<time);
+ const route=adjacent&&p.route[adjacent]? ` A las ${adjacent}, consta en ${p.route[adjacent]}.`:'';
+ return {label:'Registro contrastado',text:`A las ${time}, figura en ${location}.${route}`,quoted:false};
+}
+const METHOD_SCOPE={
+ 'una llave copiada':'access','un acceso de servicio':'access','una puerta dejada sin cerrar':'access',
+ 'una nota falsa':'opportunity','una distracción durante el evento':'opportunity','un corte de luz oportuno':'opportunity',
+ 'un escondite preparado':'concealment','una coartada fabricada':'concealment',
+ 'un cambio de etiquetas':'action','un intercambio de paquetes':'action','una sustitución preparada de antemano':'action','una manipulación durante una revisión':'action','un documento rehecho':'action',
+ 'una herramienta escondida cerca':'means'
+};
+const AUTHORED_SCOPE={
+ 'guardarla dentro de una caja de libros':'concealment','sustituir la etiqueta por una hoja provisional':'action','contar dos veces una columna del acta':'action','enrollarlo dentro de un tubo de cartón':'means','añadir dos nombres a una copia de la lista':'action'
+};
+export function narrativeMethodScope(value,authored=false){
+ const key=METHOD_SCOPE[value]||(authored?AUTHORED_SCOPE[value]:null)||'documented';
+ const labels={access:'Acceso al lugar',opportunity:'Oportunidad para actuar',concealment:'Ocultación del hecho o del objeto',action:'Manipulación documentada',means:'Medio o elemento asociado',documented:'Procedimiento documentado'};
+ const limits={access:'El informe acredita la vía o circunstancia de acceso. No determina por sí solo todos los detalles de la acción física.',opportunity:'El informe describe la oportunidad de actuar. No determina por sí solo cómo se produjo físicamente el incidente.',concealment:'El informe describe cómo se ocultó el hecho o el objeto. No demuestra por sí solo el mecanismo físico de la acción inicial.',action:'El informe describe la manipulación constatada. Los detalles no recogidos en el informe no forman parte de la reconstrucción.',means:'El informe documenta un medio o elemento relacionado. No prueba por sí solo todos los detalles del acto físico.',documented:'El informe sustenta el procedimiento elegido, sin afirmar detalles adicionales.'};
+ return {key,label:labels[key],limit:limits[key]};
+}
+export function caseNarrativeBrief(ac){
+ const c=ac?.caseData;if(!c)return null;
+ return {title:c.title,incident:c.intro,stakes:c.stakes,scene:c.scene,time:c.crimeTime,object:c.object};
+}
+// Kept behind the solved state; never used to suggest an answer beforehand.
+export function caseNarrativeResolution(ac){
+ if(!ac?.solved||!ac.caseData?.solution)return null;
+ const c=ac.caseData,scope=narrativeMethodScope(c.solution.method,!!c.storyId);
+ return {incident:c.intro,stakes:c.stakes,scene:c.scene,time:c.crimeTime,object:c.object,person:c.solution.culpritName,method:c.solution.method,motive:c.solution.motive,scope,methodReport:c.clues.find(x=>x.theoryType==='method')?.text||'',motiveReport:c.clues.find(x=>x.theoryType==='motive')?.text||'',authored:!!c.storyId,explanation:c.storyId?c.solution.explanation:'Al cruzar los informes que restringen la identidad, queda una sola persona compatible: '+c.solution.culpritName+'.'};
+}
+export function reportPurpose(ac,id){
+ const c=ac?.caseData;if(!c||!ac.revealed?.includes(id))return '';
+ const cl=c.clues.find(x=>x.id===id);if(!cl)return '';
+ if(cl.theoryType==='method')return 'Procedimiento: busca el acceso, la oportunidad, la actuación o la ocultación que documenta el informe.';
+ if(cl.theoryType==='motive')return 'Motivo: explica qué pretendía conseguir alguien; no identifica por sí solo a esa persona.';
+ if(cl.predicateKey==='motive')return 'Interés aparente: compara las entrevistas. No confundas este dato con el motivo final.';
+ if(cl.supportOnly)return 'Contexto del expediente: sirve para entender la situación, no para descartar automáticamente a una persona.';
+ return 'Identificación: contrasta este hecho con las fichas y los registros de movimientos.';
+}
+
+// Optional reminder for the player's own reconstruction, not a correctness check.
+export function deductionNotebook(ac){
+ const c=ac?.caseData;if(!c||ac.solved)return null;
+ const revealed=c.clues.filter(cl=>ac.revealed?.includes(cl.id)).map(cl=>({id:cl.id,label:cl.label,type:cl.theoryType||(cl.supportOnly?'context':'identity'),number:c.clues.indexOf(cl)+1}));
+ const board=normalizeBoard(ac),draft=resolutionDraftState(ac).draft;
+ const person=c.suspects.find(p=>p.id===draft.culpritId);
+ const links=person?board.links.filter(l=>l.person===person.id):[];
+ const identity=revealed.filter(cl=>cl.type==='identity');
+ const marked=identity.filter(cl=>links.some(l=>l.clue===cl.id&&l.stance!=='unsure'));
+ return {person:person?.name||null,identity:identity.length,marked:marked.length,
+  conflicts:marked.filter(cl=>links.some(l=>l.clue===cl.id&&l.stance==='conflicts')).map(cl=>({label:cl.label,number:cl.number})),
+  method:revealed.some(cl=>cl.type==='method'),motive:revealed.some(cl=>cl.type==='motive'),
+  unread:c.clues.length-revealed.length};
+}
+
+// Post-case explanation: distinguish evidence available at judgment from hindsight.
+export function closureReview(ac){
+ const c=ac?.caseData;if(!ac?.solved||!c?.solution)return null;
+ const roster=c.suspects.map(s=>s.id);
+ const opened=new Set(ac.revealed||[]);
+ const identity=c.clues.filter(cl=>!cl.theoryType&&!cl.supportOnly&&cl.matchedIds.length<roster.length);
+ const compatible=list=>roster.filter(id=>list.every(cl=>cl.matchedIds.includes(id)));
+ const known=identity.filter(cl=>opened.has(cl.id)),remaining=compatible(known);
+ const proven=remaining.length===1&&remaining[0]===c.culpritId;
+ const pool=proven?known:identity;
+ // Find the shortest sufficient set, preferring already available reports on ties.
+ let best=null,knownBest=-1;
+ for(let mask=1;mask<(1<<pool.length);mask++){
+  const subset=pool.filter((_,i)=>mask&(1<<i));
+  if(best&&subset.length>best.length)continue;
+  const matches=compatible(subset);
+  if(matches.length!==1||matches[0]!==c.culpritId)continue;
+  const count=subset.filter(cl=>opened.has(cl.id)).length;
+  if(!best||subset.length<best.length||count>knownBest){best=subset;knownBest=count;}
+ }
+ const steps=[];let candidates=roster;
+ for(const cl of best||[]){
+  candidates=compatible((best||[]).slice(0,steps.length+1));
+  steps.push({id:cl.id,number:c.clues.indexOf(cl)+1,label:cl.label,text:cl.text,available:opened.has(cl.id),remaining:candidates.length});
+ }
+ const links=normalizeBoard(ac).links.filter(l=>identity.some(cl=>cl.id===l.clue));
+ const checked=links.filter(l=>l.stance!=='unsure').map(l=>{
+  const cl=identity.find(cl=>cl.id===l.clue),fits=cl.matchedIds.includes(l.person);
+  return {person:c.suspects.find(s=>s.id===l.person).name,label:cl.label,number:c.clues.indexOf(cl)+1,stance:l.stance,matches:l.stance===(fits?'fits':'conflicts'),fits};
+ });
+ const method=c.clues.find(cl=>cl.theoryType==='method'),motive=c.clues.find(cl=>cl.theoryType==='motive');
+ return {opened:c.clues.filter(cl=>opened.has(cl.id)).length,total:c.clues.length,remaining:remaining.length,proven,method:!!method&&opened.has(method.id),motive:!!motive&&opened.has(motive.id),assisted:ac.focus===0,steps,checked,uncertain:links.length-checked.length};
 }
 
 // A comparison is a player-selected view, never an evaluator of the solution.
@@ -993,7 +1254,7 @@ export function comparisonView(ac){
  const selection=normalizeComparison(ac),board=normalizeBoard(ac);
  const clues=c.clues.filter(cl=>ac.revealed?.includes(cl.id)).map(cl=>({id:cl.id,label:cl.label,text:cl.text,source:cl.source,index:c.clues.indexOf(cl)+1,predicateKey:cl.predicateKey,theoryType:cl.theoryType}));
  const people=selection.people.map(id=>{const p=c.suspects.find(p=>p.id===id),interviewed=ac.interviewed?.includes(id)||false;
- return {id:p.id,name:p.name,role:p.role,personality:p.personality,item:p.item,access:p.access,trace:p.trace,route:Object.fromEntries(c.times.map(t=>[t,p.route[t]])),interviewed,mark:ac.marks?.[id]||'',note:board.notes.find(n=>n.person===id)?.text||'',links:board.links.filter(l=>l.person===id).map(l=>({clue:l.clue,stance:l.stance})),...(interviewed?{relation:p.relation,motiveStrength:p.motiveStrength,statement:c.statements.find(x=>x.suspectId===id)?.text||''}:{})};});
+ return {id:p.id,name:p.name,role:p.role,personality:p.personality,item:p.item,access:p.access,trace:p.trace,route:Object.fromEntries(c.times.map(t=>[t,p.route[t]])),interviewed,mark:ac.marks?.[id]||'',note:board.notes.find(n=>n.person===id)?.text||'',links:board.links.filter(l=>l.person===id).map(l=>({clue:l.clue,stance:l.stance})),...(interviewed?{relation:p.relation,motiveStrength:p.motiveStrength,statement:interviewPresentation(ac,id)?.text||'',statementLabel:interviewPresentation(ac,id)?.label||'Registro',statementQuoted:!!interviewPresentation(ac,id)?.quoted}:{})};});
  return {selection,people,clues,roster:c.suspects.map(p=>({id:p.id,name:p.name,role:p.role})),times:[...c.times],crimeTime:c.crimeTime,solved:!!ac.solved};
 }
 
