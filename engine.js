@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.5.0';
+export const GAME_VERSION = '2.6.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -505,7 +505,8 @@ export function defaultSave() {
     storySolved: {},
     festivalCards: [],
     errands: {},
-    discoveries: []
+    discoveries: [],
+    carillon: normalizeCarillon(null)
   };
 }
 
@@ -526,6 +527,7 @@ export function normalizeSave(save) {
   merged.storySolved = normalizeStoryProgress(save.storySolved);
   merged.errands=normalizeErrands(save.errands);
   merged.discoveries=normalizeDiscoveries(merged,save.discoveries);
+  merged.carillon=normalizeCarillon(save.carillon);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -1016,4 +1018,36 @@ export function contextualResidentLine(save,r,date=dateKeyLocal()){
  const available=(r.fixed?TOWN_REACTIONS[r.name]||[]:[]).filter(x=>x.story?!!save.storySolved?.[x.story]:errandState(save,x.errand).done);
  const key=r.key||residentKey(r);
  return available.length?available[hashString(date+key+'|reactions')%available.length].text:residentLine(r,date);
+}
+
+// Authored independent deduction: all four symbols are used exactly once.
+export const CARILLON_SYMBOLS=['sun','moon','leaf','star'];
+export const CARILLON_CLUES=[
+ {id:'pair',place:'archive',name:'Croquis del mecanismo',text:'La luna se encuentra inmediatamente a la derecha de la hoja.',x:18,y:20},
+ {id:'order',place:'cafe',name:'Verso de la plaza',text:'Primero canta el sol y después la estrella; no tienen por qué estar juntos.',x:51,y:23},
+ {id:'first',place:'garden',name:'Azulejo del jardín',text:'La hoja aparece antes que el sol, aunque entre ambos puede haber otro símbolo.',x:30,y:31}
+];
+export function carillonMatches(discs,clues=CARILLON_CLUES.map(c=>c.id)){
+ if(!Array.isArray(discs)||discs.length!==4||new Set(discs).size!==4||discs.some(s=>!CARILLON_SYMBOLS.includes(s)))return false;
+ const pos=id=>discs.indexOf(id);
+ return (!clues.includes('pair')||pos('moon')===pos('leaf')+1)&&(!clues.includes('order')||pos('sun')<pos('star'))&&(!clues.includes('first')||pos('leaf')<pos('sun'));
+}
+export function normalizeCarillon(raw){
+ const discs=Array.isArray(raw?.discs)&&raw.discs.length===4&&raw.discs.every(s=>CARILLON_SYMBOLS.includes(s))?[...raw.discs]:Array(4).fill('sun');
+ const begun=raw?.begun===true,seen=begun&&Array.isArray(raw?.seen)?[...new Set(raw.seen.filter(id=>CARILLON_CLUES.some(c=>c.id===id)))]:[];
+ return {begun,seen,discs,solved:begun&&raw?.solved===true&&seen.length===CARILLON_CLUES.length&&carillonMatches(discs)};
+}
+export function startCarillon(save){save.carillon=normalizeCarillon(save.carillon);if(save.carillon.begun)return false;save.carillon.begun=true;return true;}
+export function readCarillonClue(save,id,place){
+ const c=CARILLON_CLUES.find(c=>c.id===id&&c.place===place),s=normalizeCarillon(save.carillon);if(!c||!s.begun||s.seen.includes(id))return false;
+ s.seen.push(id);save.carillon=s;return true;
+}
+export function rotateCarillon(save,slot,delta){
+ const s=normalizeCarillon(save.carillon);if(!s.begun||s.solved||!Number.isInteger(slot)||slot<0||slot>=4||![-1,1].includes(delta))return false;
+ s.discs[slot]=CARILLON_SYMBOLS[(CARILLON_SYMBOLS.indexOf(s.discs[slot])+delta+4)%4];save.carillon=s;return true;
+}
+export function resetCarillon(save){const s=normalizeCarillon(save.carillon);if(!s.begun||s.solved)return false;s.discs=Array(4).fill('sun');save.carillon=s;return true;}
+export function solveCarillon(save){
+ const s=normalizeCarillon(save.carillon);if(s.solved)return 'done';if(!s.begun||s.seen.length!==CARILLON_CLUES.length)return 'incomplete';
+ if(!carillonMatches(s.discs))return 'incorrect';s.solved=true;save.carillon=s;save.coins+=40;return 'success';
 }

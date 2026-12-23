@@ -185,3 +185,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Los vecinos comentan hechos que realmente hayas completado. Sus comentarios no aportan nuevas pistas ni anticipan historias sin resolver.
 - `discoveries.test.mjs` comprueba cinco objetos iniciales, tres desbloqueos, contexto, guardado, lugar correcto y ausencia de efectos en expedientes o monedas.
 - Próxima fase: una actividad de deducción visual más exigente y original, con objetos manipulables, una secuencia de varios indicios y una historia que se resuelve en los locales del pueblo.
+
+## v2.6.0 — El carillón de la plaza
+- Miniaventura de deducción visual: Jasper necesita reconstruir un mecanismo de cuatro discos. Encuentra tres indicios en el archivo, café y vivero; quedan guardados y se pueden consultar en cualquier momento.
+- Cuatro ruedas manipulables con símbolos giratorios y controles táctiles; cada símbolo se usa exactamente una vez. No hay comprobaciones parciales que revelen la solución. Puedes reiniciar el mecanismo sin penalización.
+- Una única solución entre las 256 configuraciones posibles, y las tres pistas son necesarias para identificarla. La restauración hace aparecer el carillón en la plaza, con una recompensa única de 40 monedas.
+- `carillon.test.mjs` prueba exhaustivamente el mecanismo, accesibilidad de indicios, guardado, recompensa y ausencia de efectos sobre el expediente activo.
+- Próxima fase: mejorar la variedad de investigación real mediante una escena de búsqueda de objetos, pistas de observación y reconstrucción visual no basada solamente en leer textos, con dificultad gradual.
