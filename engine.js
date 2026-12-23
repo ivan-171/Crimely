@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.4.0';
+export const GAME_VERSION = '2.5.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -504,7 +504,8 @@ export function defaultSave() {
     residentJournal: {entries:[],seenCases:[]},
     storySolved: {},
     festivalCards: [],
-    errands: {}
+    errands: {},
+    discoveries: []
   };
 }
 
@@ -524,6 +525,7 @@ export function normalizeSave(save) {
   merged.residentJournal = normalizeResidentJournal(save.residentJournal);
   merged.storySolved = normalizeStoryProgress(save.storySolved);
   merged.errands=normalizeErrands(save.errands);
+  merged.discoveries=normalizeDiscoveries(merged,save.discoveries);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -979,4 +981,39 @@ export function comparisonView(ac){
  const people=selection.people.map(id=>{const p=c.suspects.find(p=>p.id===id),interviewed=ac.interviewed?.includes(id)||false;
  return {id:p.id,name:p.name,role:p.role,personality:p.personality,item:p.item,access:p.access,trace:p.trace,route:Object.fromEntries(c.times.map(t=>[t,p.route[t]])),interviewed,mark:ac.marks?.[id]||'',note:board.notes.find(n=>n.person===id)?.text||'',links:board.links.filter(l=>l.person===id).map(l=>({clue:l.clue,stance:l.stance})),...(interviewed?{relation:p.relation,motiveStrength:p.motiveStrength,statement:c.statements.find(x=>x.suspectId===id)?.text||''}:{})};});
  return {selection,people,clues,roster:c.suspects.map(p=>({id:p.id,name:p.name,role:p.role})),times:[...c.times],crimeTime:c.crimeTime,solved:!!ac.solved};
+}
+
+// Objects in the free-roaming village are keepsakes, never case evidence.
+export const VILLAGE_DISCOVERIES=[
+ {id:'tea',place:'cafe',name:'Tetera de Mabel',action:'Preparar una taza',art:'tea',x:84,y:46,text:'La tetera está tibia. Mabel mezcla bergamota y un poco de miel cuando alguien necesita descansar.',memory:'El aroma de una pausa en Café Bellota.'},
+ {id:'letters',place:'post',name:'Casillero de cartas',action:'Ordenar el casillero',art:'letters',x:18,y:27,text:'Cada casilla de Arlo corresponde a una calle. Las cartas que esperan aquí sólo contienen saludos y noticias del pueblo.',memory:'Las pequeñas rutas que unen a los vecinos.'},
+ {id:'book',place:'archive',name:'Libro de visitas',action:'Pasar una página',art:'book',x:48,y:54,text:'Elara conserva recuerdos de quienes pasan por la sala de lectura. Las fechas hablan de visitas, no de investigaciones.',memory:'Una página tranquila entre los registros.'},
+ {id:'sprout',place:'garden',name:'Maceta de camelias',action:'Regar con cuidado',art:'plant',x:88,y:48,text:'Briar deja una regadera junto a las camelias. Un poco de agua basta para que la tierra recobre su color.',memory:'Una camelia que seguirá creciendo.'},
+ {id:'watch',place:'clock',name:'Reloj de bolsillo',action:'Escuchar el tic-tac',art:'clock',x:13,y:19,text:'Jasper ha dejado un reloj sobre el banco para comprobar si su tic-tac es regular. No es el reloj del expediente.',memory:'El sonido paciente de un mecanismo.'},
+ {id:'map',place:'archive',name:'Plano del andén',action:'Contemplar el plano',art:'map',x:66,y:20,story:'railmap',text:'El plano histórico ha regresado al archivo. Elara lo expone para que todos puedan consultar las antiguas calles.',memory:'El viejo andén, recuperado gracias a la investigación.'},
+ {id:'program',place:'post',name:'Programa de reapertura',action:'Guardar una copia',art:'program',x:66,y:22,story:'railticket',text:'La reapertura ya tiene un programa con una segunda visita para quien no cabía en la primera.',memory:'El día en que volvió a abrir la estación.'},
+ {id:'blossom',place:'garden',name:'Primer brote del encargo',action:'Admirar el brote',art:'flower',x:50,y:68,errand:'seeds',text:'Las semillas correctas ya han dado un brote en la bandeja que Briar preparó para Mabel.',memory:'Una pequeña flor nacida de tu ayuda.'}
+];
+export function unlockedDiscovery(save,d){return (!d.story||!!save.storySolved?.[d.story])&&(!d.errand||errandState(save,d.errand).done);}
+export function normalizeDiscoveries(save,raw=save.discoveries){
+ if(!Array.isArray(raw))return [];
+ return [...new Set(raw.filter(id=>VILLAGE_DISCOVERIES.some(d=>d.id===id&&unlockedDiscovery(save,d))))];
+}
+export function discoveryList(save,place=null){const owned=normalizeDiscoveries(save);return VILLAGE_DISCOVERIES.filter(d=>!place||d.place===place).map(d=>({...d,available:unlockedDiscovery(save,d),collected:owned.includes(d.id)}));}
+export function collectDiscovery(save,id,place){
+ const d=VILLAGE_DISCOVERIES.find(x=>x.id===id&&x.place===place);if(!d||!unlockedDiscovery(save,d))return false;
+ const owned=normalizeDiscoveries(save);if(owned.includes(id))return false;
+ save.discoveries=[...owned,id];return true;
+}
+const TOWN_REACTIONS={
+ 'Mabel Kettle':[{story:'recipe',text:'La libreta volvió seca y a salvo. Hoy he preparado los bollos que pudimos recuperar.'},{story:'railticket',text:'Arlo me explicó cómo organizar las dos visitas. Ahora puedo invitar a nuestras vecinas sin quitar sitio a nadie.'},{errand:'seeds',text:'Las semillas que encontraste crecen junto a mi ventana. Gracias por ayudarme a elegir el paquete.'}],
+ 'Arlo Tern':[{story:'railticket',text:'El cartel de la reapertura ya está colgado. Las antiguas trabajadoras tienen su segunda visita.'},{story:'railmap',text:'El plano recuperado está a salvo en el archivo. La exposición puede continuar.'},{errand:'post',text:'La ruta de los sobres ya no se me mezcla. He colocado las etiquetas en su orden correcto.'}],
+ 'Elara Wick':[{story:'railmap',text:'He enmarcado el plano del andén. Esta vez no tendrá que salir del archivo para consultarlo.'},{story:'ribbon',text:'El acta corregida de la feria está archivada. Fue bueno que esperaras a comprobar las papeletas.'},{errand:'clock',text:'Gracias por recordar la hora del reloj. La sala de lectura vuelve a tener su tic-tac.'}],
+ 'Briar Huxley':[{story:'railmap',text:'Con la copia del plano puedo comparar las lindes sin retirar el original. He aprendido la lección.'},{errand:'seeds',text:'He separado un brote para Mabel. Las flores de sombra necesitaban precisamente ese paquete.'}],
+ 'Jasper Rooke':[{story:'ribbon',text:'La cinta no valía estropear la feria. Me alegro de que terminara bien para todos.'},{errand:'clock',text:'Ya tengo el mecanismo revisado. El reloj de la biblioteca marcha de nuevo.'}]
+};
+export function contextualResidentLine(save,r,date=dateKeyLocal()){
+ const available=(r.fixed?TOWN_REACTIONS[r.name]||[]:[]).filter(x=>x.story?!!save.storySolved?.[x.story]:errandState(save,x.errand).done);
+ const key=r.key||residentKey(r);
+ return available.length?available[hashString(date+key+'|reactions')%available.length].text:residentLine(r,date);
 }

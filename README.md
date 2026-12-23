@@ -178,3 +178,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Marca hipótesis o escribe notas en cualquiera de las fichas: comparten los hilos y apuntes del tablero original. Tu selección se guarda junto al expediente sin efecto en puntuación o solución.
 - `compare.test.mjs` prueba selecciones, intercambio, migración, rechazo de pistas ocultas, declaraciones, notas y ausencia de efectos secundarios en casos diarios y ambas historias.
 - Próxima fase: pequeñas interacciones con objetos físicos de los establecimientos y conversaciones contextuales que recuerden los casos y el progreso sin convertir el paseo en otra lista de formularios.
+
+## v2.5.0 — Pequeños recuerdos
+- Cinco objetos interactivos en el paseo: preparar una taza de té, ordenar un casillero, pasar una página, regar una camelia y escuchar un reloj. Tres recuerdos adicionales aparecen tras los encargos y capítulos correspondientes: brote, plano y programa.
+- Cada objeto tiene una ilustración e interacción propia. Los pequeños recuerdos quedan registrados en el cuaderno y pueden volver a visitarse; no dan monedas ni puntos, no caducan ni interfieren en el expediente.
+- Los vecinos comentan hechos que realmente hayas completado. Sus comentarios no aportan nuevas pistas ni anticipan historias sin resolver.
+- `discoveries.test.mjs` comprueba cinco objetos iniciales, tres desbloqueos, contexto, guardado, lugar correcto y ausencia de efectos en expedientes o monedas.
+- Próxima fase: una actividad de deducción visual más exigente y original, con objetos manipulables, una secuencia de varios indicios y una historia que se resuelve en los locales del pueblo.
