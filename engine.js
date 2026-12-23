@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.1.0';
+export const GAME_VERSION = '2.2.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -882,4 +882,25 @@ export function chooseErrand(save,id,option){
 export function resetErrandDraft(save,id){const r=editErrand(save,id);if(!r||r.done)return false;r.draft=[];return true;}
 export function completeErrand(save,id){
  const e=ERRANDS.find(e=>e.id===id);if(!e)return 'invalid';const r=editErrand(save,id);if(r.done)return 'done';if(r.seen.length!==e.clues.length||r.draft.length!==e.solution.length)return 'incomplete';if(!correctErrand(e,r.draft))return 'incorrect';r.done=true;save.coins+=e.reward;return 'success';
+}
+
+// Free-roaming neighbourhood; not a case timeline or evidence.
+export const VILLAGE_PLACES=[
+ {id:'cafe',name:'Café Bellota',short:'Café Bellota',owner:'Mabel Kettle',errand:'seeds',description:'Huele a té tostado, miel y pan recién hecho.',changed:'Las macetas de Mabel están llenas de flores de sombra gracias a tu encargo.'},
+ {id:'post',name:'Oficina de correos',short:'Correos',owner:'Arlo Tern',errand:'post',description:'Los sobres esperan junto a las cajas de reparto.',changed:'La correspondencia está ordenada y preparada para salir.'},
+ {id:'archive',name:'Archivo Municipal',short:'Archivo',owner:'Elara Wick',errand:'clock',description:'La sala de lectura guarda las historias del pueblo.',changed:'El reloj reparado marca la hora; Elara ha vuelto a abrir la sala de lectura.'},
+ {id:'garden',name:'Jardín de Invierno',short:'Vivero',owner:'Briar Huxley',errand:'seeds',description:'La luz atraviesa los cristales entre helechos y camelias.',changed:'Briar ha preparado una nueva bandeja de brotes para el café.'},
+ {id:'clock',name:'Taller del Relojero',short:'Relojería',owner:'Jasper Rooke',errand:'clock',description:'Los pequeños mecanismos ocupan todo el banco de trabajo.',changed:'El reloj de la biblioteca funciona; Jasper ha dejado libre la mesa de reparación.'}
+];
+const VILLAGE_ROUTINES={
+ 'Mabel Kettle':[['cafe','Prepara la primera tetera.',27],['cafe','Sirve bollos junto a la ventana.',66],['cafe','Limpia el mostrador.',42]],
+ 'Arlo Tern':[['post','Clasifica las cartas de la mañana.',27],['cafe','Toma un té durante su descanso.',22],['clock','Recoge su reloj antes de volver a casa.',71]],
+ 'Elara Wick':[['archive','Ordena las fichas del catálogo.',72],['garden','Busca flores para prensar entre los libros.',24],['archive','Lee junto a la lámpara.',37]],
+ 'Briar Huxley':[['garden','Riega las macetas del invernadero.',73],['garden','Trasplanta unos esquejes.',62],['garden','Revisa los brotes antes de irse.',40]],
+ 'Jasper Rooke':[['clock','Ajusta los engranajes del taller.',26],['clock','Prueba un reloj de bolsillo.',65],['clock','Recibe a Arlo junto al banco.',33]]
+};
+export function villageState(save,hour=new Date().getHours()){
+ const phase=dayPhase(hour),i=phase==='morning'?0:phase==='afternoon'?1:2;
+ const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity,x};});
+ return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,restored:errandState(save,p.errand).done,people:people.filter(r=>r.place===p.id)}))};
 }

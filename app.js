@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '2.1.0';
+const GAME_VERSION = '2.2.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -885,6 +885,27 @@ function completeErrand(save,id){
  const e=ERRANDS.find(e=>e.id===id);if(!e)return 'invalid';const r=editErrand(save,id);if(r.done)return 'done';if(r.seen.length!==e.clues.length||r.draft.length!==e.solution.length)return 'incomplete';if(!correctErrand(e,r.draft))return 'incorrect';r.done=true;save.coins+=e.reward;return 'success';
 }
 
+// Free-roaming neighbourhood; not a case timeline or evidence.
+const VILLAGE_PLACES=[
+ {id:'cafe',name:'Café Bellota',short:'Café Bellota',owner:'Mabel Kettle',errand:'seeds',description:'Huele a té tostado, miel y pan recién hecho.',changed:'Las macetas de Mabel están llenas de flores de sombra gracias a tu encargo.'},
+ {id:'post',name:'Oficina de correos',short:'Correos',owner:'Arlo Tern',errand:'post',description:'Los sobres esperan junto a las cajas de reparto.',changed:'La correspondencia está ordenada y preparada para salir.'},
+ {id:'archive',name:'Archivo Municipal',short:'Archivo',owner:'Elara Wick',errand:'clock',description:'La sala de lectura guarda las historias del pueblo.',changed:'El reloj reparado marca la hora; Elara ha vuelto a abrir la sala de lectura.'},
+ {id:'garden',name:'Jardín de Invierno',short:'Vivero',owner:'Briar Huxley',errand:'seeds',description:'La luz atraviesa los cristales entre helechos y camelias.',changed:'Briar ha preparado una nueva bandeja de brotes para el café.'},
+ {id:'clock',name:'Taller del Relojero',short:'Relojería',owner:'Jasper Rooke',errand:'clock',description:'Los pequeños mecanismos ocupan todo el banco de trabajo.',changed:'El reloj de la biblioteca funciona; Jasper ha dejado libre la mesa de reparación.'}
+];
+const VILLAGE_ROUTINES={
+ 'Mabel Kettle':[['cafe','Prepara la primera tetera.',27],['cafe','Sirve bollos junto a la ventana.',66],['cafe','Limpia el mostrador.',42]],
+ 'Arlo Tern':[['post','Clasifica las cartas de la mañana.',27],['cafe','Toma un té durante su descanso.',22],['clock','Recoge su reloj antes de volver a casa.',71]],
+ 'Elara Wick':[['archive','Ordena las fichas del catálogo.',72],['garden','Busca flores para prensar entre los libros.',24],['archive','Lee junto a la lámpara.',37]],
+ 'Briar Huxley':[['garden','Riega las macetas del invernadero.',73],['garden','Trasplanta unos esquejes.',62],['garden','Revisa los brotes antes de irse.',40]],
+ 'Jasper Rooke':[['clock','Ajusta los engranajes del taller.',26],['clock','Prueba un reloj de bolsillo.',65],['clock','Recibe a Arlo junto al banco.',33]]
+};
+function villageState(save,hour=new Date().getHours()){
+ const phase=dayPhase(hour),i=phase==='morning'?0:phase==='afternoon'?1:2;
+ const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity,x};});
+ return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,restored:errandState(save,p.errand).done,people:people.filter(r=>r.place===p.id)}))};
+}
+
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const view = $('#view');
@@ -986,8 +1007,8 @@ function renderHud() {
   hud.innerHTML=`<span class="hud-pill">🪙 ${save.coins}</span><span class="hud-pill">⭐ Nv. ${lv.level}</span><button class="hud-sound" data-action="audio-toggle" aria-label="${audioArmed&&save.settings.sound?'Silenciar audio':'Activar audio'}" aria-pressed="${audioArmed&&save.settings.sound}">${audioIcon()}</button>`;
 }
 function setRoute(next) {
-  route=next;if(next==='errands')selectedErrand='';
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands')&&b.dataset.route==='archive'))));
+  route=next;if(next==='errands')selectedErrand='';if(next==='village')villagePlace='';
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village')&&b.dataset.route==='archive'))));
   render();
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1108,6 +1129,55 @@ function renderErrands(){
  view.innerHTML=`<button class="btn ghost commission-back" data-action="errand-back">‹ Volver al tablón</button><section class="errand-brief">${errandArt(e)}<div><div class="eyebrow">${esc(e.place)}</div><h1>${esc(e.title)}</h1><p>${esc(e.intro)}</p></div></section><div class="section-title"><h2>Habla con los vecinos</h2><p>${s.seen.length}/${e.clues.length}</p></div><div class="errand-witnesses">${e.clues.map(c=>{const r=residentRoster(save).find(x=>x.fixed&&x.name===c.name),seen=s.seen.includes(c.name);return `<article class="errand-witness"><span class="errand-portrait">${portrait(r||{name:c.name})}</span><div><h3>${esc(c.name)}</h3>${seen?`<blockquote>«${esc(c.text)}»</blockquote>`:`<button class="btn secondary" data-action="errand-hear" data-id="${e.id}" data-name="${esc(c.name)}">Preguntar</button>`}</div></article>`;}).join('')}</div><section class="errand-work"><div class="eyebrow">MESA DE TRABAJO</div><h2>${esc(e.instruction)}</h2>${e.kind==='order'?`<div class="errand-order" aria-label="Orden elegido">${e.options.map((_,i)=>`<button data-action="errand-choose" data-id="${e.id}" data-option="${s.draft[i]||''}" ${!s.draft[i]||s.done?'disabled':''}><span>${i+1}</span><strong>${esc(e.options.find(o=>o.id===s.draft[i])?.label||'Vacío')}</strong></button>`).join('')}</div>`:''}<div class="errand-options">${e.options.map(o=>`<button class="errand-option ${s.draft.includes(o.id)?'picked':''}" aria-pressed="${s.draft.includes(o.id)}" data-action="errand-choose" data-id="${e.id}" data-option="${o.id}" ${s.done?'disabled':''}>${errandArt(e,o)}<strong>${esc(o.label)}</strong>${e.kind==='order'&&s.draft.includes(o.id)?`<span class="choice-number">${s.draft.indexOf(o.id)+1}</span>`:''}</button>`).join('')}</div>${s.done?`<div class="errand-reward"><span>${errandArt(e)}</span><div><h3>Sello de ${esc(e.stamp)} conseguido</h3><p>${esc(e.ending)}</p><strong>+ ${e.reward} monedas (una vez)</strong></div></div><button class="btn" data-action="errand-back">Volver al tablón</button>`:`<p class="small">${full?'Revisa las declaraciones y tu elección.':'Escucha primero a los dos vecinos.'}</p><div class="btn-row"><button class="btn ghost" data-action="errand-reset" data-id="${e.id}" ${!s.draft.length?'disabled':''}>Reordenar / borrar</button><button class="btn" data-action="errand-submit" data-id="${e.id}" ${!full||s.draft.length!==e.solution.length?'disabled':''}>Entregar encargo</button></div>`}</section>`;
 }
 
+let villagePlace='';
+let shownVillagePhase='';
+const villagePositions={cafe:[20,26],post:[76,23],archive:[48,25],garden:[19,73],clock:[77,72],office:[48,74]};
+function villageFacade(p){
+ const art={
+ cafe:'<rect x="17" y="34" width="93" height="45" fill="#e1c49c" stroke="#705740" stroke-width="2"/><path d="M10 35 64 7 117 35Z" fill="#a26955" stroke="#6b4c42" stroke-width="2"/><rect x="25" y="43" width="34" height="26" fill="#d9bc7d" stroke="#806443" stroke-width="2"/><path d="M42 43v26m-17-13h34" stroke="#806443" stroke-width="2"/><path d="M27 37h30l6 12H21Z" fill="#859f86"/><path d="M24 37h8l-3 12h-8m19-12h8l3 12h-9" fill="#eee0be"/><rect x="76" y="47" width="18" height="32" fill="#597264" stroke="#4e5847"/><path d="M25 75h34v5H25Z" fill="#96744d"/>',
+ post:'<rect x="17" y="35" width="95" height="44" fill="#b9c9b3" stroke="#6d7561" stroke-width="2"/><path d="M11 35 64 8 118 35Z" fill="#627c79" stroke="#4d635e" stroke-width="2"/><rect x="53" y="45" width="24" height="34" fill="#688274" stroke="#4b6259"/><rect x="28" y="48" width="15" height="18" fill="#e1c895" stroke="#6e7662"/><rect x="88" y="48" width="15" height="18" fill="#e1c895" stroke="#6e7662"/><rect x="55" y="24" width="18" height="12" rx="1" fill="#f3e7c7"/><path d="M55 24l9 7 9-7" fill="none" stroke="#7f6545"/><path d="M8 53h15v25H8z" fill="#a5604b" stroke="#754f3f"/><path d="M11 58h9" stroke="#f2d5a5" stroke-width="2"/>',
+ archive:'<rect x="16" y="34" width="96" height="44" fill="#c7c1a8" stroke="#706d5c" stroke-width="2"/><path d="M9 34 64 9 119 34Z" fill="#647b72" stroke="#52605a" stroke-width="2"/><path d="M22 39v35m25-35v35m33-35v35m25-35v35" stroke="#f0ddba" stroke-width="7"/><rect x="54" y="42" width="20" height="35" fill="#6c6659"/><path d="M18 77h93v5H18zm-6 5h105v4H12z" fill="#a69d86"/><path d="M51 25h26" stroke="#ecd6ab" stroke-width="3"/>',
+ garden:'<path d="M17 38 38 11h49l25 27v45H17Z" fill="#b9d1c5" fill-opacity=".92" stroke="#547b69" stroke-width="3"/><path d="M17 38h95M38 11l9 27v45M87 11l-9 27v45M17 60h95M64 11v72" stroke="#6a907a" stroke-width="2"/><rect x="52" y="44" width="23" height="39" fill="#cbdcd0" stroke="#648d78" stroke-width="2"/><path d="M25 71q-15-22 8-14 3-17 8-6 10-12 11 4v20Z" fill="#698e64"/><path d="M80 73q-4-22 8-19 4-9 9 1 11-2 10 14v6Z" fill="#63895d"/>',
+ clock:'<rect x="18" y="35" width="92" height="45" fill="#c5ab8e" stroke="#77593f" stroke-width="2"/><path d="M12 35 64 6 115 35Z" fill="#805d50" stroke="#65483f" stroke-width="2"/><circle cx="64" cy="27" r="13" fill="#e9d8ae" stroke="#8a6c45" stroke-width="3"/><path d="M64 19v8l5 4" stroke="#5d503e" stroke-width="2" fill="none"/><rect x="48" y="47" width="25" height="33" fill="#74604e"/><rect x="25" y="45" width="15" height="22" fill="#dbba7a" stroke="#8d704f"/><rect x="83" y="45" width="15" height="22" fill="#dbba7a" stroke="#8d704f"/>',
+ office:'<rect x="19" y="35" width="89" height="46" fill="#d3bd96" stroke="#796448" stroke-width="2"/><path d="M12 35 64 7 115 35Z" fill="#45685d" stroke="#4b5a4f" stroke-width="2"/><rect x="54" y="47" width="21" height="34" fill="#507266"/><rect x="27" y="45" width="20" height="22" fill="#d4c591" stroke="#7c765c"/><rect x="84" y="45" width="17" height="22" fill="#d4c591" stroke="#7c765c"/><circle cx="61" cy="27" r="8" fill="#e2c47f"/><path d="m66 32 6 6" stroke="#685e48" stroke-width="3"/>'};
+ return `<svg viewBox="0 0 128 90" class="village-facade" aria-hidden="true"><ellipse cx="64" cy="80" rx="58" ry="7" fill="#405846" opacity=".27"/>${art[p.id]}</svg>`;
+}
+function villageCover(){return `<button class="village-cover" data-route="village"><span>${villageFacade({id:'cafe'})}${villageFacade({id:'garden'})}</span><div><small>PASEO POR BRAMBLEWICK</small><strong>Salir al pueblo</strong><em>Visita los locales y sus habitantes.</em></div><i aria-hidden="true">›</i></button>`;}
+function villageMapArt(){return `<svg viewBox="0 0 640 440" class="village-ground" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="vland" x2="0" y2="1"><stop stop-color="#b8c5a1"/><stop offset="1" stop-color="#88a188"/></linearGradient></defs><rect width="640" height="440" fill="url(#vland)"/><path d="M0 5Q160 20 266 0M0 419Q124 393 246 440M600 0Q570 139 622 245T640 437" fill="none" stroke="#708f77" stroke-width="45" opacity=".6"/><path d="M0 206Q147 176 321 210T640 190M318 0Q300 150 318 215T313 440" stroke="#77866a" stroke-width="38" fill="none"/><path d="M0 206Q147 176 321 210T640 190M318 0Q300 150 318 215T313 440" stroke="#d7c6a0" stroke-width="29" fill="none"/><path d="M122 95L122 185M489 93L489 210M122 312L122 201M489 310L489 210" stroke="#c6b58c" stroke-width="17" fill="none"/><ellipse cx="320" cy="208" rx="55" ry="34" fill="#c5b78e" stroke="#a49a77" stroke-width="3"/><ellipse cx="320" cy="209" rx="25" ry="13" fill="#799b98" stroke="#b09a73" stroke-width="4"/><path d="M320 190v18m-12-10q12-15 24 0" fill="none" stroke="#e4ecdc" stroke-width="2"/>${[[39,25],[207,24],[409,25],[596,88],[31,315],[205,398],[414,398],[590,383],[35,395],[595,320]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse cy="15" rx="20" ry="9" fill="#4d7157" opacity=".4"/><path d="M0 15V-9" stroke="#725b42" stroke-width="5"/><path d="M-19 0Q-25-14-10-19Q0-34 11-18Q27-13 18 2Q8 11 0 5Q-11 13-19 0Z" fill="#587c62" stroke="#476e55" stroke-width="2"/></g>`).join('')}<g fill="#e6d7b4" stroke="#9b855d" stroke-width="2"><path d="M278 196h13v7h-13zM350 220h13v7h-13z"/></g></svg>`;}
+function villageSprite(r){
+ const palette={
+ 'Mabel Kettle':['#e4b996','#8c6955','#a35a48','#e6d6a8'],
+ 'Arlo Tern':['#a96850','#443f35','#577b81','#4c6874'],
+ 'Elara Wick':['#f1c9a6','#453f48','#795e83','#c6bd91'],
+ 'Briar Huxley':['#d39b76','#8b4e35','#688767','#c0a16a'],
+ 'Jasper Rooke':['#dfbd9e','#9c9a90','#927553','#bda575']
+ }[r.name]||['#d39b76','#5a4940','#6c8a78','#e6d6a8'];
+ const [skin,hair,coat,accent]=palette;
+ const hat=r.name==='Arlo Tern'?'<path d="M17 25Q17 9 37 10T57 25L60 30H15Z" fill="#4c6874" stroke="#354d50"/><path d="M17 28h45l-4 5H17Z" fill="#354d50"/>':r.name==='Briar Huxley'?'<path d="M24 22q0-12 13-12t13 12" fill="#c0a16a" stroke="#806c46"/><ellipse cx="37" cy="27" rx="26" ry="5" fill="#cfb073" stroke="#947749"/>':'';
+ const accessories=r.name==='Elara Wick'?'<g fill="none" stroke="#665164" stroke-width="1.7"><circle cx="30" cy="39" r="6"/><circle cx="45" cy="39" r="6"/><path d="M36 39h3"/></g>':r.name==='Jasper Rooke'?'<path d="M28 52q5-6 10-1 5-5 10 1-3 5-10 2-7 3-10-2Z" fill="#8d8a80"/>':'';
+ return `<svg class="village-sprite" viewBox="0 0 74 119" aria-hidden="true"><ellipse cx="37" cy="113" rx="26" ry="5" fill="#5f503a" opacity=".27"/><g class="village-sprite-body"><path d="M24 92h12v17H23zm15 0h12v17H39z" fill="#645d4b" stroke="#4d473b"/><path d="M22 106h14v8H18q-3-7 4-8m18 0h14q7 1 4 8H40Z" fill="#54463a"/><path d="M19 61q-9 13-10 26 3 6 8 3l11-19m27-10q10 14 10 26-3 6-8 3L46 71" fill="${coat}" stroke="#66513d" stroke-width="1.5"/><path d="M19 85q-8-3-9 4 1 6 7 3l5-4m34-3q8-3 9 4-1 6-7 3l-5-4" fill="${skin}" stroke="#795747"/><path d="M23 60h28l6 36H17Z" fill="${coat}" stroke="#5d503e" stroke-width="1.5"/><path d="M27 67l20 0-3 25H30Z" fill="${accent}" opacity=".85"/><path d="M30 54v10l7 6 7-6V54" fill="${skin}" stroke="#795747"/><path d="M16 40Q9 15 33 12Q58 8 58 38L55 52H19Z" fill="${hair}"/><ellipse cx="18" cy="43" rx="4" ry="6" fill="${skin}"/><ellipse cx="56" cy="43" rx="4" ry="6" fill="${skin}"/><path d="M19 33Q20 21 37 21Q54 21 55 38V47Q54 59 37 61Q21 59 19 47Z" fill="${skin}" stroke="#795747"/><path d="M16 34Q18 11 38 14Q57 15 57 34Q45 32 43 23Q29 33 16 34Z" fill="${hair}"/>${hat}<g fill="#4a423b"><circle cx="30" cy="40" r="2"/><circle cx="45" cy="40" r="2"/></g><path d="M37 41l-2 6 3 1M32 52q5 3 10 0" fill="none" stroke="#95634e" stroke-linecap="round"/>${accessories}</g></svg>`;
+}
+function villageInterior(p){
+ const plant=(x,y,n=1)=>`<g transform="translate(${x} ${y}) scale(${n})"><path d="M-15 4h30l-5 24h-20Z" fill="#b67754" stroke="#80523c" stroke-width="2"/><path d="M0 5v-37M0-12q-23-18-22-5 12 16 22 17M0-20q25-20 21-4-9 11-21 12" fill="#6e946a" stroke="#4c7656" stroke-width="2"/></g>`;
+ const shelves=(x,y)=>`<g transform="translate(${x} ${y})"><rect width="155" height="136" fill="#967453" stroke="#66533d" stroke-width="4"/><rect x="9" y="10" width="137" height="116" fill="#c19d72"/>${[0,1,2].map(r=>`<g transform="translate(15 ${15+r*37})">${[0,1,2,3,4,5,6].map((v)=>`<rect x="${v*18}" y="${(v%3)*3}" width="${12+v%3}" height="${28-v%3*3}" fill="${['#718e75','#b37e5e','#d1b273','#808d9b'][v%4]}" stroke="#746149"/>`).join('')}<path d="M-5 30h137" stroke="#6e543c" stroke-width="4"/></g>`).join('')}</g>`;
+ const desk=(x,y,w=170)=>`<g transform="translate(${x} ${y})"><path d="M0 8 20-9H${w-20}L${w} 8Z" fill="#c49f71" stroke="#765c41" stroke-width="3"/><rect x="5" y="9" width="${w-10}" height="31" fill="#a27e56" stroke="#71553c" stroke-width="2"/><path d="M10 40v40h12V40m${w-44} 0v40h12V40" fill="#92704c" stroke="#71553c" stroke-width="2"/></g>`;
+ const windowArt=(x,y)=>`<g transform="translate(${x} ${y})"><rect width="152" height="101" fill="#a7865e" stroke="#715b41" stroke-width="3"/><rect x="7" y="7" width="138" height="87" fill="#adc6bd" class="village-window"/><path d="M7 67q39-29 70 0t68-9v36H7Z" fill="#809e85"/><path d="M76 7v87M7 51h138" stroke="#93744f" stroke-width="5"/></g>`;
+ const clock=(x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#b89462" stroke="#755c3f" stroke-width="3"/><circle r="${r-5}" fill="#f5e5bb" stroke="#9a7f51"/><path d="M0 ${-r+9}V0L${r*.45} ${r*.18}" stroke="#62503a" stroke-width="2.5" fill="none"/></g>`;
+ const props={
+ cafe:windowArt(235,28)+'<rect x="22" y="21" width="151" height="128" fill="#9d7a54" stroke="#765638" stroke-width="3"/><rect x="30" y="30" width="135" height="110" fill="#c69e75"/>'+[0,1,2].map(r=>'<g transform="translate(36 '+(35+r*34)+')"><path d="M-5 29h133" stroke="#765638" stroke-width="4"/>'+[0,1,2,3].map(i=>'<g transform="translate('+(i*31)+' 0)" fill="'+(['#eee1c3','#759481','#b2785b','#b7ab82'][i])+'" stroke="#8e7357" stroke-width="1.4"><path d="M3 9h20l-3 17H6Z"/><path d="M23 12q10 0 5 7h-5" fill="none"/><ellipse cx="13" cy="9" rx="10" ry="3" fill="#dfcba2"/></g>').join('')+'</g>').join('')+desk(350,173,225)+'<g fill="#e9d4a9" stroke="#9c7d52" stroke-width="1.5"><ellipse cx="433" cy="164" rx="14" ry="5"/><path d="M422 147h22l-3 17h-16Z"/><path d="M444 150q13-1 6 8h-7" fill="none"/><path d="M475 151h49v15h-49Z" fill="#b9774e"/></g>'+desk(54,218,148)+(p.restored?plant(275,137,.7)+plant(345,137,.7)+'<g fill="#d9c9e6"><circle cx="275" cy="113" r="8"/><circle cx="344" cy="111" r="8"/></g>':plant(309,140,.7)),
+ post:windowArt(240,28)+`<g fill="#b99c6b" stroke="#8c704e" stroke-width="3"><rect x="18" y="18" width="182" height="169"/>${Array.from({length:12},(_,i)=>`<rect x="${27+(i%4)*42}" y="${27+Math.floor(i/4)*51}" width="36" height="43" fill="#f0ddb3"/><path d="M${31+i%4*42} ${50+Math.floor(i/4)*51}h27" stroke="#957952"/>`).join('')}</g>`+desk(335,184,235)+`<g fill="#f4e3bc" stroke="#a78b59" stroke-width="2">${Array.from({length:p.restored?4:6},(_,i)=>`<rect x="${369+i*(p.restored?41:22)}" y="${p.restored?169:166+(i%2)*8}" width="34" height="17" transform="rotate(${p.restored?0:i%2?13:-12} ${385+i*22} 175)"/>`).join('')}</g>`,
+ archive:shelves(19,24)+shelves(466,24)+windowArt(235,26)+desk(188,190,258)+(p.restored?clock(310,23,17):'<circle cx="310" cy="23" r="15" fill="#ad9a79" stroke="#89765c" stroke-width="2"/><path d="M301 23h18" stroke="#987d59" stroke-width="2"/>')+'<g fill="#f7e9c2" stroke="#a08a60" stroke-width="2"><path d="M260 180q20-6 41 2v14q-21-9-41-4Z"/><path d="M301 182q20-8 39-2v14q-19-4-39 2Z"/></g>',
+ garden:'<g fill="#c5dacf" stroke="#789587" stroke-width="5"><path d="M15 15h610v136H15Z"/><path d="M120 15v136M240 15v136M360 15v136M480 15v136M15 81h610" fill="none"/></g>'+desk(17,188,190)+desk(424,188,195)+[51,115,176,470,531,584].map((x,i)=>plant(x,174,i%2?.72:.88)).join('')+(p.restored?'<g fill="#d2bd84" stroke="#9c8154"><rect x="253" y="220" width="133" height="28"/><path d="M270 220v-15m25 15v-22m27 22v-13m26 13v-19m20 19v-15" stroke="#668f62" stroke-width="5"/></g>':'<path d="M259 238h120" stroke="#a9b28a" stroke-width="3" stroke-dasharray="6 8"/>'),
+ clock:shelves(445,24)+windowArt(243,28)+desk(24,184,240)+clock(80,45,24)+clock(140,67,32)+clock(205,37,18)+(p.restored?'<rect x="68" y="164" width="80" height="14" rx="2" fill="#e5cdaa" stroke="#9f7d50"/>':clock(95,164,22))+'<path d="M164 166l32-5m-10-4 9 4-7 6M217 168l17-14" stroke="#6a6b63" stroke-width="4" stroke-linecap="round"/>'
+ };
+ return `<svg class="village-room-art" viewBox="0 0 640 315" role="img" aria-label="Interior ilustrado de ${esc(p.name)}"><rect width="640" height="199" fill="${p.id==='garden'?'#9eb4a3':'#d9c5a3'}"/><path d="M0 0h640v9H0ZM0 190h640v12H0Z" fill="#907452"/><rect y="202" width="640" height="113" fill="#a68a62"/><g stroke="#806b50" stroke-width="1.5" opacity=".7"><path d="M0 232h640M0 268h640M0 305h640M0 315l110-113M160 315l62-113M320 315v-113M480 315l-60-113M640 315l-110-113"/></g>${props[p.id]}<rect width="640" height="315" class="village-night-shade" fill="#354661" pointer-events="none"/></svg>`;
+}
+function renderVillage(){
+ const state=villageState(save);shownVillagePhase=state.phase;const p=state.places.find(x=>x.id===villagePlace),phaseLabel={morning:'Mañana',afternoon:'Tarde',night:'Noche'}[state.phase];
+ if(!p){view.innerHTML=`<section class="village-title"><div class="eyebrow">PASEO LIBRE · ${phaseLabel}</div><h1>Las calles de Bramblewick</h1><p>Toca un edificio para entrar. Las rutinas son las de hoy, no forman parte de tu expediente.</p></section><div class="village-map">${villageMapArt()}${[...state.places,{id:'office',short:'Despacho',people:[]}].map(x=>{const [left,top]=villagePositions[x.id];return `<button class="village-building" style="left:${left}%;top:${top}%" ${x.id==='office'?'data-route="office"':'data-action="village-enter" data-id="'+x.id+'"'} aria-label="Entrar en ${esc(x.name||x.short)}">${villageFacade(x)}<strong>${esc(x.short)}</strong>${x.people.length?`<span class="village-occupants">${x.people.length}</span>`:''}</button>`;}).join('')}</div><div class="section-title"><h2>¿Dónde están los vecinos?</h2><p>${phaseLabel}</p></div><div class="village-routines">${state.people.map(r=>`<button data-action="village-enter" data-id="${r.place}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(state.places.find(p=>p.id===r.place).short)} · ${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`;return;}
+ view.innerHTML=`<button class="btn ghost" data-action="village-back">‹ Volver a las calles</button><section class="village-title"><div class="eyebrow">${phaseLabel} · PASEO LIBRE</div><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p></section><div class="village-scene">${villageInterior(p)}${p.people.map(r=>`<button class="village-person" style="left:${r.x}%" data-action="resident-visit" data-id="${esc(r.key)}" aria-label="Hablar con ${esc(r.name)}">${villageSprite(r)}<strong>${esc(r.name.split(' ')[0])}</strong></button>`).join('')}</div>${p.restored?`<aside class="village-restored"><span>✓</span><p>${esc(p.changed)}</p></aside>`:''}<div class="section-title"><h2>En este momento</h2><p>${p.people.length} vecino${p.people.length===1?'':'s'}</p></div>${p.people.length?`<div class="village-routines">${p.people.map(r=>`<button data-action="resident-visit" data-id="${esc(r.key)}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`:'<p class="village-empty">El local está tranquilo. Puedes visitar a sus habitantes en el paseo o consultar sus encargos sin esperar.</p>'}<button class="commission-cover" data-action="village-errand" data-id="${p.errand}"><span class="commission-cover-art">${errandArt(ERRANDS.find(e=>e.id===p.errand))}</span><span><small>ENCARGO DEL PUEBLO</small><strong>${esc(ERRANDS.find(e=>e.id===p.errand).title)}</strong><em>${p.restored?'Resuelto · vuelve a consultarlo':'Continuar la investigación'}</em></span><i>›</i></button>`;
+}
+
 function renderHome() {
   const today=dateKeyLocal();
   const dailyDone=!!save.dailySolved[today];
@@ -1125,6 +1195,7 @@ function renderHome() {
       </div>
     </section>
 
+    ${villageCover()}
     ${storyCover()}
     ${errandCover()}
     <div class="neighborhood-home">${residentGuestCard()}<button class="btn ghost" data-route="residents">Abrir cuaderno del pueblo · ${residentRoster(save).length} caras</button></div>
@@ -1374,7 +1445,7 @@ function inspectDecor(id){
 
 function renderOffice() {
   const eq=save.equippedDecor.map(id=>catalog.find(x=>x.id===id)).filter(Boolean);
-  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}${errandCover()}${festivalUnlocked(save)?'<button class="btn secondary festival-office-link" data-route="story">Ver postal de la feria y álbum</button>':''}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}${villageCover()}${errandCover()}${festivalUnlocked(save)?'<button class="btn secondary festival-office-link" data-route="story">Ver postal de la feria y álbum</button>':''}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
 }
 
 function renderStats() {
@@ -1386,8 +1457,8 @@ function renderStats() {
 function render() {
   updateAmbience();
   renderHud();
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands')&&b.dataset.route==='archive'))));
-  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory(); else if(route==='errands')renderErrands(); else renderHome();
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village')&&b.dataset.route==='archive'))));
+  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory(); else if(route==='errands')renderErrands();else if(route==='village')renderVillage(); else renderHome();
 }
 
 function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);effect('paper');persist();renderCase();}}
@@ -1437,6 +1508,9 @@ document.addEventListener('click',e=>{
   if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();return;}
   const a=btn.dataset.action;
   if(a==='audio-toggle'){if(audioArmed&&save.settings.sound)silenceAudio();else enableAudio();}
+  else if(a==='village-enter'){if(VILLAGE_PLACES.some(p=>p.id===btn.dataset.id)){villagePlace=btn.dataset.id;renderVillage();window.scrollTo({top:0,behavior:'instant'});}}
+  else if(a==='village-back'){villagePlace='';renderVillage();window.scrollTo({top:0,behavior:'instant'});}
+  else if(a==='village-errand'){if(ERRANDS.some(e=>e.id===btn.dataset.id)){route='errands';selectedErrand=btn.dataset.id;render();window.scrollTo({top:0,behavior:'instant'});}}
   else if(a==='errand-open'){if(ERRANDS.some(e=>e.id===btn.dataset.id)){selectedErrand=btn.dataset.id;renderErrands();window.scrollTo({top:0,behavior:'instant'});}}
   else if(a==='errand-back'){selectedErrand='';renderErrands();window.scrollTo({top:0,behavior:'instant'});}
   else if(a==='errand-hear'){if(hearErrand(save,btn.dataset.id,btn.dataset.name)){effect('paper');persist();renderErrands();}}
@@ -1476,7 +1550,7 @@ document.addEventListener('input',e=>{if(e.target.id==='board-note'&&setBoardNot
 document.addEventListener('change',e=>{if(e.target.id==='audio-music'||e.target.id==='audio-effects'||e.target.id==='quiet-motion'){const k={'audio-music':'music','audio-effects':'effects','quiet-motion':'reducedMotion'}[e.target.id];save.settings[k]=e.target.checked;persist();updateAmbience();}if(e.target.id==='archive-range'){archiveDays=Number(e.target.value)||30;renderArchive();}});
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){syncAudio();}else{updateAmbience();if(audioArmed&&save.settings.sound&&audioCtx)audioCtx.resume().then(syncAudio).catch(()=>{});}});
-if(document.documentElement)setInterval(updateAmbience,60000);
+if(document.documentElement)setInterval(()=>{updateAmbience();if(route==='village'&&shownVillagePhase!==dayPhase(new Date().getHours())&&!modalRoot.innerHTML)renderVillage();},60000);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}

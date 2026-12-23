@@ -156,3 +156,11 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Cada encargo concede 15 monedas y un sello visible en el despacho una sola vez. Sin límite de tiempo, castigo por errores, rachas ni influencia en la reputación de los expedientes.
 - `errands.test.mjs` comprueba la solución lógica de cada encargo, borradores, recompensas únicas, las cinco visitas, migraciones y ausencia de efectos sobre el expediente activo.
 - Próxima fase: mejorar la variedad de investigación con una segunda historia de varios capítulos y cambios narrativos visibles en los lugares del pueblo; ampliar la exploración sin alterar los casos anteriores.
+
+## v2.2.0 — Un paseo por Bramblewick
+- Mapa de paseo libre separado de los expedientes: seis destinos ilustrados (despacho y cinco establecimientos), interiores con mobiliario propio y personajes visitables.
+- Rutinas por hora local: los cinco habitantes cambian de actividad y algunos de local; Arlo reparte, descansa en el café y recoge su reloj; Elara visita el vivero. Nunca se cierra un lugar ni se bloquea contenido por horario.
+- Los tres encargos cambian físicamente y de forma persistente el café, correos, archivo, vivero y relojería. Las escenas incluyen sus objetos restaurados y una explicación al regresar.
+- Se puede conversar o abrir un encargo desde el establecimiento sin modificar el expediente activo. Las rutinas actuales no constituyen pistas.
+- `village.test.mjs` valida horarios completos, ubicaciones, movimientos, restauraciones persistentes y ausencia de efectos secundarios.
+- Próxima fase: segunda historia conectada al pueblo, con nuevos capítulos y cambios de escenario al resolverlos; preservar todos los casos y guardados anteriores.
