@@ -1,4 +1,4 @@
-export const GAME_VERSION = '1.9.0';
+export const GAME_VERSION = '2.0.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -453,7 +453,7 @@ export function defaultSave() {
     equippedDecor: [],
     achievements: {},
     activeCase: null,
-    settings: { reducedMotion: false, sound: false },
+    settings: { reducedMotion: false, sound: false, music: true, effects: true, volume: .45 },
     statsByKind: {},
     residentJournal: {entries:[],seenCases:[]},
     storySolved: {},
@@ -468,6 +468,8 @@ export function normalizeSave(save) {
   merged.dailySolved = { ...base.dailySolved, ...(save.dailySolved || {}) };
   merged.achievements = { ...base.achievements, ...(save.achievements || {}) };
   merged.settings = { ...base.settings, ...(save.settings || {}) };
+  for (const k of ['reducedMotion','sound','music','effects']) merged.settings[k]=typeof merged.settings[k]==='boolean'?merged.settings[k]:base.settings[k];
+  merged.settings.volume=Number.isFinite(merged.settings.volume)?Math.max(0,Math.min(1,merged.settings.volume)):base.settings.volume;
   merged.statsByKind = { ...base.statsByKind, ...(save.statsByKind || {}) };
   merged.ownedDecor = Array.isArray(save.ownedDecor) ? save.ownedDecor : [];
   merged.equippedDecor = Array.isArray(save.equippedDecor) ? save.equippedDecor : [];
@@ -851,3 +853,5 @@ export function dailyArchiveKeys(days=120, now=new Date()) {
   }
   return out;
 }
+
+export function dayPhase(hour){return hour>=6&&hour<12?'morning':hour>=12&&hour<19?'afternoon':'night';}

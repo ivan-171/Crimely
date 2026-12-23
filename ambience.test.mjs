@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {dayPhase,defaultSave,normalizeSave,dailySeed,generateCase} from './engine.js';
+assert.deepEqual([0,5,6,11,12,18,19,23].map(dayPhase),['night','night','morning','morning','afternoon','afternoon','night','night']);
+assert.deepEqual(defaultSave().settings,{reducedMotion:false,sound:false,music:true,effects:true,volume:.45});
+assert.deepEqual(normalizeSave({settings:{sound:true,reducedMotion:true}}).settings,{sound:true,reducedMotion:true,music:true,effects:true,volume:.45});
+assert.equal(normalizeSave({settings:{sound:'yes',music:42,volume:2}}).settings.sound,false);
+assert.equal(normalizeSave({settings:{volume:2}}).settings.volume,1);
+assert.equal(normalizeSave({settings:{volume:-2}}).settings.volume,0);
+assert.equal(normalizeSave({settings:{volume:'loud'}}).settings.volume,.45);
+const daily=generateCase(dailySeed('2026-12-22'),'standard',{isDaily:true,dateKey:'2026-12-22'});
+assert.deepEqual(generateCase(dailySeed('2026-12-22'),'standard',{isDaily:true,dateKey:'2026-12-22'}),daily);
+console.log('PASS: local-day boundaries, safe defaults, legacy and corrupt audio settings, deterministic unchanged daily.');

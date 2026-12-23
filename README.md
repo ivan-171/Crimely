@@ -142,3 +142,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Los guardados de 1.8 mantienen los capítulos completados y desbloquean el tercero, sin cambiar el contenido previo.
 - `festival.test.mjs` verifica unicidad y necesidad conjunta de las pistas, desbloqueo de guardados, siete postales, rotación, idempotencia y ausencia de explotación de recompensas.
 - Próxima fase: banda sonora original y efectos opcionales, ambiente de día/noche y transiciones suaves, con controles de volumen y sin audio automático.
+
+## v2.0.0 — La radio del despacho
+- Partitura instrumental original de ocho compases producida con Web Audio (sin archivos externos ni servicios), con efectos suaves al abrir un sobre, enlazar/escribir una nota y cerrar un expediente.
+- Altavoz en la cabecera; volumen y controles de música, efectos y movimiento en Progreso. Silencio de inicio incluso al volver con sonido guardado: solo se activa con un gesto. Se suspende al ocultar la página; el silencio y los ajustes se guardan.
+- Cielo, sol, luna, estrellas y luz de ventana cambian según hora local; los faroles y luz del despacho tienen animación sutil, desactivable también mediante la preferencia del dispositivo. La hora ambiental no altera los horarios de los expedientes.
+- Pruebas de límites horarios, migración de ajustes y regresión de casos.
+- Próxima fase: encargos complementarios del pueblo y variedad de deducciones, conectados al vecindario y al despacho, sin alterar los casos históricos.

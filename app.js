@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '1.9.0';
+const GAME_VERSION = '2.0.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -454,7 +454,7 @@ function defaultSave() {
     equippedDecor: [],
     achievements: {},
     activeCase: null,
-    settings: { reducedMotion: false, sound: false },
+    settings: { reducedMotion: false, sound: false, music: true, effects: true, volume: .45 },
     statsByKind: {},
     residentJournal: {entries:[],seenCases:[]},
     storySolved: {},
@@ -469,6 +469,8 @@ function normalizeSave(save) {
   merged.dailySolved = { ...base.dailySolved, ...(save.dailySolved || {}) };
   merged.achievements = { ...base.achievements, ...(save.achievements || {}) };
   merged.settings = { ...base.settings, ...(save.settings || {}) };
+  for (const k of ['reducedMotion','sound','music','effects']) merged.settings[k]=typeof merged.settings[k]==='boolean'?merged.settings[k]:base.settings[k];
+  merged.settings.volume=Number.isFinite(merged.settings.volume)?Math.max(0,Math.min(1,merged.settings.volume)):base.settings.volume;
   merged.statsByKind = { ...base.statsByKind, ...(save.statsByKind || {}) };
   merged.ownedDecor = Array.isArray(save.ownedDecor) ? save.ownedDecor : [];
   merged.equippedDecor = Array.isArray(save.equippedDecor) ? save.equippedDecor : [];
@@ -853,6 +855,8 @@ function dailyArchiveKeys(days=120, now=new Date()) {
   return out;
 }
 
+function dayPhase(hour){return hour>=6&&hour<12?'morning':hour>=12&&hour<19?'afternoon':'night';}
+
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const view = $('#view');
@@ -879,10 +883,71 @@ function loadSave() {
 let save = loadSave();
 if (save.activeCase?.caseData && !verifyCase(save.activeCase.caseData).ok) save.activeCase = null;
 
+// The original eight-bar score: a gentle, sparse music-box/piano arrangement.
+let audioCtx=null,audioMaster=null,audioMusic=null,audioFx=null,audioTimer=null,audioNext=0,audioBar=0,audioArmed=false,noteTick=-1;
+const playingTones=new Set();
+const SCORE=[
+  [[48,55,64],[72,76,74,67]],[[45,52,60],[69,72,76,72]],
+  [[41,48,57],[65,69,72,69]],[[43,50,59],[67,74,71,67]],
+  [[48,55,64],[72,76,79,76]],[[45,52,60],[72,69,67,64]],
+  [[41,48,57],[65,69,72,74]],[[43,50,59],[71,67,62,67]]
+];
+const beat=60/80;
+function tone(midi,t,d,amp,bus,shape='sine'){
+  if(!audioCtx||!bus)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=shape;o.frequency.value=440*2**((midi-69)/12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(bus);const entry={o,bus};playingTones.add(entry);o.start(t);o.stop(t+d+.04);o.onended=()=>{playingTones.delete(entry);o.disconnect();g.disconnect();};
+}
+function nextMusic(){
+  if(!audioCtx||audioCtx.state!=='running'||document.hidden||!audioArmed||!save.settings.sound||!save.settings.music)return;
+  const now=audioCtx.currentTime;if(audioNext<now)audioNext=now+.05;
+  while(audioNext<now+.35){
+    const [chord,melody]=SCORE[audioBar++%SCORE.length],t=audioNext;
+    chord.forEach((n,i)=>{tone(n,t+i*.13,2.6,.035,audioMusic);tone(n+12,t+i*.13,1.4,.012,audioMusic);});
+    melody.forEach((n,i)=>{tone(n,t+i*beat,Math.min(1.45,beat*1.7),.045,audioMusic);tone(n+12,t+i*beat,.36,.008,audioMusic);});
+    audioNext+=beat*4;
+  }
+}
+function syncAudio(){
+  if(!audioCtx)return;
+  const t=audioCtx.currentTime,playing=audioArmed&&save.settings.sound&&!document.hidden;
+  audioMaster.gain.setTargetAtTime(playing?save.settings.volume:0,t,.035);
+  audioMusic.gain.setTargetAtTime(playing&&save.settings.music?1:0,t,.035);
+  audioFx.gain.setTargetAtTime(playing&&save.settings.effects?1:0,t,.025);
+  for(const entry of playingTones){if(!playing||(entry.bus===audioMusic&&!save.settings.music)||(entry.bus===audioFx&&!save.settings.effects)){try{entry.o.stop();}catch{} playingTones.delete(entry);}}
+  if(!playing||!save.settings.music){if(audioTimer!==null)clearInterval(audioTimer);audioTimer=null;audioNext=0;}
+  else if(audioTimer===null){audioNext=t+.06;nextMusic();audioTimer=setInterval(nextMusic,120);}
+  if(!playing&&audioCtx.state==='running')audioCtx.suspend().catch(()=>{});
+}
+async function enableAudio(){
+  const C=window.AudioContext||window.webkitAudioContext;if(!C){showToast('El sonido no está disponible en este navegador.');return;}
+  try{
+    if(!audioCtx){audioCtx=new C();audioMaster=audioCtx.createGain();audioMusic=audioCtx.createGain();audioFx=audioCtx.createGain();
+      audioMaster.gain.value=0;audioMusic.gain.value=0;audioFx.gain.value=0;
+      audioMusic.connect(audioMaster);audioFx.connect(audioMaster);audioMaster.connect(audioCtx.destination);}
+    await audioCtx.resume();if(audioCtx.state!=='running')throw Error('Audio suspendido');
+    audioArmed=true;save.settings.sound=true;persist();if(route==='stats')renderStats();
+  }catch{audioArmed=false;syncAudio();renderHud();showToast('No se pudo activar el sonido. Pulsa de nuevo para probar.');}
+}
+function silenceAudio(){audioArmed=false;save.settings.sound=false;syncAudio();persist();if(route==='stats')renderStats();}
+function effect(kind){
+  if(!audioCtx||audioCtx.state!=='running'||!audioArmed||!save.settings.sound||!save.settings.effects||document.hidden)return;
+  const t=audioCtx.currentTime+.015;
+  if(kind==='paper'){tone(67,t,.13,.09,audioFx,'triangle');tone(74,t+.085,.24,.07,audioFx);}
+  if(kind==='note'){if(t-noteTick<.22)return;noteTick=t;tone(72,t,.17,.055,audioFx);}
+  if(kind==='closed'){[60,64,67,72].forEach((n,i)=>tone(n,t+i*.12,.8,.08,audioFx));}
+}
+function audioIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/>'+(audioArmed&&save.settings.sound?'<path d="M16 8q5 4 0 8m3-11q8 7 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>')+'</svg>';}
+function soundPanel(){return `<section class="sound-panel"><div class="sound-heading"><div><div class="eyebrow">AMBIENTE</div><h3>La radio del despacho</h3><p>Una melodía original y sonidos suaves. Nada se reproduce hasta que lo activas.</p></div><button class="sound-switch" data-action="audio-toggle" aria-label="${audioArmed?'Silenciar audio':'Activar audio'}">${audioIcon()}<span>${audioArmed?'Silenciar':'Escuchar'}</span></button></div><label class="audio-volume" for="audio-volume">Volumen <input id="audio-volume" type="range" min="0" max="100" value="${Math.round(save.settings.volume*100)}" /><output id="audio-level">${Math.round(save.settings.volume*100)}%</output></label><div class="audio-options"><label><input type="checkbox" id="audio-music" ${save.settings.music?'checked':''}/> Música</label><label><input type="checkbox" id="audio-effects" ${save.settings.effects?'checked':''}/> Efectos</label><label><input type="checkbox" id="quiet-motion" ${save.settings.reducedMotion?'checked':''}/> Menos movimiento</label></div></section>`;}
+function updateAmbience(){const phase=dayPhase(new Date().getHours());if(document.documentElement){document.documentElement.dataset.dayPhase=phase;document.documentElement.dataset.quietMotion=String(save.settings.reducedMotion);}}
+
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
   catch (e) { showToast('No se pudo guardar en este navegador.'); console.error(e); }
   renderHud();
+  syncAudio();
 }
 function showToast(msg) {
   toast.textContent = msg; toast.classList.add('show');
@@ -890,7 +955,7 @@ function showToast(msg) {
 }
 function renderHud() {
   const lv=levelFromReputation(save.reputation);
-  hud.innerHTML=`<span class="hud-pill">🪙 ${save.coins}</span><span class="hud-pill">⭐ Nv. ${lv.level}</span>`;
+  hud.innerHTML=`<span class="hud-pill">🪙 ${save.coins}</span><span class="hud-pill">⭐ Nv. ${lv.level}</span><button class="hud-sound" data-action="audio-toggle" aria-label="${audioArmed&&save.settings.sound?'Silenciar audio':'Activar audio'}" aria-pressed="${audioArmed&&save.settings.sound}">${audioIcon()}</button>`;
 }
 function setRoute(next) {
   route=next;
@@ -924,7 +989,7 @@ function startEndless(mode) {
 
 function townArt() {
   const house=(x,y,w,h,body,roof)=>`<g transform="translate(${x} ${y})"><path d="M-5 0L${w/2} -${w*.43}L${w+5} 0Z" fill="${roof}" stroke="#3b4240" stroke-width="2"/><rect width="${w}" height="${h}" fill="${body}" stroke="#53504a" stroke-width="2"/><path d="M0 4H${w}M0 ${h-4}H${w}" stroke="#795d48" opacity=".45"/><rect x="${w*.39}" y="${h*.44}" width="${w*.24}" height="${h*.56}" rx="2" fill="#584c3e"/><g fill="#f3c379" stroke="#67594f" stroke-width="2"><rect x="7" y="12" width="${w*.22}" height="15"/><rect x="${w*.70}" y="12" width="${w*.22}" height="15"/></g><path d="M${w*.70+5} 12v15M12 12v15" stroke="#665649"/></g>`;
-  return `<svg class="town-art" viewBox="0 0 640 230" role="img" aria-label="Ilustración de Bramblewick al atardecer" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#647c83"/><stop offset="1" stop-color="#e7bb92"/></linearGradient><linearGradient id="land" x2="0" y2="1"><stop stop-color="#748676"/><stop offset="1" stop-color="#344b45"/></linearGradient></defs><rect width="640" height="230" fill="url(#sky)"/><circle cx="488" cy="61" r="37" fill="#f1d4a0" opacity=".88"/><path d="M0 119Q134 42 264 112Q417 42 640 105V230H0Z" fill="#8a9990"/><path d="M0 142Q188 80 350 139Q507 102 640 118V230H0Z" fill="url(#land)"/><path d="M0 190Q240 116 400 170T640 178V230H0" fill="#5b7767"/><path d="M180 230Q278 181 298 158Q316 139 392 148L440 158Q337 166 330 195L313 230Z" fill="#b9a789"/><g opacity=".95">${house(60,139,72,49,'#b1aa91','#64646a')}${house(134,126,69,55,'#b28b70','#76564c')}${house(208,120,100,66,'#ccad88','#626d65')}${house(323,104,75,80,'#ccb899','#925e4e')}${house(409,132,90,54,'#a6a99a','#62666a')}${house(505,122,77,64,'#b9a083','#735c55')}</g><g stroke="#3e5448" stroke-width="3" fill="#3c6357"><path d="M32 167V103M14 139Q-2 124 19 109Q8 86 31 88Q51 76 57 103Q76 123 52 140Q48 153 32 146Z"/><path d="M604 176V114M584 153Q565 137 586 121Q578 97 605 98Q628 93 628 117Q650 138 625 153Z"/></g><rect x="348" y="78" width="24" height="39" fill="#9b9981" stroke="#424c48" stroke-width="2"/><path d="M340 79L360 53L380 79Z" fill="#54645d"/><circle cx="360" cy="92" r="8" fill="#e7d4a5" stroke="#4b5148"/><path d="M360 87v6l4 2" stroke="#4b5148" fill="none"/><g stroke="#443f36" stroke-width="3"><path d="M240 209v-29m-4-1h8"/><path d="M434 202v-29m-4-1h8"/></g><g fill="#f2d89b"><rect x="236" y="178" width="8" height="9" rx="1"/><rect x="430" y="171" width="8" height="9" rx="1"/></g><path d="M0 222l50-13 22 5 35-5 20 21H0M640 205l-54 9-30 16h84" fill="#2b443f"/><g fill="#d2b988" opacity=".65"><circle cx="124" cy="214" r="2"/><circle cx="153" cy="201" r="2"/><circle cx="541" cy="219" r="2"/></g></svg>`;
+  return `<svg class="town-art" viewBox="0 0 640 230" role="img" aria-label="Ilustración de Bramblewick, con luz según la hora local" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop class="sky-top" stop-color="#647c83"/><stop class="sky-bottom" offset="1" stop-color="#e7bb92"/></linearGradient><linearGradient id="land" x2="0" y2="1"><stop stop-color="#748676"/><stop offset="1" stop-color="#344b45"/></linearGradient></defs><rect width="640" height="230" fill="url(#sky)"/><circle class="town-sun" cx="488" cy="61" r="37" fill="#f1d4a0" opacity=".88"/><g class="town-stars" fill="#fff3cf"><circle cx="48" cy="32" r="1.5"/><circle cx="164" cy="24" r="1.6"/><circle cx="250" cy="48" r="1.5"/><circle cx="398" cy="20" r="1.6"/><circle cx="570" cy="38" r="1.5"/><circle cx="607" cy="14" r="1.4"/></g><path d="M0 119Q134 42 264 112Q417 42 640 105V230H0Z" fill="#8a9990"/><path d="M0 142Q188 80 350 139Q507 102 640 118V230H0Z" fill="url(#land)"/><path d="M0 190Q240 116 400 170T640 178V230H0" fill="#5b7767"/><path d="M180 230Q278 181 298 158Q316 139 392 148L440 158Q337 166 330 195L313 230Z" fill="#b9a789"/><g opacity=".95">${house(60,139,72,49,'#b1aa91','#64646a')}${house(134,126,69,55,'#b28b70','#76564c')}${house(208,120,100,66,'#ccad88','#626d65')}${house(323,104,75,80,'#ccb899','#925e4e')}${house(409,132,90,54,'#a6a99a','#62666a')}${house(505,122,77,64,'#b9a083','#735c55')}</g><g stroke="#3e5448" stroke-width="3" fill="#3c6357"><path d="M32 167V103M14 139Q-2 124 19 109Q8 86 31 88Q51 76 57 103Q76 123 52 140Q48 153 32 146Z"/><path d="M604 176V114M584 153Q565 137 586 121Q578 97 605 98Q628 93 628 117Q650 138 625 153Z"/></g><rect x="348" y="78" width="24" height="39" fill="#9b9981" stroke="#424c48" stroke-width="2"/><path d="M340 79L360 53L380 79Z" fill="#54645d"/><circle cx="360" cy="92" r="8" fill="#e7d4a5" stroke="#4b5148"/><path d="M360 87v6l4 2" stroke="#4b5148" fill="none"/><g stroke="#443f36" stroke-width="3"><path d="M240 209v-29m-4-1h8"/><path d="M434 202v-29m-4-1h8"/></g><g class="lanterns" fill="#f2d89b"><rect x="236" y="178" width="8" height="9" rx="1"/><rect x="430" y="171" width="8" height="9" rx="1"/></g><path d="M0 222l50-13 22 5 35-5 20 21H0M640 205l-54 9-30 16h84" fill="#2b443f"/><g fill="#d2b988" opacity=".65"><circle cx="124" cy="214" r="2"/><circle cx="153" cy="201" r="2"/><circle cx="541" cy="219" r="2"/></g></svg>`;
 }
 function portrait(s) {
   // Presentation only: read the person's name, never case solution or attributes.
@@ -1245,7 +1310,7 @@ function officeRoom(eq){
   const draw=(id)=>{const [x,y,w,h]=roomSlots[id];return `<g transform="translate(${(x-w/2)*6.4} ${(y-h/2)*4})"><svg width="${w*6.4}" height="${h*4}" viewBox="0 0 100 100" preserveAspectRatio="none">${decorArt[id]}</svg></g>`};
   const ordered=['window','bookcase','clock','fireplace','plant','rug','lamp','teaset','typewriter','catbed'];
   return `<div class="room-frame"><div class="room-stage"><svg class="room-art" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interior de la oficina del detective, con mobiliario de roble y tus decoraciones"><defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#d8c5a5"/><stop offset="1" stop-color="#bda785"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b18b62"/><stop offset="1" stop-color="#806448"/></linearGradient><linearGradient id="pane" x2="0" y2="1"><stop stop-color="#9db6ad"/><stop offset="1" stop-color="#c2c9a8"/></linearGradient><radialGradient id="glow"><stop stop-color="#f5c57b" stop-opacity=".5"/><stop offset="1" stop-color="#f5c57b" stop-opacity="0"/></radialGradient></defs><rect width="640" height="288" fill="url(#wall)"/><path d="M0 0H640V8H0ZM0 277H640V290H0Z" fill="#8b7351"/><path d="M0 280L640 280V400H0Z" fill="#997555"/><g stroke="#72573e" stroke-width="1.5" opacity=".7"><path d="M0 310h640M0 344h640M0 382h640M0 400 108 280M141 400 215 280M275 400 303 280M400 400 390 280M540 400 480 280M640 386 570 280"/></g><g stroke="#b29e7d" stroke-width="2" opacity=".65">${Array.from({length:9},(_,i)=>`<path d="M${i*78+9} 10v267"/>`).join('')}</g>
-  <rect x="220" y="22" width="200" height="143" rx="2" fill="#947a59" stroke="#6f5a41" stroke-width="4"/><rect x="229" y="30" width="182" height="125" fill="${window?'#849c9d':'url(#pane)'}"/><path d="M229 117Q283 64 338 109Q379 84 411 117V155H229Z" fill="#7c9983"/><path d="M229 130Q280 105 317 126T411 116V155H229Z" fill="#698a76"/>${window?'<g stroke="#ccdcd4" stroke-width="2.4" opacity=".85"><path d="M248 39l-7 21m30-13-7 22m30-17-8 24m51-28-8 23m32-14-7 22m29-27-8 25M251 104l-7 22m27-13-8 23m31-18-8 24m53-27-8 22m29-13-8 25m28-22-7 19"/></g>':''}<path d="M320 31v124M229 91h182" stroke="#987c5b" stroke-width="7"/><rect x="208" y="155" width="224" height="9" fill="#ac8a61"/><path d="M211 21q-18 49-9 146m216-145q19 54 12 145" stroke="#829482" stroke-width="15" fill="none" opacity=".85"/><path d="M211 23q-7 46-9 143m216-143q8 46 10 143" stroke="#576f60" stroke-width="3" fill="none"/>
+  <rect x="220" y="22" width="200" height="143" rx="2" fill="#947a59" stroke="#6f5a41" stroke-width="4"/><rect class="office-window-sky" x="229" y="30" width="182" height="125" fill="${window?'#849c9d':'url(#pane)'}"/><path d="M229 117Q283 64 338 109Q379 84 411 117V155H229Z" fill="#7c9983"/><path d="M229 130Q280 105 317 126T411 116V155H229Z" fill="#698a76"/>${window?'<g stroke="#ccdcd4" stroke-width="2.4" opacity=".85"><path d="M248 39l-7 21m30-13-7 22m30-17-8 24m51-28-8 23m32-14-7 22m29-27-8 25M251 104l-7 22m27-13-8 23m31-18-8 24m53-27-8 22m29-13-8 25m28-22-7 19"/></g>':''}<path d="M320 31v124M229 91h182" stroke="#987c5b" stroke-width="7"/><rect x="208" y="155" width="224" height="9" fill="#ac8a61"/><path d="M211 21q-18 49-9 146m216-145q19 54 12 145" stroke="#829482" stroke-width="15" fill="none" opacity=".85"/><path d="M211 23q-7 46-9 143m216-143q8 46 10 143" stroke="#576f60" stroke-width="3" fill="none"/>
   ${festivalUnlocked(save)?'<g><rect x="110" y="8" width="81" height="38" fill="#987b53" stroke="#725638" stroke-width="2"/><rect x="115" y="13" width="71" height="28" fill="#6e8b88"/><path d="M115 29h71v12h-71z" fill="#dbd0ac"/><path d="M146 24v11h10V24z" fill="#c6b38a"/><path d="M145 24l6-7 6 7z" fill="#586d62"/><circle cx="151" cy="26" r="2" fill="#ecd196"/><path d="M119 29h18v10h-18zM164 29h18v10h-18z" fill="#be9b70"/><path d="M118 29l3-5h14l3 5z" fill="#a96a54"/><path d="M163 29l3-5h14l3 5z" fill="#5e8b7a"/><path d="M118 17q34 12 65 0" stroke="#f1cd80" stroke-width="2" stroke-dasharray="3 4" fill="none"/></g>':''}<rect x="111" y="54" width="79" height="84" rx="2" fill="#977752" stroke="#6d5940" stroke-width="3"/><rect x="119" y="62" width="63" height="68" fill="#c8b68b"/><g fill="#f2dfb9" stroke="#ac986c" stroke-width="1.4"><rect x="124" y="68" width="26" height="32" transform="rotate(-5 137 84)"/><rect x="151" y="73" width="25" height="32" transform="rotate(6 164 89)"/><rect x="135" y="101" width="30" height="23"/></g><circle cx="137" cy="72" r="2" fill="#a05d48"/><circle cx="164" cy="76" r="2" fill="#a05d48"/>
   <rect x="460" y="72" width="121" height="8" fill="#97714f" stroke="#71573e" stroke-width="2"/><g stroke="#655a46" stroke-width="2"><rect x="470" y="37" width="12" height="34" fill="#a87f62"/><rect x="484" y="44" width="12" height="27" fill="#7d9b87"/><rect x="498" y="30" width="13" height="41" fill="#b59a65"/><rect x="513" y="40" width="13" height="31" fill="#84919d"/></g><path d="M548 71h22l-5-21h-12Z" fill="#b5906a"/>
   ${equipped.has('rug')?draw('rug'):''}
@@ -1253,7 +1318,7 @@ function officeRoom(eq){
   <path d="M195 217H445L467 237H173Z" fill="#c19a6d" stroke="#75563d" stroke-width="3"/><rect x="179" y="238" width="282" height="41" fill="url(#wood)" stroke="#70533b" stroke-width="3"/><path d="M186 278v51H202v-51M438 278v51H454v-51" fill="#8a6447" stroke="#70533b" stroke-width="3"/><rect x="198" y="246" width="113" height="21" rx="2" fill="#a8805a" stroke="#71543e"/><rect x="329" y="246" width="113" height="21" rx="2" fill="#a8805a" stroke="#71543e"/><path d="M251 256h9m122 0h9" stroke="#dbbe80" stroke-width="3" stroke-linecap="round"/>
   <g fill="#f1e1bb" stroke="#aa956c" stroke-width="1.5"><path d="M261 221h45l9 8h-44Z"/><path d="M308 220h32l11 10h-34Z"/></g><path d="M280 222l17 2m20-1 15 3" stroke="#ad946a"/>
   <path d="M268 338Q266 307 288 300H355Q377 307 375 338L368 381H275Z" fill="#6d8b79" stroke="#4e6c5e" stroke-width="3"/><path d="M276 344h91" stroke="#9eaa8f" stroke-width="3"/><path d="M283 381v10m77-10v10" stroke="#70543c" stroke-width="5"/>
-  ${ordered.filter(id=>id!=='rug'&&id!=='window'&&equipped.has(id)).map(draw).join('')}${fire?'<ellipse cx="535" cy="210" rx="100" ry="119" fill="url(#glow)" pointer-events="none"/>':''}</svg>
+  ${ordered.filter(id=>id!=='rug'&&id!=='window'&&equipped.has(id)).map(draw).join('')}${fire?'<ellipse cx="535" cy="210" rx="100" ry="119" fill="url(#glow)" pointer-events="none"/>':''}<rect class="office-evening" width="640" height="400" fill="#263d61" pointer-events="none"/><ellipse class="office-lamp-light" cx="320" cy="235" rx="220" ry="150" fill="url(#glow)" pointer-events="none"/></svg>
   <button class="room-interact room-desk" data-route="case" aria-label="Escritorio: abrir caso"><span>Expediente</span></button><button class="room-interact room-board" data-route="archive" aria-label="Tablón: abrir archivo"><span>Archivo</span></button>
   ${eq.map(({id,name})=>{const [x,y,w,h]=roomSlots[id];return `<button class="room-interact decor-hotspot" data-action="inspect-decor" data-id="${esc(id)}" aria-label="Examinar ${esc(name)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`}).join('')}
   </div><div class="room-caption"><span>Despacho del detective</span><span>${eq.length}/6 objetos</span></div></div>`;
@@ -1272,16 +1337,17 @@ function renderOffice() {
 function renderStats() {
   const lv=levelFromReputation(save.reputation); const achievements=achievementDefinitions();
   const kinds=Object.entries(save.statsByKind||{}).sort((a,b)=>b[1]-a[1]);
-  view.innerHTML=`<div class="section-title"><h2>🏅 Progreso</h2><p>Versión ${GAME_VERSION}</p></div><section class="grid"><article class="card half level-card"><div class="level-badge">${lv.level}</div><div style="flex:1"><h3>Nivel ${lv.level}</h3><p>${save.reputation} reputación</p><div class="bar"><span style="width:${Math.max(0,Math.min(100,lv.progress*100))}%"></span></div></div></article><article class="card half"><h3>Estadísticas</h3><div class="meta-row"><span class="tag">${save.solved} casos cerrados</span><span class="tag">${save.perfect} sin errores</span><span class="tag">${save.wrongAccusations} teorías fallidas</span><span class="tag">${Object.keys(save.dailySolved).length} casos diarios</span></div>${kinds.length?`<p>${kinds.map(([k,v])=>`${esc(k)}: <strong>${v}</strong>`).join(' · ')}</p>`:''}</article></section><div class="section-title"><h2>Medallas</h2><p>${Object.keys(save.achievements).length}/${achievements.length}</p></div><section class="grid">${achievements.map(a=>{const on=!!save.achievements[a.id];return `<article class="card half achievement ${on?'':'locked'}"><div class="medal">${on?'🏅':'🔒'}</div><div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></article>`;}).join('')}</section><div class="section-title"><h2>Datos</h2><p>Guardado local automático</p></div><article class="card"><p>La partida se guarda en este navegador después de cada acción. No necesitas cuenta ni servidor.</p><div class="btn-row"><button class="btn ghost" data-action="export-save">Exportar partida</button><button class="btn ghost" data-action="import-save">Importar</button><button class="btn danger" data-action="reset-save">Borrar partida</button></div><input id="import-file" type="file" accept="application/json" hidden></article>`;
+  view.innerHTML=`<div class="section-title"><h2>🏅 Progreso</h2><p>Versión ${GAME_VERSION}</p></div><section class="grid"><article class="card half level-card"><div class="level-badge">${lv.level}</div><div style="flex:1"><h3>Nivel ${lv.level}</h3><p>${save.reputation} reputación</p><div class="bar"><span style="width:${Math.max(0,Math.min(100,lv.progress*100))}%"></span></div></div></article><article class="card half"><h3>Estadísticas</h3><div class="meta-row"><span class="tag">${save.solved} casos cerrados</span><span class="tag">${save.perfect} sin errores</span><span class="tag">${save.wrongAccusations} teorías fallidas</span><span class="tag">${Object.keys(save.dailySolved).length} casos diarios</span></div>${kinds.length?`<p>${kinds.map(([k,v])=>`${esc(k)}: <strong>${v}</strong>`).join(' · ')}</p>`:''}</article></section>${soundPanel()}<div class="section-title"><h2>Medallas</h2><p>${Object.keys(save.achievements).length}/${achievements.length}</p></div><section class="grid">${achievements.map(a=>{const on=!!save.achievements[a.id];return `<article class="card half achievement ${on?'':'locked'}"><div class="medal">${on?'🏅':'🔒'}</div><div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></article>`;}).join('')}</section><div class="section-title"><h2>Datos</h2><p>Guardado local automático</p></div><article class="card"><p>La partida se guarda en este navegador después de cada acción. No necesitas cuenta ni servidor.</p><div class="btn-row"><button class="btn ghost" data-action="export-save">Exportar partida</button><button class="btn ghost" data-action="import-save">Importar</button><button class="btn danger" data-action="reset-save">Borrar partida</button></div><input id="import-file" type="file" accept="application/json" hidden></article>`;
 }
 
 function render() {
+  updateAmbience();
   renderHud();
   $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||(route==='residents'&&b.dataset.route==='archive'))));
   if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory(); else renderHome();
 }
 
-function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);persist();renderCase();}}
+function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);effect('paper');persist();renderCase();}}
 function interview(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.interviewed.includes(id)){ac.interviewed.push(id);persist();renderCase();}}
 function cycleMark(id){const ac=activeCase();if(!ac)return;const cur=ac.marks[id]||'';ac.marks[id]=cur===''?'suspect':cur==='suspect'?'clear':'';persist();renderCase();}
 function accuse(){
@@ -1300,7 +1366,7 @@ function solveCase(ac){
   clearTimeout(toastTimer); toast.classList.remove("show");
   const c=ac.caseData; const already=ac.replay || (c.isDaily && !!save.dailySolved[c.dateKey]) || (c.storyId && !!save.storySolved?.[c.storyId]);
   const reward=already?0:rewardForResult(c,ac.wrongCount,ac.revealed.length);
-  ac.solved=true; ac.reward=reward; ac.resolutionDraft={culpritId:'',method:'',motive:''}; ac.finishedAt=Date.now();
+  effect('closed');ac.solved=true; ac.reward=reward; ac.resolutionDraft={culpritId:'',method:'',motive:''}; ac.finishedAt=Date.now();
   if(!already){
     if(c.storyId)completeStory(save,ac);
     recordResidentCase(save,ac);
@@ -1315,8 +1381,8 @@ async function shareResult(){const ac=activeCase();if(!ac?.solved)return;const c
 function buyDecor(id){const x=catalog.find(d=>d.id===id);if(!x||save.ownedDecor.includes(id))return;if(save.coins<x.price){showToast('No tienes suficientes monedas.');return;}save.coins-=x.price;save.ownedDecor.push(id);if(save.equippedDecor.length<6)save.equippedDecor.push(id);else showToast('Objeto comprado y guardado: ya tienes 6 decoraciones colocadas.');checkAchievements(save);persist();renderOffice();}
 function toggleDecor(id){if(!save.ownedDecor.includes(id))return;const on=save.equippedDecor.includes(id);if(on)save.equippedDecor=save.equippedDecor.filter(x=>x!==id);else{if(save.equippedDecor.length>=6){showToast('La oficina admite hasta 6 objetos colocados.');return;}save.equippedDecor.push(id);}persist();renderOffice();}
 function exportSave(){const blob=new Blob([JSON.stringify(save,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bramblewick-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-function importSave(){const input=$('#import-file');if(!input)return;input.value='';input.click();input.onchange=()=>{const file=input.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const parsed=normalizeSave(JSON.parse(r.result));if(parsed.activeCase?.caseData&&!verifyCase(parsed.activeCase.caseData).ok)throw new Error('Caso activo inválido');save=parsed;persist();showToast('Partida importada.');render();}catch{showToast('Ese archivo no parece una partida válida.');}};r.readAsText(file);};}
-function resetSave(){if(!confirm('¿Borrar toda la partida local? Esta acción no se puede deshacer.'))return;save=defaultSave();persist();setRoute('home');showToast('Partida nueva creada.');}
+function importSave(){const input=$('#import-file');if(!input)return;input.value='';input.click();input.onchange=()=>{const file=input.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const parsed=normalizeSave(JSON.parse(r.result));if(parsed.activeCase?.caseData&&!verifyCase(parsed.activeCase.caseData).ok)throw new Error('Caso activo inválido');save=parsed;if(!save.settings.sound)audioArmed=false;persist();showToast('Partida importada.');render();}catch{showToast('Ese archivo no parece una partida válida.');}};r.readAsText(file);};}
+function resetSave(){if(!confirm('¿Borrar toda la partida local? Esta acción no se puede deshacer.'))return;save=defaultSave();audioArmed=false;persist();setRoute('home');showToast('Partida nueva creada.');}
 
 function openHelp(){modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="Cómo jugar"><div class="modal-title-row"><h2>Cómo investigar</h2><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><p><strong>1. Personas.</strong> Compara el objeto que llevaba cada una, sus llaves o credenciales y los rastros asociados. Entrevistar revela su vínculo con el asunto y la intensidad de su interés.</p><p><strong>2. Pruebas.</strong> Cada prueba añade una condición real: lugar, recorrido, acceso, rastro, perfil, método o motivo. Ninguna pista individual está pensada para resolver todo el caso.</p><p><strong>3. Cronología.</strong> Son movimientos verificados. Úsalos para comprobar quién podía estar donde indican las pruebas.</p><p><strong>4. Cuaderno.</strong> Marca personas a vigilar o descártalas. Tus marcas no cambian la solución: son solo tus notas.</p><p><strong>5. Reconstrucción.</strong> Para cerrar el expediente debes acertar persona responsable + método + motivo. Un fallo reduce el margen de error; al agotarlo se abren las pruebas restantes como ayuda, pero puedes seguir jugando.</p><p><strong>Casos diarios:</strong> no hay racha ni penalización. Si hoy no juegas, el expediente seguirá disponible en el archivo.</p><button class="btn" data-action="close-modal">Entendido</button></div></div>`;}
 function closeModal(){modalRoot.innerHTML='';}
@@ -1327,7 +1393,8 @@ document.addEventListener('click',e=>{
   if(btn.dataset.route){setRoute(btn.dataset.route);return;}
   if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();return;}
   const a=btn.dataset.action;
-  if(a==='start-daily')startDaily(btn.dataset.date);
+  if(a==='audio-toggle'){if(audioArmed&&save.settings.sound)silenceAudio();else enableAudio();}
+  else if(a==='start-daily')startDaily(btn.dataset.date);
   else if(a==='start-endless')startEndless(btn.dataset.mode);
   else if(a==='start-story')startStory(btn.dataset.id);
   else if(a==='claim-postcard')claimPostcard();
@@ -1339,7 +1406,7 @@ document.addEventListener('click',e=>{
   else if(a==='inspect-clue')inspectClue(btn.dataset.id);
   else if(a==='board-open'){closeModal();caseTab='notes';renderCase();}
   else if(a==='board-person'){const ac=activeCase();if(ac?.caseData.suspects.some(s=>s.id===btn.dataset.id)){boardPerson=btn.dataset.id;refreshBoard();}}
-  else if(a==='board-link'){if(setBoardLink(activeCase(),btn.dataset.person,btn.dataset.id,btn.dataset.stance)){persist();refreshBoard();}}
+  else if(a==='board-link'){if(setBoardLink(activeCase(),btn.dataset.person,btn.dataset.id,btn.dataset.stance)){effect('note');persist();refreshBoard();}}
   else if(a==='interview')interview(btn.dataset.id);
   else if(a==='cycle-mark')cycleMark(btn.dataset.id);
   else if(a==='open-resolution')openResolution();
@@ -1356,9 +1423,11 @@ document.addEventListener('click',e=>{
   else if(a==='help')openHelp();
   else if(a==='close-modal')closeModal();
 });
-document.addEventListener('input',e=>{if(e.target.id==='board-note'&&setBoardNote(activeCase(),e.target.dataset.person,e.target.value))persist();});
-document.addEventListener('change',e=>{if(e.target.id==='archive-range'){archiveDays=Number(e.target.value)||30;renderArchive();}});
+document.addEventListener('input',e=>{if(e.target.id==='board-note'&&setBoardNote(activeCase(),e.target.dataset.person,e.target.value)){effect('note');persist();}if(e.target.id==='audio-volume'){save.settings.volume=Number(e.target.value)/100;const out=$('#audio-level');if(out)out.textContent=e.target.value+'%';persist();}});
+document.addEventListener('change',e=>{if(e.target.id==='audio-music'||e.target.id==='audio-effects'||e.target.id==='quiet-motion'){const k={'audio-music':'music','audio-effects':'effects','quiet-motion':'reducedMotion'}[e.target.id];save.settings[k]=e.target.checked;persist();updateAmbience();}if(e.target.id==='archive-range'){archiveDays=Number(e.target.value)||30;renderArchive();}});
 
+document.addEventListener('visibilitychange',()=>{if(document.hidden){syncAudio();}else{updateAmbience();if(audioArmed&&save.settings.sound&&audioCtx)audioCtx.resume().then(syncAudio).catch(()=>{});}});
+if(document.documentElement)setInterval(updateAmbience,60000);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
