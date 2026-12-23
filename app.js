@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '2.8.0';
+const GAME_VERSION = '2.9.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -544,7 +544,7 @@ function normalizeSave(save) {
       marks: merged.activeCase.marks && typeof merged.activeCase.marks==='object' ? merged.activeCase.marks : {}
     };
   }
-  if (merged.activeCase?.caseData) {merged.activeCase.board=normalizeBoard(merged.activeCase);merged.activeCase.comparison=normalizeComparison(merged.activeCase);merged.activeCase.observations=normalizeObservations(merged.activeCase);}
+  if (merged.activeCase?.caseData) {merged.activeCase.board=normalizeBoard(merged.activeCase);merged.activeCase.comparison=normalizeComparison(merged.activeCase);merged.activeCase.observations=normalizeObservations(merged.activeCase);merged.activeCase.routeBoard=normalizeRouteBoard(merged.activeCase);}
   if (merged.activeCase?.solved && merged.activeCase.caseData && verifyCase(merged.activeCase.caseData).ok) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
   return merged;
 }
@@ -1094,6 +1094,37 @@ function observationReady(ac,id){
  const seen=normalizeObservations(ac)[id]||[];return observationFields(cl).every(f=>seen.includes(f.id));
 }
 
+// Personal timeline board. All movements are copied from public, verified routes.
+// No clue matching, guilt inference or case scoring is used here.
+function normalizeRouteBoard(ac){
+ const c=ac?.caseData;if(!c)return {people:[],time:'',pins:[]};
+ const ids=c.suspects.map(s=>s.id),t=c.times,raw=ac.routeBoard||{};
+ const people=[];for(const id of [...(Array.isArray(raw.people)?raw.people:[]),...ids])if(ids.includes(id)&&!people.includes(id)&&people.length<2)people.push(id);
+ const time=t.includes(raw.time)?raw.time:t.includes(c.crimeTime)?c.crimeTime:t[0];
+ const pins=[];if(Array.isArray(raw.pins))for(const p of raw.pins){if(!p||!ids.includes(p.person)||!t.includes(p.time)||pins.some(x=>x.person===p.person&&x.time===p.time))continue;pins.push({person:p.person,time:p.time,note:typeof p.note==='string'?p.note.slice(0,240):''});}
+ return {people,time,pins};
+}
+function routeBoardView(ac){
+ const c=ac?.caseData;if(!c)return null;const state=normalizeRouteBoard(ac);
+ const roster=c.suspects.map(s=>({id:s.id,name:s.name,role:s.role,route:Object.fromEntries(c.times.map(t=>[t,s.route[t]]))}));
+ return {state,roster,people:state.people.map(id=>roster.find(s=>s.id===id)),times:[...c.times],crimeTime:c.crimeTime,scene:c.scene,pins:state.pins.map(p=>{const s=roster.find(s=>s.id===p.person);return {...p,name:s.name,place:s.route[p.time]};})};
+}
+function routeBoardPerson(ac,slot,id){
+ if(!ac?.caseData||![0,1].includes(slot)||!ac.caseData.suspects.some(s=>s.id===id))return false;
+ const s=normalizeRouteBoard(ac),other=s.people.indexOf(id);if(other===slot)return false;
+ if(other>=0)[s.people[slot],s.people[other]]=[s.people[other],s.people[slot]];else s.people[slot]=id;
+ ac.routeBoard=s;return true;
+}
+function routeBoardTime(ac,time){if(!ac?.caseData?.times.includes(time))return false;const s=normalizeRouteBoard(ac);if(s.time===time)return false;s.time=time;ac.routeBoard=s;return true;}
+function toggleRoutePin(ac,person,time){
+ if(!ac?.caseData?.times.includes(time)||!ac.caseData.suspects.some(s=>s.id===person)||ac.solved)return false;
+ const s=normalizeRouteBoard(ac),i=s.pins.findIndex(p=>p.person===person&&p.time===time);if(i>=0)s.pins.splice(i,1);else s.pins.push({person,time,note:''});
+ ac.routeBoard=s;return true;
+}
+function routePinNote(ac,person,time,note){
+ if(!ac||ac.solved)return false;const s=normalizeRouteBoard(ac),p=s.pins.find(p=>p.person===person&&p.time===time);if(!p)return false;p.note=String(note||'').slice(0,240);ac.routeBoard=s;return true;
+}
+
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const view = $('#view');
@@ -1204,7 +1235,7 @@ function setRoute(next) {
 
 function activeCase() { return save.activeCase; }
 function makeCaseState(caseData, replay=false) {
-  return { caseData, board:emptyBoard(), observations:{}, revealed:[], interviewed:[], marks:{}, wrongCount:0, focus:caseData.focusMax, solved:false, reward:0, replay, resolutionDraft:{culpritId:'',method:'',motive:''}, startedAt:Date.now(), finishedAt:null };
+  return { caseData, board:emptyBoard(), observations:{}, routeBoard:{}, revealed:[], interviewed:[], marks:{}, wrongCount:0, focus:caseData.focusMax, solved:false, reward:0, replay, resolutionDraft:{culpritId:'',method:'',motive:''}, startedAt:Date.now(), finishedAt:null };
 }
 function startCase(caseData, replay=false) {
   if (save.activeCase && !save.activeCase.solved) {
@@ -1622,9 +1653,19 @@ function mapInterview(id){
   modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal interview-modal" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(s.name)}"><div class="modal-title-row"><span class="interview-avatar">${portrait(s)}</span><div><div class="eyebrow">Conversación</div><h2>${esc(s.name)}</h2><small>${esc(s.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><div class="suspect-facts"><div><small>Objeto</small><span>${esc(s.item)}</span></div><div><small>Acceso</small><span>${esc(s.access)}</span></div><div><small>Rastro</small><span>${esc(s.trace)}</span></div><div><small>Interés</small><span>${interviewed?motiveLabel(s.motiveStrength):'No entrevistado'}</span></div></div>${interviewed?`<blockquote class="dialogue">${esc(ac.caseData.statements.find(x=>x.suspectId===id)?.text||'')}</blockquote><p><b>Vínculo:</b> ${esc(s.relation)}.</p><p>${esc(motiveExplanation(s.motiveStrength))}</p>`:''}<button class="btn" data-action="close-modal">Volver al mapa</button></div></div>`;
 }
 
-function renderTimeline(ac) {
+function renderTimelineTable(ac) {
   const c=ac.caseData;
   return `<div class="card" style="overflow:auto"><h3>Movimientos verificados</h3><p style="margin-bottom:12px">Estos lugares están confirmados por registros, recibos o testigos independientes. Busca coincidencias con las pruebas: estar en un lugar concreto por sí solo no basta.</p><table class="timeline"><thead><tr><th>Persona</th>${c.times.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${c.suspects.map(s=>`<tr><td>${esc(s.name.split(' ')[0])}</td>${c.times.map(t=>`<td>${esc(s.route[t])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function routePinIcon(fixed=false){return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 6 4 4v2h-6v7l-2-2v-5H5v-2l4-4Z" fill="${fixed?'#a5654c':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`;}
+function renderTimeline(ac){
+ const m=routeBoardView(ac);if(!m?.people.length)return renderTimelineTable(ac);
+ const {state,people,roster,times,crimeTime,pins}=m,now=state.time,at=times.indexOf(now);
+ const marked=(id,time)=>state.pins.some(p=>p.person===id&&p.time===time);
+ const pin=(p,t)=>`<button class="route-pin ${marked(p.id,t)?'pinned':''}" data-action="route-pin" data-id="${esc(p.id)}" data-time="${esc(t)}" aria-pressed="${marked(p.id,t)}" aria-label="${marked(p.id,t)?'Quitar':'Fijar'} movimiento de ${esc(p.name)} a las ${esc(t)}" ${ac.solved?'disabled':''}>${routePinIcon(marked(p.id,t))}</button>`;
+ const person=p=>`<span class="route-portrait">${portrait(p)}</span><strong>${esc(p.name)}</strong>`;
+ const place=(p,t)=>`<button class="route-location" data-action="route-map" data-time="${esc(t)}" data-id="${esc(p.id)}" aria-label="Ver ${esc(p.route[t])} a las ${esc(t)} en mapa">${placeArt(p.route[t],t===crimeTime)}<span>${esc(p.route[t])}</span></button>`;
+ return `<section class="route-board"><header class="route-heading"><div class="eyebrow">TABLERO DE RECONSTRUCCIÓN</div><h3>Seguir los movimientos</h3><p>Elige dos personas. Avanza por las horas y fija aquellos lugares que te parezcan importantes. Los recorridos son hechos; las chinchetas son sólo tus hipótesis.</p></header><div class="route-people">${people.map((p,i)=>`<div class="route-identity ${i?'second':''}">${person(p)}<label><span>Ficha ${i+1}</span><select data-route-person="${i}" aria-label="Persona ${i+1}">${roster.map(s=>`<option value="${esc(s.id)}" ${s.id===p.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label></div>`).join('')}</div><div class="route-clock"><button data-action="route-time" data-id="${esc(times[at-1]||now)}" aria-label="Hora anterior" ${at===0?'disabled':''}>‹</button><div>${clockEvidence(now)}<strong>${esc(now)}</strong><small>${now===crimeTime?'MOMENTO CLAVE':'REGISTRO VERIFICADO'}</small></div><button data-action="route-time" data-id="${esc(times[at+1]||now)}" aria-label="Hora siguiente" ${at===times.length-1?'disabled':''}>›</button></div><div class="route-hour-tabs">${times.map(t=>`<button data-action="route-time" data-id="${esc(t)}" aria-pressed="${t===now}" class="${t===crimeTime?'key-hour':''}">${esc(t)}</button>`).join('')}</div><div class="route-scene ${people.length===2&&people[0].route[now]===people[1].route[now]?'shared':''}">${people.length===2&&people[0].route[now]===people[1].route[now]?`<div class="route-shared"><div>${place(people[0],now)}</div><div class="route-shared-portraits">${people.map(p=>`<div>${person(p)}${pin(p,now)}</div>`).join('')}</div><small>Ambas figuran en el mismo lugar a esta hora.</small></div>`:people.map((p,i)=>`<article class="route-stop ${i?'second':''}">${place(p,now)}<div>${person(p)}${pin(p,now)}</div></article>`).join('')}</div><div class="route-tracks"><h3>El recorrido completo</h3><p>Toca una hora para situarte allí; toca una chincheta para fijar ese registro.</p>${times.map(t=>`<div class="route-row ${t===now?'current':''}"><button data-action="route-time" data-id="${esc(t)}" aria-pressed="${t===now}">${esc(t)}${t===crimeTime?'<small>Clave</small>':''}</button><div class="route-stops">${people.map((p,i)=>`<div class="route-station ${i?'second':''}">${place(p,t)}${pin(p,t)}</div>`).join('')}</div></div>`).join('')}</div><section class="route-notes"><h3>Mis puntos de interés <span>${pins.length}</span></h3>${pins.length?pins.map(p=>`<article class="route-note"><div><strong>${esc(p.name)} · ${esc(p.time)}</strong><span>${esc(p.place)}</span>${pin({id:p.person,name:p.name},p.time)}</div><label>Mi anotación<textarea data-route-note="${esc(p.person)}" data-time="${esc(p.time)}" maxlength="240" rows="2" placeholder="¿Por qué me interesa este movimiento?" ${ac.solved?'readonly':''}>${esc(p.note)}</textarea></label></article>`).join(''):'<p>Fija un movimiento para conservarlo en tu cuaderno. No es una prueba adicional.</p>'}</section></section><details class="route-raw"><summary>Ver tabla completa de hechos</summary>${renderTimelineTable(ac)}</details>`;
 }
 function compareCover(){return `<button class="compare-cover" data-case-tab="compare"><span class="compare-cover-art"><svg viewBox="0 0 96 65" aria-hidden="true"><rect x="4" y="7" width="36" height="49" transform="rotate(-8 22 31)" fill="#f3e5bf" stroke="#a98d5c"/><circle cx="23" cy="21" r="7" fill="#a78b6c"/><path d="M12 38q3-11 11-11t11 11" fill="#688876"/><path d="M12 43h21m-21 6h18" stroke="#aa8d63"/><rect x="49" y="7" width="36" height="49" transform="rotate(8 67 31)" fill="#f3e5bf" stroke="#a98d5c"/><circle cx="67" cy="21" r="7" fill="#d0a47b"/><path d="M56 38q3-11 11-11t11 11" fill="#a77c63"/><path d="M56 43h21m-21 6h18M29 36 61 39" stroke="#a55f4c" stroke-width="2"/><circle cx="41" cy="40" r="4" fill="#b9955d"/><circle cx="47" cy="36" r="12" fill="#aec8ba66" stroke="#54796b" stroke-width="3"/><path d="m55 45 12 13" stroke="#6b573c" stroke-width="5" stroke-linecap="round"/></svg></span><span><small>MESA DE COTEJO</small><strong>Comparar dos fichas</strong><em>Indicios, declaraciones y horarios juntos.</em></span><i aria-hidden="true">›</i></button>`;}
 function renderComparison(ac){
@@ -1799,6 +1840,9 @@ document.addEventListener('click',e=>{
   else if(a==='start-story')startStory(btn.dataset.id);
   else if(a==='claim-postcard')claimPostcard();
   else if(a==='open-archive-date'){const key=$('#archive-date')?.value;if(key&&key<=dateKeyLocal())startDaily(key);else showToast('Elige una fecha válida que no esté en el futuro.');}
+  else if(a==='route-time'){if(routeBoardTime(activeCase(),btn.dataset.id)){persist();renderCase();}}
+  else if(a==='route-pin'){if(toggleRoutePin(activeCase(),btn.dataset.id,btn.dataset.time)){persist();effect('note');refreshBoard();}}
+  else if(a==='route-map'){const ac=activeCase(),p=ac?.caseData.suspects.find(s=>s.id===btn.dataset.id);if(p&&ac.caseData.times.includes(btn.dataset.time)){mapTime=btn.dataset.time;mapPlace=p.route[mapTime];caseTab='map';renderCase();$('#case-panel')?.scrollIntoView?.({block:'start'});}}
   else if(a==='map-time'){const ac=activeCase();if(ac?.caseData.times.includes(btn.dataset.id)){mapTime=btn.dataset.id;renderCase();}}
   else if(a==='map-place'){const ac=activeCase();if(ac&&mapState(ac.caseData).places.includes(btn.dataset.id)){mapPlace=btn.dataset.id;renderCase();}}
   else if(a==='map-interview')mapInterview(btn.dataset.id);
@@ -1829,8 +1873,8 @@ document.addEventListener('click',e=>{
   else if(a==='help')openHelp();
   else if(a==='close-modal')closeModal();
 });
-document.addEventListener('input',e=>{if(e.target.dataset?.compareNote&&setBoardNote(activeCase(),e.target.dataset.compareNote,e.target.value)){effect('note');persist();}if(e.target.id==='board-note'&&setBoardNote(activeCase(),e.target.dataset.person,e.target.value)){effect('note');persist();}if(e.target.id==='audio-volume'){save.settings.volume=Number(e.target.value)/100;const out=$('#audio-level');if(out)out.textContent=e.target.value+'%';persist();}});
-document.addEventListener('change',e=>{if(e.target.dataset?.compareSlot!==undefined&&selectComparisonPerson(activeCase(),Number(e.target.dataset.compareSlot),e.target.value)){persist();refreshBoard();}if(e.target.id==='audio-music'||e.target.id==='audio-effects'||e.target.id==='quiet-motion'){const k={'audio-music':'music','audio-effects':'effects','quiet-motion':'reducedMotion'}[e.target.id];save.settings[k]=e.target.checked;persist();updateAmbience();}if(e.target.id==='archive-range'){archiveDays=Number(e.target.value)||30;renderArchive();}});
+document.addEventListener('input',e=>{if(e.target.dataset?.routeNote&&routePinNote(activeCase(),e.target.dataset.routeNote,e.target.dataset.time,e.target.value))persist();if(e.target.dataset?.compareNote&&setBoardNote(activeCase(),e.target.dataset.compareNote,e.target.value)){effect('note');persist();}if(e.target.id==='board-note'&&setBoardNote(activeCase(),e.target.dataset.person,e.target.value)){effect('note');persist();}if(e.target.id==='audio-volume'){save.settings.volume=Number(e.target.value)/100;const out=$('#audio-level');if(out)out.textContent=e.target.value+'%';persist();}});
+document.addEventListener('change',e=>{if(e.target.dataset?.routePerson!==undefined&&routeBoardPerson(activeCase(),Number(e.target.dataset.routePerson),e.target.value)){persist();refreshBoard();}if(e.target.dataset?.compareSlot!==undefined&&selectComparisonPerson(activeCase(),Number(e.target.dataset.compareSlot),e.target.value)){persist();refreshBoard();}if(e.target.id==='audio-music'||e.target.id==='audio-effects'||e.target.id==='quiet-motion'){const k={'audio-music':'music','audio-effects':'effects','quiet-motion':'reducedMotion'}[e.target.id];save.settings[k]=e.target.checked;persist();updateAmbience();}if(e.target.id==='archive-range'){archiveDays=Number(e.target.value)||30;renderArchive();}});
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){syncAudio();}else{updateAmbience();if(audioArmed&&save.settings.sound&&audioCtx)audioCtx.resume().then(syncAudio).catch(()=>{});}});
 if(document.documentElement)setInterval(()=>{updateAmbience();if(route==='village'&&shownVillagePhase!==dayPhase(new Date().getHours())&&!modalRoot.innerHTML)renderVillage();},60000);

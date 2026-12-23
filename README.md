@@ -206,3 +206,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - El informe se conserva íntegro y las herramientas de cotejo y tablero siguen funcionando. No se muestran coincidencias internas ni se cambia el culpable, método, motivo, recompensa o semilla.
 - `observations.test.mjs`: 4.425 informes probados, persistencia, validación y ausencia de modificaciones de los expedientes. Comparación adicional con V2.7: 600 expedientes procedurales y cinco capítulos idénticos.
 - Próxima fase: reconstruir la cronología con un tablero manipulable que reúna los movimientos verificados sin confundir anotaciones propias con hechos.
+
+## v2.9.0 — Los hilos del tiempo
+- Tablero manipulable de dos personas: avanza por las horas con el reloj, compara lugares ilustrados y abre el registro correspondiente en el mapa. Si dos personas figuran en el mismo lugar, se muestran juntas (sin inferir culpabilidad).
+- Los itinerarios completos quedan accesibles desde el tablero y se mantiene la tabla anterior. Fija movimientos con chinchetas, escribe apuntes y retíralos cuando quieras. Las anotaciones son personales, no nuevas pruebas.
+- Selecciones, hora y notas persistentes por expediente. No hay cambios en las reglas, el generador ni la economía.
+- `route-board.test.mjs`: prueba los registros de 600 casos procedurales y cinco capítulos, selecciones, movimientos, guardado y rechazo de referencias inválidas.
+- Próxima fase: ampliar la variedad con un nuevo modo independiente de expedientes de deducción visual corta, reutilizando hechos comprobables y sin cambiar casos diarios históricos.

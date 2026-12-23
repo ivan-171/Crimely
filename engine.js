@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.8.0';
+export const GAME_VERSION = '2.9.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -543,7 +543,7 @@ export function normalizeSave(save) {
       marks: merged.activeCase.marks && typeof merged.activeCase.marks==='object' ? merged.activeCase.marks : {}
     };
   }
-  if (merged.activeCase?.caseData) {merged.activeCase.board=normalizeBoard(merged.activeCase);merged.activeCase.comparison=normalizeComparison(merged.activeCase);merged.activeCase.observations=normalizeObservations(merged.activeCase);}
+  if (merged.activeCase?.caseData) {merged.activeCase.board=normalizeBoard(merged.activeCase);merged.activeCase.comparison=normalizeComparison(merged.activeCase);merged.activeCase.observations=normalizeObservations(merged.activeCase);merged.activeCase.routeBoard=normalizeRouteBoard(merged.activeCase);}
   if (merged.activeCase?.solved && merged.activeCase.caseData && verifyCase(merged.activeCase.caseData).ok) recordResidentCase(merged,merged.activeCase,dateKeyLocal(new Date(merged.activeCase.finishedAt||Date.now())));
   return merged;
 }
@@ -1091,4 +1091,35 @@ export function observeField(ac,id,field){
 export function observationReady(ac,id){
  const cl=ac?.caseData?.clues.find(c=>c.id===id);if(!cl)return false;
  const seen=normalizeObservations(ac)[id]||[];return observationFields(cl).every(f=>seen.includes(f.id));
+}
+
+// Personal timeline board. All movements are copied from public, verified routes.
+// No clue matching, guilt inference or case scoring is used here.
+export function normalizeRouteBoard(ac){
+ const c=ac?.caseData;if(!c)return {people:[],time:'',pins:[]};
+ const ids=c.suspects.map(s=>s.id),t=c.times,raw=ac.routeBoard||{};
+ const people=[];for(const id of [...(Array.isArray(raw.people)?raw.people:[]),...ids])if(ids.includes(id)&&!people.includes(id)&&people.length<2)people.push(id);
+ const time=t.includes(raw.time)?raw.time:t.includes(c.crimeTime)?c.crimeTime:t[0];
+ const pins=[];if(Array.isArray(raw.pins))for(const p of raw.pins){if(!p||!ids.includes(p.person)||!t.includes(p.time)||pins.some(x=>x.person===p.person&&x.time===p.time))continue;pins.push({person:p.person,time:p.time,note:typeof p.note==='string'?p.note.slice(0,240):''});}
+ return {people,time,pins};
+}
+export function routeBoardView(ac){
+ const c=ac?.caseData;if(!c)return null;const state=normalizeRouteBoard(ac);
+ const roster=c.suspects.map(s=>({id:s.id,name:s.name,role:s.role,route:Object.fromEntries(c.times.map(t=>[t,s.route[t]]))}));
+ return {state,roster,people:state.people.map(id=>roster.find(s=>s.id===id)),times:[...c.times],crimeTime:c.crimeTime,scene:c.scene,pins:state.pins.map(p=>{const s=roster.find(s=>s.id===p.person);return {...p,name:s.name,place:s.route[p.time]};})};
+}
+export function routeBoardPerson(ac,slot,id){
+ if(!ac?.caseData||![0,1].includes(slot)||!ac.caseData.suspects.some(s=>s.id===id))return false;
+ const s=normalizeRouteBoard(ac),other=s.people.indexOf(id);if(other===slot)return false;
+ if(other>=0)[s.people[slot],s.people[other]]=[s.people[other],s.people[slot]];else s.people[slot]=id;
+ ac.routeBoard=s;return true;
+}
+export function routeBoardTime(ac,time){if(!ac?.caseData?.times.includes(time))return false;const s=normalizeRouteBoard(ac);if(s.time===time)return false;s.time=time;ac.routeBoard=s;return true;}
+export function toggleRoutePin(ac,person,time){
+ if(!ac?.caseData?.times.includes(time)||!ac.caseData.suspects.some(s=>s.id===person)||ac.solved)return false;
+ const s=normalizeRouteBoard(ac),i=s.pins.findIndex(p=>p.person===person&&p.time===time);if(i>=0)s.pins.splice(i,1);else s.pins.push({person,time,note:''});
+ ac.routeBoard=s;return true;
+}
+export function routePinNote(ac,person,time,note){
+ if(!ac||ac.solved)return false;const s=normalizeRouteBoard(ac),p=s.pins.find(p=>p.person===person&&p.time===time);if(!p)return false;p.note=String(note||'').slice(0,240);ac.routeBoard=s;return true;
 }
