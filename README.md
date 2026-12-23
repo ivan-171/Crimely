@@ -192,3 +192,10 @@ Para GitHub Pages sigue funcionando igual y, cuando se sirve por HTTPS, activa a
 - Una única solución entre las 256 configuraciones posibles, y las tres pistas son necesarias para identificarla. La restauración hace aparecer el carillón en la plaza, con una recompensa única de 40 monedas.
 - `carillon.test.mjs` prueba exhaustivamente el mecanismo, accesibilidad de indicios, guardado, recompensa y ausencia de efectos sobre el expediente activo.
 - Próxima fase: mejorar la variedad de investigación real mediante una escena de búsqueda de objetos, pistas de observación y reconstrucción visual no basada solamente en leer textos, con dificultad gradual.
+
+## v2.7.0 — La imagen perdida
+- Una escena de búsqueda de objetos en la vitrina de Elara: cuatro marcas que distinguir entre doce objetos ilustrados. La ayuda opcional señala una forma sin penalizar.
+- Los cuatro hallazgos descubren una imagen de la estación dividida en placas. Intercambia dos a la vez hasta unir las montañas, el edificio y las vías.
+- Progreso guardado, recompensa única de 45 monedas y cuadro visitable en el archivo; no modifica el expediente ni los casos diarios.
+- `mosaic.test.mjs` verifica las 24 permutaciones, objetos válidos, guardado y recompensa.
+- Próxima fase: ampliar las variaciones de investigación cotidiana sin alterar las semillas existentes; incorporar una nueva clase de pistas visuales en expedientes futuros.

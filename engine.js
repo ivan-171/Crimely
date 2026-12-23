@@ -1,4 +1,4 @@
-export const GAME_VERSION = '2.6.0';
+export const GAME_VERSION = '2.7.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -506,7 +506,8 @@ export function defaultSave() {
     festivalCards: [],
     errands: {},
     discoveries: [],
-    carillon: normalizeCarillon(null)
+    carillon: normalizeCarillon(null),
+    mosaic: normalizeMosaic(null)
   };
 }
 
@@ -528,6 +529,7 @@ export function normalizeSave(save) {
   merged.errands=normalizeErrands(save.errands);
   merged.discoveries=normalizeDiscoveries(merged,save.discoveries);
   merged.carillon=normalizeCarillon(save.carillon);
+  merged.mosaic=normalizeMosaic(save.mosaic);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -1051,3 +1053,18 @@ export function solveCarillon(save){
  const s=normalizeCarillon(save.carillon);if(s.solved)return 'done';if(!s.begun||s.seen.length!==CARILLON_CLUES.length)return 'incomplete';
  if(!carillonMatches(s.discs))return 'incorrect';s.solved=true;save.carillon=s;save.coins+=40;return 'success';
 }
+
+// Four recovered tiles of an old station illustration. Separate from cases.
+export const MOSAIC_TARGETS=['bird','key','bell','leaf'];
+export const MOSAIC_OBJECTS=['jug','bird','book','clock','lantern','key','cup','shell','bell','bottle','leaf','globe'];
+export const MOSAIC_START=['bell','bird','leaf','key'];
+export function mosaicMatches(order){return Array.isArray(order)&&order.length===4&&order.every((x,i)=>x===MOSAIC_TARGETS[i]);}
+export function normalizeMosaic(raw){
+ const begun=raw?.begun===true,found=begun&&Array.isArray(raw?.found)?[...new Set(raw.found.filter(x=>MOSAIC_TARGETS.includes(x)))]:[];
+ const order=found.length===4&&Array.isArray(raw?.order)&&raw.order.length===4&&new Set(raw.order).size===4&&raw.order.every(x=>MOSAIC_TARGETS.includes(x))?[...raw.order]:[...MOSAIC_START];
+ return {begun,found,order,solved:begun&&found.length===4&&raw?.solved===true&&mosaicMatches(order)};
+}
+export function beginMosaic(save){const s=normalizeMosaic(save.mosaic);if(s.begun)return false;s.begun=true;save.mosaic=s;return true;}
+export function findMosaic(save,id){const s=normalizeMosaic(save.mosaic);if(!s.begun||s.solved||!MOSAIC_TARGETS.includes(id)||s.found.includes(id))return false;s.found.push(id);save.mosaic=s;return true;}
+export function swapMosaic(save,a,b){const s=normalizeMosaic(save.mosaic);if(!s.begun||s.solved||s.found.length!==4||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>3||b>3||a===b)return false;[s.order[a],s.order[b]]=[s.order[b],s.order[a]];save.mosaic=s;return true;}
+export function solveMosaic(save){const s=normalizeMosaic(save.mosaic);if(s.solved)return 'done';if(s.found.length!==4)return 'incomplete';if(!mosaicMatches(s.order))return 'incorrect';s.solved=true;save.mosaic=s;save.coins+=45;return 'success';}

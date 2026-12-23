@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '2.6.0';
+const GAME_VERSION = '2.7.0';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -507,7 +507,8 @@ function defaultSave() {
     festivalCards: [],
     errands: {},
     discoveries: [],
-    carillon: normalizeCarillon(null)
+    carillon: normalizeCarillon(null),
+    mosaic: normalizeMosaic(null)
   };
 }
 
@@ -529,6 +530,7 @@ function normalizeSave(save) {
   merged.errands=normalizeErrands(save.errands);
   merged.discoveries=normalizeDiscoveries(merged,save.discoveries);
   merged.carillon=normalizeCarillon(save.carillon);
+  merged.mosaic=normalizeMosaic(save.mosaic);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   if (merged.activeCase?.caseData && (!Array.isArray(merged.activeCase.caseData.methodOptions) || !Array.isArray(merged.activeCase.caseData.motiveOptions))) {
     const oldCase = merged.activeCase.caseData;
@@ -1053,6 +1055,21 @@ function solveCarillon(save){
  if(!carillonMatches(s.discs))return 'incorrect';s.solved=true;save.carillon=s;save.coins+=40;return 'success';
 }
 
+// Four recovered tiles of an old station illustration. Separate from cases.
+const MOSAIC_TARGETS=['bird','key','bell','leaf'];
+const MOSAIC_OBJECTS=['jug','bird','book','clock','lantern','key','cup','shell','bell','bottle','leaf','globe'];
+const MOSAIC_START=['bell','bird','leaf','key'];
+function mosaicMatches(order){return Array.isArray(order)&&order.length===4&&order.every((x,i)=>x===MOSAIC_TARGETS[i]);}
+function normalizeMosaic(raw){
+ const begun=raw?.begun===true,found=begun&&Array.isArray(raw?.found)?[...new Set(raw.found.filter(x=>MOSAIC_TARGETS.includes(x)))]:[];
+ const order=found.length===4&&Array.isArray(raw?.order)&&raw.order.length===4&&new Set(raw.order).size===4&&raw.order.every(x=>MOSAIC_TARGETS.includes(x))?[...raw.order]:[...MOSAIC_START];
+ return {begun,found,order,solved:begun&&found.length===4&&raw?.solved===true&&mosaicMatches(order)};
+}
+function beginMosaic(save){const s=normalizeMosaic(save.mosaic);if(s.begun)return false;s.begun=true;save.mosaic=s;return true;}
+function findMosaic(save,id){const s=normalizeMosaic(save.mosaic);if(!s.begun||s.solved||!MOSAIC_TARGETS.includes(id)||s.found.includes(id))return false;s.found.push(id);save.mosaic=s;return true;}
+function swapMosaic(save,a,b){const s=normalizeMosaic(save.mosaic);if(!s.begun||s.solved||s.found.length!==4||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>3||b>3||a===b)return false;[s.order[a],s.order[b]]=[s.order[b],s.order[a]];save.mosaic=s;return true;}
+function solveMosaic(save){const s=normalizeMosaic(save.mosaic);if(s.solved)return 'done';if(s.found.length!==4)return 'incomplete';if(!mosaicMatches(s.order))return 'incorrect';s.solved=true;save.mosaic=s;save.coins+=45;return 'success';}
+
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 const view = $('#view');
@@ -1155,8 +1172,8 @@ function renderHud() {
   hud.innerHTML=`<span class="hud-pill">🪙 ${save.coins}</span><span class="hud-pill">⭐ Nv. ${lv.level}</span><button class="hud-sound" data-action="audio-toggle" aria-label="${audioArmed&&save.settings.sound?'Silenciar audio':'Activar audio'}" aria-pressed="${audioArmed&&save.settings.sound}">${audioIcon()}</button>`;
 }
 function setRoute(next) {
-  route=next;if(next==='errands')selectedErrand='';if(next==='village')villagePlace='';
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon')&&b.dataset.route==='archive'))));
+  route=next;mosaicSelected=null;mosaicHint='';if(next==='errands')selectedErrand='';if(next==='village')villagePlace='';
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon'||route==='mosaic')&&b.dataset.route==='archive'))));
   render();
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1383,8 +1400,8 @@ function renderCarillon(){
 
 function renderVillage(){
  const state=villageState(save);shownVillagePhase=state.phase;const p=state.places.find(x=>x.id===villagePlace),phaseLabel={morning:'Mañana',afternoon:'Tarde',night:'Noche'}[state.phase];
- if(!p){view.innerHTML=`<section class="village-title"><div class="eyebrow">PASEO LIBRE · ${phaseLabel}</div><h1>Las calles de Bramblewick</h1><p>Toca un edificio para entrar. Las rutinas son las de hoy, no forman parte de tu expediente.</p></section><div class="village-map">${villageMapArt()}${[...state.places,{id:'office',short:'Despacho',people:[]}].map(x=>{const [left,top]=villagePositions[x.id];return `<button class="village-building" style="left:${left}%;top:${top}%" ${x.id==='office'?'data-route="office"':'data-action="village-enter" data-id="'+x.id+'"'} aria-label="Entrar en ${esc(x.name||x.short)}">${villageFacade(x)}<strong>${esc(x.short)}</strong>${x.people.length?`<span class="village-occupants">${x.people.length}</span>`:''}</button>`;}).join('')}${normalizeCarillon(save.carillon).solved?'<button class="plaza-carillon" data-route="carillon" aria-label="Escuchar el carillón restaurado">'+carillonArt(true)+'<span>Carillón</span></button>':''}</div>${carillonCover()}${discoveryCover()}<div class="village-rail-link">${railCover()}</div><div class="section-title"><h2>¿Dónde están los vecinos?</h2><p>${phaseLabel}</p></div><div class="village-routines">${state.people.map(r=>`<button data-action="village-enter" data-id="${r.place}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(state.places.find(p=>p.id===r.place).short)} · ${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`;return;}
- view.innerHTML=`<button class="btn ghost" data-action="village-back">‹ Volver a las calles</button><section class="village-title"><div class="eyebrow">${phaseLabel} · PASEO LIBRE</div><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p></section><div class="village-scene">${villageInterior(p)}${villageObjectButtons(p)}${carillonVillageClue(p)}${p.id==='clock'?'<button class="village-object village-carillon" style="left:86%;top:40%" data-route="carillon" aria-label="Ver carillón">'+carillonArt(normalizeCarillon(save.carillon).solved)+'<span>Carillón</span></button>':''}${p.people.map(r=>`<button class="village-person" style="left:${r.x}%" data-action="resident-visit" data-id="${esc(r.key)}" aria-label="Hablar con ${esc(r.name)}">${villageSprite(r)}<strong>${esc(r.name.split(' ')[0])}</strong></button>`).join('')}</div>${p.restored?`<aside class="village-restored"><span>✓</span><p>${esc(p.changed)}</p></aside>`:''}${p.railRestored?'<aside class="village-restored rail-restored"><span>✓</span><p>'+(p.id==='archive'?'El plano histórico está en su nuevo marco.':'El programa de la reapertura ya está expuesto.')+'</p></aside>':''}<div class="section-title"><h2>En este momento</h2><p>${p.people.length} vecino${p.people.length===1?'':'s'}</p></div>${p.people.length?`<div class="village-routines">${p.people.map(r=>`<button data-action="resident-visit" data-id="${esc(r.key)}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`:'<p class="village-empty">El local está tranquilo. Puedes visitar a sus habitantes en el paseo o consultar sus encargos sin esperar.</p>'}<button class="commission-cover" data-action="village-errand" data-id="${p.errand}"><span class="commission-cover-art">${errandArt(ERRANDS.find(e=>e.id===p.errand))}</span><span><small>ENCARGO DEL PUEBLO</small><strong>${esc(ERRANDS.find(e=>e.id===p.errand).title)}</strong><em>${p.restored?'Resuelto · vuelve a consultarlo':'Continuar la investigación'}</em></span><i>›</i></button>`;
+ if(!p){view.innerHTML=`<section class="village-title"><div class="eyebrow">PASEO LIBRE · ${phaseLabel}</div><h1>Las calles de Bramblewick</h1><p>Toca un edificio para entrar. Las rutinas son las de hoy, no forman parte de tu expediente.</p></section><div class="village-map">${villageMapArt()}${[...state.places,{id:'office',short:'Despacho',people:[]}].map(x=>{const [left,top]=villagePositions[x.id];return `<button class="village-building" style="left:${left}%;top:${top}%" ${x.id==='office'?'data-route="office"':'data-action="village-enter" data-id="'+x.id+'"'} aria-label="Entrar en ${esc(x.name||x.short)}">${villageFacade(x)}<strong>${esc(x.short)}</strong>${x.people.length?`<span class="village-occupants">${x.people.length}</span>`:''}</button>`;}).join('')}${normalizeCarillon(save.carillon).solved?'<button class="plaza-carillon" data-route="carillon" aria-label="Escuchar el carillón restaurado">'+carillonArt(true)+'<span>Carillón</span></button>':''}</div>${carillonCover()}${mosaicCover()}${discoveryCover()}<div class="village-rail-link">${railCover()}</div><div class="section-title"><h2>¿Dónde están los vecinos?</h2><p>${phaseLabel}</p></div><div class="village-routines">${state.people.map(r=>`<button data-action="village-enter" data-id="${r.place}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(state.places.find(p=>p.id===r.place).short)} · ${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`;return;}
+ view.innerHTML=`<button class="btn ghost" data-action="village-back">‹ Volver a las calles</button><section class="village-title"><div class="eyebrow">${phaseLabel} · PASEO LIBRE</div><h1>${esc(p.name)}</h1><p>${esc(p.description)}</p></section><div class="village-scene">${villageInterior(p)}${villageObjectButtons(p)}${carillonVillageClue(p)}${p.id==='archive'&&normalizeMosaic(save.mosaic).solved?'<button class="village-object mosaic-wall" data-route="mosaic" aria-label="Ver mural restaurado">'+mosaicPicture()+'<span>Mural</span></button>':''}${p.id==='clock'?'<button class="village-object village-carillon" style="left:86%;top:40%" data-route="carillon" aria-label="Ver carillón">'+carillonArt(normalizeCarillon(save.carillon).solved)+'<span>Carillón</span></button>':''}${p.people.map(r=>`<button class="village-person" style="left:${r.x}%" data-action="resident-visit" data-id="${esc(r.key)}" aria-label="Hablar con ${esc(r.name)}">${villageSprite(r)}<strong>${esc(r.name.split(' ')[0])}</strong></button>`).join('')}</div>${p.restored?`<aside class="village-restored"><span>✓</span><p>${esc(p.changed)}</p></aside>`:''}${p.railRestored?'<aside class="village-restored rail-restored"><span>✓</span><p>'+(p.id==='archive'?'El plano histórico está en su nuevo marco.':'El programa de la reapertura ya está expuesto.')+'</p></aside>':''}<div class="section-title"><h2>En este momento</h2><p>${p.people.length} vecino${p.people.length===1?'':'s'}</p></div>${p.people.length?`<div class="village-routines">${p.people.map(r=>`<button data-action="resident-visit" data-id="${esc(r.key)}"><span>${portrait(r)}</span><div><strong>${esc(r.name)}</strong><small>${esc(r.activity)}</small></div><i>›</i></button>`).join('')}</div>`:'<p class="village-empty">El local está tranquilo. Puedes visitar a sus habitantes en el paseo o consultar sus encargos sin esperar.</p>'}<button class="commission-cover" data-action="village-errand" data-id="${p.errand}"><span class="commission-cover-art">${errandArt(ERRANDS.find(e=>e.id===p.errand))}</span><span><small>ENCARGO DEL PUEBLO</small><strong>${esc(ERRANDS.find(e=>e.id===p.errand).title)}</strong><em>${p.restored?'Resuelto · vuelve a consultarlo':'Continuar la investigación'}</em></span><i>›</i></button>`;
 }
 
 function renderHome() {
@@ -1665,7 +1682,7 @@ function inspectDecor(id){
 
 function renderOffice() {
   const eq=save.equippedDecor.map(id=>catalog.find(x=>x.id===id)).filter(Boolean);
-  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}${villageCover()}${carillonCover()}${discoveryCover()}${errandCover()}${festivalUnlocked(save)?'<button class="btn secondary festival-office-link" data-route="story">Ver postal de la feria y álbum</button>':''}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
+  view.innerHTML=`<div class="office-heading"><small>MI AGENCIA</small><h1>Tu pequeño despacho</h1><p>Toca el escritorio para investigar, el tablón para abrir el archivo o una decoración instalada para examinarla. Las monedas de cada caso sirven para hacer tuyo este lugar.</p></div>${officeRoom(eq)}${villageCover()}${carillonCover()}${mosaicCover()}${discoveryCover()}${errandCover()}${festivalUnlocked(save)?'<button class="btn secondary festival-office-link" data-route="story">Ver postal de la feria y álbum</button>':''}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div><div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas</p></div><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':'Ver objeto'}</button></article>`;}).join('')}</div>`;
 }
 
 function renderStats() {
@@ -1677,8 +1694,8 @@ function renderStats() {
 function render() {
   updateAmbience();
   renderHud();
-  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon')&&b.dataset.route==='archive'))));
-  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory();else if(route==='rail')renderRail(); else if(route==='errands')renderErrands();else if(route==='village')renderVillage();else if(route==='discoveries')renderDiscoveries();else if(route==='carillon')renderCarillon(); else renderHome();
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.route===route||((route==='residents'||route==='errands'||route==='village'||route==='discoveries'||route==='carillon'||route==='mosaic')&&b.dataset.route==='archive'))));
+  if(route==='case')renderCase(); else if(route==='archive')renderArchive(); else if(route==='office')renderOffice(); else if(route==='stats')renderStats(); else if(route==='residents')renderResidents(); else if(route==='story')renderStory();else if(route==='rail')renderRail(); else if(route==='errands')renderErrands();else if(route==='village')renderVillage();else if(route==='discoveries')renderDiscoveries();else if(route==='carillon')renderCarillon();else if(route==='mosaic')renderMosaic(); else renderHome();
 }
 
 function revealClue(id){const ac=activeCase();if(!ac||ac.solved)return;if(!ac.revealed.includes(id)){ac.revealed.push(id);effect('paper');persist();renderCase();}}
@@ -1728,6 +1745,12 @@ document.addEventListener('click',e=>{
   if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();return;}
   const a=btn.dataset.action;
   if(a==='audio-toggle'){if(audioArmed&&save.settings.sound)silenceAudio();else enableAudio();}
+  else if(a==='mosaic-start'){if(beginMosaic(save)){persist();renderMosaic();}}
+  else if(a==='mosaic-find'){const id=btn.dataset.id;if(findMosaic(save,id)){mosaicHint='';effect('paper');persist();renderMosaic();}else showToast('No es una de las cuatro placas.');}
+  else if(a==='mosaic-hint'){const s=normalizeMosaic(save.mosaic);mosaicHint=MOSAIC_TARGETS.find(x=>!s.found.includes(x))||'';renderMosaic();}
+  else if(a==='mosaic-swap'){const i=Number(btn.dataset.slot);if(mosaicSelected===null){mosaicSelected=i;renderMosaic();}else{if(swapMosaic(save,mosaicSelected,i)){persist();effect('note');}mosaicSelected=null;renderMosaic();}}
+  else if(a==='mosaic-solve'){const r=solveMosaic(save);if(r==='success'){persist();effect('carillon');renderMosaic();showToast('El cuadro vuelve al archivo.');}else if(r==='incorrect')showToast('Las líneas no coinciden todavía.');}
+  else if(a==='mosaic-archive'){route='village';villagePlace='archive';render();window.scrollTo({top:0,behavior:'instant'});}
   else if(a==='carillon-start'){if(startCarillon(save)){persist();renderCarillon();}}
   else if(a==='carillon-visit'){if(VILLAGE_PLACES.some(p=>p.id===btn.dataset.id)){route='village';villagePlace=btn.dataset.id;render();window.scrollTo({top:0,behavior:'instant'});}}
   else if(a==='carillon-clue'){if(route==='village')readCarillon(btn.dataset.id);}
@@ -1786,4 +1809,33 @@ if(document.documentElement)setInterval(()=>{updateAmbience();if(route==='villag
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+// A tactile search among the archive's forgotten objects, followed by a picture puzzle.
+const mosaicNames={jug:'Jarra',bird:'Golondrina',book:'Libro',clock:'Reloj',lantern:'Farol',key:'Llave',cup:'Taza',shell:'Concha',bell:'Campana',bottle:'Botella',leaf:'Hoja',globe:'Globo'};
+const mosaicShapes={
+ jug:'<path d="M24 13h20v13q11 6 11 22 0 15-24 15T8 48q0-16 16-22Z"/><path d="M45 32q22-4 17 13l-9 5" fill="none" stroke-width="5"/>',
+ bird:'<path d="M4 35q17-1 25 6L23 10q16 4 25 23l12-3-7 12q-7 18-30 15L5 64l12-17Z"/>',
+ book:'<path d="M7 10h43l9 8v44H7Z"/><path d="M13 18h35M13 56h39" fill="none"/>',
+ clock:'<circle cx="34" cy="33" r="26"/><path d="M34 14v20l13 7" fill="none" stroke-width="3"/><path d="M22 60h24l5 8H17Z"/>',
+ lantern:'<path d="M20 17h28l9 46H11Z"/><path d="M24 17q0-14 10-14t10 14M20 26h28M28 26v28m12-28v28" fill="none" stroke-width="3"/>',
+ key:'<circle cx="19" cy="20" r="13"/><path d="M28 30 55 57l-7 7-7-7-6 6-7-7 6-6-14-14Z"/><circle cx="19" cy="20" r="5" fill="#6d553c"/>',
+ cup:'<path d="M10 24h43l-5 25q-16 13-32 0Z"/><path d="M52 29q18-1 13 13-3 7-16 6M4 60h58" fill="none" stroke-width="4"/>',
+ shell:'<path d="M34 62Q1 55 6 27 9 10 18 15 24 6 34 14 44 6 50 15 60 10 62 27q5 28-28 35Z"/><path d="M34 61 18 15m16 46V14m0 47 16-46" fill="none" stroke-width="2"/>',
+ bell:'<path d="M30 7h8v9q19 1 19 29l8 10H3l8-10q0-28 19-29Z"/><circle cx="34" cy="61" r="7"/>',
+ bottle:'<path d="M25 5h18v21q12 4 12 13v25H13V39q0-9 12-13Z"/><path d="M16 43h36v14H16Z" fill="#e2c89b"/>',
+ leaf:'<path d="M10 57Q-3 19 57 5 69 44 27 57L10 66Z"/><path d="M10 62Q31 34 57 5" stroke-width="2" fill="none"/>',
+ globe:'<circle cx="34" cy="28" r="24"/><path d="M11 28h46M34 4q-18 25 0 48m0-48q18 25 0 48M34 52v9M15 66h38" fill="none" stroke-width="3"/>'
+};
+function mosaicIcon(id,silhouette=false){return `<svg viewBox="0 0 68 70" aria-hidden="true"><g fill="${silhouette?'#745e46':(['#c1a06b','#94a68d','#bea8a6','#b8c2bd'][MOSAIC_OBJECTS.indexOf(id)%4])}" stroke="${silhouette?'#745e46':'#55452f'}" stroke-linejoin="round" stroke-width="2">${mosaicShapes[id]}</g></svg>`;}
+function mosaicPicture(id=null){
+ const i=MOSAIC_TARGETS.indexOf(id),x=i<0?0:(i%2)*120,y=i<0?0:Math.floor(i/2)*90;
+ return `<svg viewBox="${x} ${y} ${i<0?240:120} ${i<0?180:90}" aria-hidden="true"><rect width="240" height="180" fill="#e8d4a0"/><circle cx="182" cy="38" r="26" fill="#eab56b"/><path d="M0 94 52 35 103 91 145 48 195 91 240 57v61H0Z" fill="#9ba98c"/><path d="M0 110Q50 84 94 112t146-9v77H0Z" fill="#718f70"/><path d="M-5 160Q95 89 245 156L245 180H-5Z" fill="#a5b99d"/><path d="M-6 167 105 121 242 156M-6 177 105 131 242 167" fill="none" stroke="#755d45" stroke-width="3"/><path d="M62 145l10 10m21-26 9 9m26-7-1 11m27-4-1 12m26-4-1 11m27-5-1 12" stroke="#755d45" stroke-width="2"/><rect x="51" y="71" width="104" height="55" fill="#d0a478" stroke="#85634c" stroke-width="2"/><path d="M42 73 103 41 163 73Z" fill="#9b6552" stroke="#795642" stroke-width="2"/><rect x="97" y="93" width="17" height="33" fill="#5b7766"/><rect x="63" y="88" width="22" height="20" fill="#e8c88d" stroke="#795642"/><rect x="126" y="88" width="18" height="20" fill="#e8c88d" stroke="#795642"/><path d="M181 131v-36m-20 9 20-30 20 30Z" fill="#537966" stroke="#486c58" stroke-width="2"/><path d="M16 139V93m-18 18 18-35 20 35Z" fill="#537966" stroke="#486c58" stroke-width="2"/><path d="M92 17q5-6 10 0 8-7 13-1M28 28q5-6 10 0 8-7 13-1" fill="none" stroke="#7d7760" stroke-width="2"/></svg>`;
+}
+let mosaicSelected=null,mosaicHint='';
+function mosaicCover(){const s=normalizeMosaic(save.mosaic);return `<button class="carillon-cover mosaic-cover" data-route="mosaic"><span>${mosaicPicture()}</span><div><small>EL TALLER DEL ARCHIVO · ${s.solved?'RESTAURADO':s.begun?s.found.length+'/4 PLACAS':'NUEVO MISTERIO'}</small><strong>La imagen perdida</strong><em>Una vitrina desordenada y un cuadro por reconstruir.</em></div><i>›</i></button>`;}
+function renderMosaic(){
+ const s=normalizeMosaic(save.mosaic);
+ view.innerHTML=`<section class="mosaic-header"><div class="eyebrow">EL TALLER DE ELARA</div><h1>La imagen perdida</h1><p>Elara quiere recuperar la antigua imagen de la estación. Cuatro placas de cerámica se confundieron con los objetos de la vitrina.</p></section>${!s.begun?`<div class="mosaic-preview">${mosaicPicture()}</div><button class="btn" data-action="mosaic-start">Examinar la vitrina</button>`:s.solved?`<div class="mosaic-preview restored">${mosaicPicture()}</div><div class="carillon-success"><strong>La estación vuelve a tener su imagen.</strong><p>+45 monedas. El cuadro está expuesto en el archivo.</p><button class="btn" data-action="mosaic-archive">Ver cuadro en el archivo</button></div>`:s.found.length<4?`<section class="mosaic-instructions"><h2>Las cuatro marcas del reverso</h2><p>Busca las formas correspondientes entre los objetos. No hay límite de intentos.</p><div class="mosaic-targets">${MOSAIC_TARGETS.map(id=>`<div class="${s.found.includes(id)?'found':''}" aria-label="${mosaicNames[id]} ${s.found.includes(id)?'encontrada':'por encontrar'}">${mosaicIcon(id,true)}<strong>${s.found.includes(id)?'✓':mosaicNames[id]}</strong></div>`).join('')}</div></section><div class="mosaic-cabinet" aria-label="Vitrina de objetos">${MOSAIC_OBJECTS.map((id,i)=>`<button class="mosaic-object ${s.found.includes(id)?'taken':''} ${mosaicHint===id?'hinted':''}" style="--tilt:${[-9,7,-4,2,5,-12,4,8,-3,6,-5,2][i]}deg" data-action="mosaic-find" data-id="${id}" aria-label="Examinar ${mosaicNames[id]}" ${s.found.includes(id)?'disabled':''}>${s.found.includes(id)?'<span aria-hidden="true">✓</span>':mosaicIcon(id)}</button>`).join('')}</div><button class="btn ghost" data-action="mosaic-hint">Pedir una pista</button>`:`<section class="mosaic-instructions"><h2>Reconstruye la estación</h2><p>Selecciona dos placas para intercambiarlas. Une las vías, los tejados y las montañas; las cuatro piezas forman una sola imagen.</p></section><div class="mosaic-puzzle">${s.order.map((id,i)=>`<button class="mosaic-piece ${mosaicSelected===i?'selected':''}" data-action="mosaic-swap" data-slot="${i}" aria-pressed="${mosaicSelected===i}" aria-label="Placa ${mosaicNames[id]}, posición ${i+1}">${mosaicPicture(id)}</button>`).join('')}</div><button class="btn" data-action="mosaic-solve">Comprobar el cuadro</button>`}<button class="btn ghost" data-route="village">Volver a las calles</button>`;
+}
+
 render();
+
