@@ -524,3 +524,8 @@ body:has(.resolution-modal) #toast{opacity:0;pointer-events:none}
  .village-local-layout .village-local-context{grid-column:2;grid-row:2}
  .village-local-layout:not(:has(.village-action-strip)) .village-local-context{grid-row:1/3}
 }
+
+/* 3.5.5: tactile evidence, actual case data remains in the report text, not the illustration. */
+.rail-hero .eyebrow,.rail-hero .story-progress-line{color:#e3d6bc!important;opacity:1}
+.chapter-art>span{background:#e2d5b6!important;color:#423628!important}
+.clue-artwork{background:#e8dfcc;border:1px solid #c5b7a0;border-radius:4px}

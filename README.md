@@ -308,3 +308,6 @@ Cinco interiores 3D con versiones normal/restaurada y un andén 3D que pasa de v
 
 ### 3.5.4 — Una agencia que cabe en el móvil
 Cabecera compacta de una fila en teléfonos estrechos (58 px frente a 95 px a 320 de ancho en Chrome emulado), audio con objetivo de 44 px, mapa y vecinos en columnas al girar el móvil, escenas y contexto junto a ellos, charla fuera de la imagen, mejor contraste para recuerdos recogidos y portada ferroviaria 3D. Sin cambios en casos, semillas, economía ni guardado. Validado en 320×568, 393×852, 844×390 y 1280×900, además de la suite completa.
+
+### 3.5.5 — Pruebas artesanales
+23 imágenes 3D originales en Blender para sobres, informes, llaves, credenciales, herramientas y muestras; las doce muestras de los expedientes procedurales conservan el nombre y color indicados. El reloj frontal se dibuja sin agujas y la interfaz superpone las agujas calculadas a partir de la hora escrita. Los informes sin abrir y las observaciones ocultas no muestran datos de la prueba. Cinco edificios reutilizan la miniatura exacta del paseo. Contraste mejorado en la portada ferroviaria. Pruebas de 1.440 horas y 5.165 campos; no cambia ninguna solución, semilla, economía ni guardado.
