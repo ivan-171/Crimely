@@ -4,10 +4,10 @@ src=Path('render_village_350.py').read_text();exec(src[:src.index("for kind in (
 out=Path('assets-369');out.mkdir(exist_ok=True)
 linen=mat('Warm grey linen',(.64,.56,.45));ink=mat('Ink blue',(.09,.15,.19));ivory=mat('Unwritten ivory pages',(.82,.74,.57));wall=mat('Muted duck egg studio',(.27,.42,.42));leather=mat('Wine red leather',(.38,.12,.13));lamp=mat('Silk paper lampshade',(.8,.62,.34))
 # A miniature presentation set, not a reconstruction of any actual conversation location.
-cube('Backdrop',(0,.79,1.22),(5.5,.20,2.52),wall,.06)
-cube('Base',(0,-.1,-.04),(5.5,2.3,.15),oak,.055)
-for i in range(9):cube('Panel groove',(-2.45+i*.58,.655,.45),(.035,.035,.78),teal,.006)
-cube('Wainscot cap',(0,.62,.86),(5.5,.10,.08),oak,.012)
+cube('Backdrop',(0,.79,1.22),(6.1,.20,2.52),wall,.06)
+cube('Base',(0,-.1,-.04),(6.1,2.3,.15),oak,.055)
+for i in range(11):cube('Panel groove',(-2.90+i*.58,.655,.45),(.035,.035,.78),teal,.006)
+cube('Wainscot cap',(0,.62,.86),(6.1,.10,.08),oak,.012)
 # The centre-left is deliberately empty for the independently placed cast figure.
 cyl('Display plinth',(-1.28,-.35,.065),.50,.12,wood,48)
 cyl('Display top',(-1.28,-.35,.135),.48,.06,oak,48)
