@@ -694,6 +694,12 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .map-cast-grid.single .map-cast-member strong{align-self:end;font-size:14px}
 @media(min-width:700px){.map-cast-member{grid-template-rows:94px auto auto 24px;gap:5px;padding:5px 5px 7px}.map-cast-figure,.map-cast-figure img{height:94px}.map-cast-member strong{font-size:14px}.map-cast-member small,.map-cast-state{font-size:12px}.map-cast-grid.single .map-cast-figure,.map-cast-grid.single .map-cast-figure img{height:80px}}
 @media(max-width:350px){.map-cast-grid{gap:4px}.map-cast-member{padding-inline:1px}.map-cast-member strong{font-size:11px}.map-cast-state{font-size:9px}}
+/* Keep the action aligned even with two-line occupations, and let 393px phones use their space. */
+.map-cast-member{grid-template-rows:66px max-content 1fr 24px;align-content:stretch}
+.map-cast-member small{align-self:start}
+.map-cast-state{align-self:end}
+@media(min-width:351px) and (max-width:699px){.map-cast-grid:not(.single) .map-cast-member{grid-template-rows:78px max-content 1fr 24px}.map-cast-grid:not(.single) .map-cast-figure,.map-cast-grid:not(.single) .map-cast-figure img{height:78px}.map-cast-member small{font-size:11px}}
+@media(min-width:700px){.map-cast-grid:not(.single) .map-cast-member{grid-template-rows:105px max-content 1fr 24px}.map-cast-grid:not(.single) .map-cast-figure,.map-cast-grid:not(.single) .map-cast-figure img{height:105px}}
 </style>
 </head>
 <body>
