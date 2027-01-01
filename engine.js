@@ -1,4 +1,4 @@
-export const GAME_VERSION = '4.0.2';
+export const GAME_VERSION = '4.0.3';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1283,6 +1283,18 @@ export function dailyWeek401(save,today=dateKeyLocal()){
   const state=x.done?'done':same&&!active.solved?'active':paused?'paused':'pending';
   return {...x,state,review:same&&!!active.solved,action:same?'current':'open'};
  });
+}
+
+export function dailyPerformanceRecord403(ac){
+ const c=ac?.caseData;if(!c?.isDaily||!Array.isArray(c.clues)||!Array.isArray(c.suspects))return null;
+ const wrong=natural(ac.wrongCount),read=new Set((ac.revealed||[]).filter(id=>c.clues.some(x=>x.id===id))).size,people=new Set((ac.interviewed||[]).filter(id=>c.suspects.some(x=>x.id===id))).size;
+ return {version:1,kind:c.kind,wrong,read,total:c.clues.length,people,peopleTotal:c.suspects.length};
+}
+export function dailyPerformance403(save){
+ const all=Object.entries(save.dailySolved||{}).filter(([date])=>validPaperDate(date));
+ const measured=all.flatMap(([date,r])=>{const p=r?.performance;if(p?.version!==1||typeof p.kind!=='string'||p.kind.length>80||!Number.isSafeInteger(p.wrong)||p.wrong<0||!Number.isSafeInteger(p.total)||p.total<1||!Number.isSafeInteger(p.read)||p.read<0||p.read>p.total||!Number.isSafeInteger(p.peopleTotal)||p.peopleTotal<1||!Number.isSafeInteger(p.people)||p.people<0||p.people>p.peopleTotal)return [];return [{date,title:typeof r.title==='string'?r.title:'',...p}];}).sort((a,b)=>b.date.localeCompare(a.date));
+ const summary=rows=>({count:rows.length,first:rows.filter(x=>x.wrong===0).length,wrong:rows.reduce((n,x)=>n+x.wrong,0)});
+ return {total:all.length,count:measured.length,unmeasured:all.length-measured.length,recent:measured.slice(0,7),latest:summary(measured.slice(0,7)),previous:summary(measured.slice(7,14))};
 }
 
 export function dailyArchiveKeys(days=120, now=new Date()) {

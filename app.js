@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '4.0.2';
+const GAME_VERSION = '4.0.3';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1284,6 +1284,18 @@ function dailyWeek401(save,today=dateKeyLocal()){
   const state=x.done?'done':same&&!active.solved?'active':paused?'paused':'pending';
   return {...x,state,review:same&&!!active.solved,action:same?'current':'open'};
  });
+}
+
+function dailyPerformanceRecord403(ac){
+ const c=ac?.caseData;if(!c?.isDaily||!Array.isArray(c.clues)||!Array.isArray(c.suspects))return null;
+ const wrong=natural(ac.wrongCount),read=new Set((ac.revealed||[]).filter(id=>c.clues.some(x=>x.id===id))).size,people=new Set((ac.interviewed||[]).filter(id=>c.suspects.some(x=>x.id===id))).size;
+ return {version:1,kind:c.kind,wrong,read,total:c.clues.length,people,peopleTotal:c.suspects.length};
+}
+function dailyPerformance403(save){
+ const all=Object.entries(save.dailySolved||{}).filter(([date])=>validPaperDate(date));
+ const measured=all.flatMap(([date,r])=>{const p=r?.performance;if(p?.version!==1||typeof p.kind!=='string'||p.kind.length>80||!Number.isSafeInteger(p.wrong)||p.wrong<0||!Number.isSafeInteger(p.total)||p.total<1||!Number.isSafeInteger(p.read)||p.read<0||p.read>p.total||!Number.isSafeInteger(p.peopleTotal)||p.peopleTotal<1||!Number.isSafeInteger(p.people)||p.people<0||p.people>p.peopleTotal)return [];return [{date,title:typeof r.title==='string'?r.title:'',...p}];}).sort((a,b)=>b.date.localeCompare(a.date));
+ const summary=rows=>({count:rows.length,first:rows.filter(x=>x.wrong===0).length,wrong:rows.reduce((n,x)=>n+x.wrong,0)});
+ return {total:all.length,count:measured.length,unmeasured:all.length-measured.length,recent:measured.slice(0,7),latest:summary(measured.slice(0,7)),previous:summary(measured.slice(7,14))};
 }
 
 function dailyArchiveKeys(days=120, now=new Date()) {
@@ -2932,10 +2944,14 @@ function renderOffice() {
   view.innerHTML=`${scene}<div class="section-title"><h2>Tienda del pueblo</h2><p>${save.coins} monedas · ${save.ownedDecor.length}/${catalog.length} adquiridos</p></div><p class="office-spend-note">${catalog.some(x=>!save.ownedDecor.includes(x.id)&&save.coins>=x.price)?'Ya puedes elegir una nueva pieza para tu despacho.':save.ownedDecor.length===catalog.length?'Tu colección está completa. Cambia los muebles cuando quieras.':'Los expedientes resueltos te acercan a tu próxima pieza.'}</p><div class="shop-grid">${catalog.map(x=>{const owned=save.ownedDecor.includes(x.id),equipped=save.equippedDecor.includes(x.id);return `<article class="shop-item decor-shop ${!owned&&save.coins>=x.price?'affordable':''}"><button class="shop-art-btn" data-action="inspect-decor" data-id="${esc(x.id)}" aria-label="Ver ${esc(x.name)}">${decorIcon(x.id)}</button><h3>${esc(x.name)}</h3><small>${equipped?'Colocado':owned?'En inventario':`${x.price} monedas${save.coins<x.price?' · faltan '+(x.price-save.coins):''}`}</small><button class="btn ${owned?'secondary':''}" data-action="inspect-decor" data-id="${esc(x.id)}">${owned?'Examinar':save.coins>=x.price?'Elegir pieza':'Vista previa'}</button></article>`;}).join('')}</div><div class="section-title"><h2>Recuerdos y visitas</h2><p>Fuera de la agencia</p></div><div class="office-extras">${collectionCover()}${villageCover()}${carillonCover()}${mosaicCover()}${discoveryCover()}${errandCover()}${festivalUnlocked(save)?'<button class="btn secondary festival-office-link" data-route="story">Ver postal de la feria y álbum</button>':''}<div class="neighborhood-office">${residentGuestCard()}<button class="btn ghost" data-route="residents">Cuaderno de vecinos</button></div></div>`;
 }
 
+function dailyPerformancePanel403(){
+ const q=dailyPerformance403(save);
+ return `<section class="daily-performance403" aria-label="Mi práctica diaria"><div class="section-title"><h2>Mi práctica diaria</h2><p>${q.total} resuelto${q.total===1?'':'s'}</p></div>${q.count?`<div class="daily-performance-meter403"><div><small>${q.latest.count===1?'ÚLTIMO CASO REGISTRADO':'ÚLTIMOS '+q.latest.count+' CASOS REGISTRADOS'}</small><strong>${q.latest.first}/${q.latest.count}</strong><span>A la primera</span></div><div><strong>${q.latest.wrong}</strong><span>Hipótesis revisadas</span></div></div>${q.previous.count===7&&q.latest.count===7?`<p>Los 7 anteriores: ${q.previous.first}/7 a la primera, ${q.previous.wrong} hipótesis revisadas.</p>`:''}<details><summary>Ver los últimos expedientes</summary>${q.recent.map(x=>`<div class="daily-performance-row403"><time datetime="${esc(x.date)}">${esc(dateLabel(x.date))}</time><div><strong>${esc(x.title||x.kind)}</strong><small>${x.wrong===0?'A la primera':x.wrong+' hipótesis revisada'+(x.wrong===1?'':'s')} · ${x.read}/${x.total} informes disponibles</small></div></div>`).join('')}</details>`:'<p>Al resolver un nuevo caso diario aparecerán aquí tus resultados.</p>'}${q.unmeasured?`<p class="daily-performance-note403">${q.unmeasured} caso${q.unmeasured===1?' anterior no tenía':'s anteriores no tenían'} este detalle. Conservas sus monedas y sellos.</p>`:''}<p class="daily-performance-note403">Cada caso es diferente. No hace falta resolverlos rápido ni sin errores.</p></section>`;
+}
 function renderStats() {
   const lv=levelFromReputation(save.reputation); const achievements=achievementDefinitions();
   const kinds=Object.entries(save.statsByKind||{}).sort((a,b)=>b[1]-a[1]);
-  view.innerHTML=`<div class="section-title"><h2>Progreso</h2><p>Versión ${GAME_VERSION}</p></div>${detectiveCareer()}<section class="grid"><article class="card half level-card"><div class="level-badge">${lv.level}</div><div style="flex:1"><h3>Nivel ${lv.level}</h3><p>${save.reputation} reputación</p><div class="bar"><span style="width:${Math.max(0,Math.min(100,lv.progress*100))}%"></span></div></div></article><article class="card half"><h3>Estadísticas</h3><div class="meta-row"><span class="tag">${save.solved} casos cerrados</span><span class="tag">${save.perfect} sin errores</span><span class="tag">${save.wrongAccusations} teorías fallidas</span><span class="tag">${Object.keys(save.dailySolved).length} casos diarios</span></div>${kinds.length?`<p>${kinds.map(([k,v])=>`${esc(k)}: <strong>${v}</strong>`).join(' · ')}</p>`:''}</article></section><div class="section-title"><h2>Medallas</h2><p>${Object.keys(save.achievements).length}/${achievements.length}</p></div><section class="awards-grid" aria-label="Medallas de detective">${achievements.map(a=>achievementSummary(save,a)).join('')}</section>${dailyStampCollection399()}${soundPanel()}<div class="section-title"><h2>Datos</h2><p>Guardado local automático</p></div><article class="card"><p>La partida se guarda en este navegador después de cada acción. No necesitas cuenta ni servidor.</p><div class="btn-row"><button class="btn ghost" data-action="export-save">Exportar partida</button><button class="btn ghost" data-action="import-save">Importar</button><button class="btn danger" data-action="reset-save">Borrar partida</button></div><input id="import-file" type="file" accept="application/json" hidden></article>`;
+  view.innerHTML=`<div class="section-title"><h2>Progreso</h2><p>Versión ${GAME_VERSION}</p></div>${detectiveCareer()}${dailyPerformancePanel403()}<section class="grid"><article class="card half level-card"><div class="level-badge">${lv.level}</div><div style="flex:1"><h3>Nivel ${lv.level}</h3><p>${save.reputation} reputación</p><div class="bar"><span style="width:${Math.max(0,Math.min(100,lv.progress*100))}%"></span></div></div></article><article class="card half"><h3>Estadísticas</h3><div class="meta-row"><span class="tag">${save.solved} casos cerrados</span><span class="tag">${save.perfect} sin errores</span><span class="tag">${save.wrongAccusations} teorías fallidas</span><span class="tag">${Object.keys(save.dailySolved).length} casos diarios</span></div>${kinds.length?`<p>${kinds.map(([k,v])=>`${esc(k)}: <strong>${v}</strong>`).join(' · ')}</p>`:''}</article></section><div class="section-title"><h2>Medallas</h2><p>${Object.keys(save.achievements).length}/${achievements.length}</p></div><section class="awards-grid" aria-label="Medallas de detective">${achievements.map(a=>achievementSummary(save,a)).join('')}</section>${dailyStampCollection399()}${soundPanel()}<div class="section-title"><h2>Datos</h2><p>Guardado local automático</p></div><article class="card"><p>La partida se guarda en este navegador después de cada acción. No necesitas cuenta ni servidor.</p><div class="btn-row"><button class="btn ghost" data-action="export-save">Exportar partida</button><button class="btn ghost" data-action="import-save">Importar</button><button class="btn danger" data-action="reset-save">Borrar partida</button></div><input id="import-file" type="file" accept="application/json" hidden></article>`;
 }
 
 function render() {
@@ -2967,7 +2983,7 @@ function solveCase(ac){
     recordResidentCase(save,ac);
     save.coins+=reward; save.reputation+=reward; save.solved++; if(ac.wrongCount===0){save.perfect++;}
     save.statsByKind[c.kind]=(save.statsByKind[c.kind]||0)+1;
-    if(c.isDaily) save.dailySolved[c.dateKey]={solvedAt:Date.now(),reward,title:c.title,...(c.dailyRotation===1?{dailyRotation:1}:{})};
+    if(c.isDaily) save.dailySolved[c.dateKey]={solvedAt:Date.now(),reward,title:c.title,performance:dailyPerformanceRecord403(ac),...(c.dailyRotation===1?{dailyRotation:1}:{})};
     const unlocked=checkAchievements(save); if(unlocked.length) setTimeout(()=>showToast(`🏅 Medalla: ${unlocked[0].name}`),250);
   }
   justClosedCaseId=c.id;persist();renderCase();justClosedCaseId=null;window.scrollTo({top:0,behavior:'instant'});

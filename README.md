@@ -477,3 +477,6 @@ Los siete días del diario abren casos directamente, con estado pendiente/en cur
 
 ### 4.0.2 · Estantería sin pérdida
 Si los 12 expedientes en pausa y el actual ocupan toda la estantería, la portada indica cómo liberar sitio; cualquier entrada bloqueada abre un selector para continuar un expediente. Nada se borra ni se altera el límite.
+
+### 4.0.3 · Mi práctica diaria
+Historial real de primeras resoluciones, hipótesis revisadas y siete casos recientes. Los antiguos no inventan métricas, las repeticiones no cambian registros, no cronómetro ni penalización adicional.
