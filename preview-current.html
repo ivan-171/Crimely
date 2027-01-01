@@ -1037,7 +1037,9 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="modal-root"></div>
-  <script>// Bramblewick bundled build — works via file:// and https://
+  <script>// QA-only clock: never included in the production bundle, never used with its save key.
+(()=>{const v=new URLSearchParams(location.search).get('qaHour');if(!['9','15','21'].includes(v))return;const R=Date,anchor=new R();anchor.setHours(+v,0,0,0);const start=R.now();globalThis.Date=class extends R{constructor(...a){super(...(a.length?a:[anchor.getTime()+R.now()-start]));}static now(){return anchor.getTime()+R.now()-start;}};})();
+// Bramblewick bundled build — works via file:// and https://
 const GAME_VERSION = '3.7.8';
 const SAVE_KEY = 'bramblewick_qa_378';
 const CASE_SEED_VERSION = '1.0.0';
@@ -3040,7 +3042,7 @@ function renderCarillon(){
 let currentVillageChat=null;
 function villageChatButton(scene){
  if(!scene)return '';
- return `<button class="village-conversation ${scene.remembered?'recalled':''}" data-action="scene-listen" aria-label="Escuchar conversación: ${esc(scene.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h18v12h-8l-5 5v-5H3z"/><path d="M7 10h1m3 0h1m3 0h1" stroke-width="2.8" stroke-linecap="round"/></svg><span>${scene.remembered?'Recordar charla':'Escuchar charla'}</span></button>`;
+ return `<button class="village-conversation ${scene.remembered?'recalled':''}" data-action="scene-listen" aria-label="${scene.remembered?'Recordar':'Escuchar'} conversación: ${esc(scene.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h18v12h-8l-5 5v-5H3z"/><path d="M7 10h1m3 0h1m3 0h1" stroke-width="2.8" stroke-linecap="round"/></svg><span>${scene.remembered?'Recordar charla':'Escuchar charla'}</span></button>`;
 }
 function villageMemoryList(person){
  const entries=villageSceneMemories(save,person);
@@ -3069,7 +3071,7 @@ function renderVillageChat(){
  const s=c.scene,done=c.finished!==null,line=s.lines[c.index],last=c.index===s.lines.length-1;
  const people=residentRoster(save);
  const speaking=done?'':line.speaker;
- modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal town-chat-modal" role="dialog" aria-modal="true" aria-label="${esc(s.title)}"><div class="modal-title-row"><div><div class="eyebrow">${c.replay?'RECUERDO DEL PUEBLO':({morning:'MAÑANA',afternoon:'TARDE',night:'NOCHE'}[s.phase]||'UN MOMENTO DEL PUEBLO')}</div><h2>${esc(s.title)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${villageChatCast(s,people,speaking)}
+ modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal town-chat-modal" role="dialog" aria-modal="true" aria-label="${esc(s.title)}"><div class="modal-title-row"><div><div class="eyebrow">${c.replay?'RECUERDO · '+esc(dateLabel(s.date)):({morning:'MAÑANA',afternoon:'TARDE',night:'NOCHE'}[s.phase]||'UN MOMENTO DEL PUEBLO')}</div><h2>${esc(s.title)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${villageChatCast(s,people,speaking)}
  ${done?`<div class="chat-line chat-outcome" aria-live="polite"><div class="eyebrow">${c.replay?'LO RECORDÁIS':'MOMENTO COMPARTIDO'}</div><p>${esc(c.finished==='join'?s.reply:s.listen)}</p></div><button class="btn chat-next" data-action="close-modal">Seguir paseando</button>`:`<div class="chat-line" aria-live="polite"><strong>${esc(line.speaker.split(' ')[0])}</strong><p>«${esc(line.text)}»</p></div><div class="chat-dots" aria-label="Intervención ${c.index+1} de ${s.lines.length}">${s.lines.map((_,i)=>`<i class="${i===c.index?'active':''}"></i>`).join('')}</div>${last?(c.replay?`<button class="btn chat-next" data-action="scene-choice" data-id="${esc(s.choice||'listen')}">Recordar el final</button>`:`<div class="chat-choices"><button class="btn" data-action="scene-choice" data-id="join">${esc(s.invitation)}</button><button class="btn ghost" data-action="scene-choice" data-id="listen">Escuchar sin intervenir</button></div>`):'<button class="btn chat-next" data-action="scene-next">Continuar ›</button>'}`}
  <small class="chat-disclaimer">Una conversación cotidiana, no una prueba del expediente.</small></div></div>`;
 }
