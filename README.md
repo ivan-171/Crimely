@@ -299,3 +299,6 @@ Prueba: 35 líneas PASS de `npm test` con nuevos controles de siete WebP y geome
 
 ### 3.5.1 — Despacho artesanal en 3D
 Escena original Blender de día y noche, mobiliario con capas y diez coleccionables renderizados. El catálogo, los precios, los expedientes y la clave del guardado no cambian. Pruebas: `npm test`; el arte está embebido en WebP para que la experiencia no dependa de servidores de imágenes. Generadores `render_room_351.py`, `render_decor_351.py`.
+
+### 3.5.2 — Personajes de Bramblewick en 3D
+Siete vecinos, detective y doce variantes de sospechosos creados con Blender. Los retratos y las figuras comparten modelo; la identidad visual de cada expediente se asigna a partir de sus nombres visibles, sin pistas, estados ni soluciones, y no hay retratos duplicados dentro del elenco. La presentación no aporta hechos del expediente. Misma economía, reglas, rutas y clave local.
