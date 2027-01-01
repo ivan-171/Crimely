@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '4.0.0';
+const GAME_VERSION = '4.0.1';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1272,6 +1272,16 @@ function dailyDesk396(save,today=dateKeyLocal()){
    days,total:Object.keys(save.dailySolved||{}).filter(validPaperDate).length};
 }
 
+function dailyWeek401(save,today=dateKeyLocal()){
+ const desk=dailyDesk396(save,today),active=save.activeCase;
+ return desk.days.map(x=>{
+  const same=!!(active?.caseData?.isDaily&&active.caseData.dateKey===x.date);
+  const paused=(save.pausedCases||[]).some(a=>a?.caseData?.isDaily&&a.caseData.dateKey===x.date&&!a.solved);
+  const state=x.done?'done':same&&!active.solved?'active':paused?'paused':'pending';
+  return {...x,state,review:same&&!!active.solved,action:same?'current':'open'};
+ });
+}
+
 function dailyArchiveKeys(days=120, now=new Date()) {
   const out=[];
   const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -2494,7 +2504,7 @@ function dailyFront396(daily,desk){
  <button class="btn daily-front-cta" ${action}>${label}</button>
  <div class="daily-front-links"><button class="text-action" data-route="archive">Archivo diario</button><button class="text-action" data-action="help">Cómo se juega</button></div></section>
  ${d.ongoingOther?`<section class="daily-front-resume"><div><small>${d.ongoingOther.isToday?'REPETICIÓN EN CURSO':'OTRO EXPEDIENTE EN CURSO'}</small><strong>${esc(d.ongoingOther.title)}</strong><span>Retómalo donde lo dejaste.</span></div><button class="btn secondary" data-route="case">Continuar</button></section>`:''}
- <section class="daily-front-week"><div class="daily-week-title"><h2>Tu cuaderno de casos</h2><span>${d.total} resuelto${d.total===1?'':'s'}</span></div><div class="daily-week-days" role="group" aria-label="Últimos siete días, sin obligación de jugar">${d.days.map(x=>`<div class="daily-week-day ${x.done?'solved':''} ${x.today?'today':''}" role="img" aria-label="${esc(dateLabel(x.date))} · ${x.done?'resuelto':x.today?'hoy, pendiente':'disponible'}" ${x.today?'aria-current="date"':''}><span>${esc(new Intl.DateTimeFormat('es-ES',{weekday:'short'}).format(new Date(x.date+'T12:00:00')).replace('.',''))}</span><i aria-hidden="true">${x.done?'✓':x.today?'•':''}</i><small>${Number(x.date.slice(-2))}</small></div>`).join('')}</div><p>Los casos anteriores siguen disponibles. A tu ritmo.</p>${dailyProgress399()}</section>`;
+ <section class="daily-front-week"><div class="daily-week-title"><h2>Tu cuaderno de casos</h2><span>${d.total} resuelto${d.total===1?'':'s'}</span></div><div class="daily-week-days" role="group" aria-label="Últimos siete días, sin obligación de jugar">${dailyWeek401(save,d.today).map(x=>{const state={done:'resuelto',active:'en curso',paused:'en pausa',pending:'disponible'}[x.state],verb=x.state==='done'?(x.review?'Ver resolución':x.action==='current'?'Continuar repetición':'Repetir'):['active','paused'].includes(x.state)?'Continuar':'Investigar';return `<button class="daily-week-day ${x.done?'solved':''} ${x.today?'today':''} ${['active','paused'].includes(x.state)?'ongoing':''}" aria-label="${verb} · ${esc(dateLabel(x.date))} · ${state}" title="${verb} · ${state}" ${x.today?'aria-current="date"':''} ${x.action==='current'?'data-route="case"':'data-action="start-daily" data-date="'+x.date+'"'}><span>${esc(new Intl.DateTimeFormat('es-ES',{weekday:'short'}).format(new Date(x.date+'T12:00:00')).replace('.',''))}</span><i aria-hidden="true">${x.done?'✓':x.state==='active'?'▶':x.state==='paused'?'Ⅱ':x.today?'•':''}</i><small>${Number(x.date.slice(-2))}</small></button>`;}).join('')}</div><p>Toca un día para abrir su expediente. Los casos anteriores siguen disponibles. A tu ritmo.</p>${dailyProgress399()}</section>`;
 }
 function renderHome() {
  const today=dateKeyLocal(),daily=dailyCaseForDate400(save,today),desk=dailyDesk396(save,today);

@@ -471,3 +471,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 4.0.0 — Un misterio distinto cada día
 - A partir del 2 de enero de 2027, los 45 expedientes base se distribuyen en un calendario determinista con todos los títulos antes de repetir y sin repetir categoría consecutiva. Cada día conserva sus propios sospechosos, pistas y horarios. Se respetan los expedientes históricos, e incluso las fechas ya resueltas o en curso con reglas anteriores.
+
+### 4.0.1 · Calendario jugable
+Los siete días del diario abren casos directamente, con estado pendiente/en curso/en pausa/resuelto, acceso a la resolución actual y reanudación sin perder pistas.

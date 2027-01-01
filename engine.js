@@ -1,4 +1,4 @@
-export const GAME_VERSION = '4.0.0';
+export const GAME_VERSION = '4.0.1';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1269,6 +1269,16 @@ export function dailyDesk396(save,today=dateKeyLocal()){
  return {today:safe,state,record:record?{reward:natural(record.reward)}:null,ongoingOther:ongoing&&!activeToday?{title:active.caseData.title,isToday:same}:null,
    canReview:!!(same&&active?.solved),resumeFromPause:resume&&!activeToday,progress:resume?{read:((activeToday?active:paused).revealed||[]).length,total:(activeToday?active:paused).caseData.clues.length}:null,
    days,total:Object.keys(save.dailySolved||{}).filter(validPaperDate).length};
+}
+
+export function dailyWeek401(save,today=dateKeyLocal()){
+ const desk=dailyDesk396(save,today),active=save.activeCase;
+ return desk.days.map(x=>{
+  const same=!!(active?.caseData?.isDaily&&active.caseData.dateKey===x.date);
+  const paused=(save.pausedCases||[]).some(a=>a?.caseData?.isDaily&&a.caseData.dateKey===x.date&&!a.solved);
+  const state=x.done?'done':same&&!active.solved?'active':paused?'paused':'pending';
+  return {...x,state,review:same&&!!active.solved,action:same?'current':'open'};
+ });
 }
 
 export function dailyArchiveKeys(days=120, now=new Date()) {
