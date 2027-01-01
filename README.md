@@ -410,3 +410,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Tres medallas originales de lacre y latón, con ocho estados del expositor de madera del despacho. Cada premio ocupa siempre su posición, aunque completes los encargos en otro orden.
 - El tablón, el premio y el archivador muestran las medallas ganadas, sin sumar monedas ni cambiar el guardado. Se corrigió el recorte de las medallas en pantallas estrechas.
 - 66 suites; los ocho estados comprobados y una partida real de Chrome en 320/393/1280: semillas, reloj, correo, error sin coste y premios 115→130→145; reapertura y recarga sin segundo pago. No iPhone físico.
+
+### 3.8.0 — Tu vitrina de detective
+- Ocho insignias originales de metal y esmalte modeladas en Blender: lupa, estrella, triple estrella, laurel, ojo, calendario, libro y casa. Los cuatro hitos de carrera muestran el reconocimiento correspondiente y las medallas pendientes no reducen la legibilidad del texto.
+- El próximo objetivo muestra su propia insignia; la ya ganada queda a color. Las ocho fichas de progresión tienen estado explícito y aparecen antes de los ajustes de audio.
+- 67 suites y nueve umbrales comprobados. Chrome 320/393/1280: caso diario completado con siete informes, +85 monedas/reputación, primera insignia y objetivo siguiente; recarga mantiene 185, 1/8, ningún desplazamiento horizontal en las ocho fichas. No iPhone físico.

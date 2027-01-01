@@ -1008,3 +1008,20 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .commission-paper .commission-stamp .errand-seal-art{width:30px;height:30px;max-width:100%}
 @media(max-width:699px){.commission-paper{grid-template-columns:72px minmax(0,1fr) 30px}.commission-copy{min-width:0}}
 @media(max-width:390px){.commission-paper{grid-template-columns:48px minmax(0,1fr) 30px}}
+
+/* 3.8.0 — display the detective's collection without emoji or low-contrast locked text. */
+.achievement-art{display:block;width:100%;height:auto}
+.achievement-art.unearned{filter:grayscale(1);opacity:.48}
+.career-panel .career-track i{background:transparent;border:0;width:42px;height:42px;border-radius:50%}
+.career-panel .career-track .current i{outline:2px solid #963e4b;outline-offset:2px}
+.career-track small{font-size:11px;font-weight:700;color:#25354a}
+.career-track span{font-size:11px}
+.career-track>div{gap:3px}
+.awards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:8px}
+.award-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #c7c4bc;color:#25354a;min-width:0}
+.award-image{flex:0 0 64px}
+.award-row h3{margin:0 0 3px;font-family:Georgia,serif;font-size:17px}
+.award-row p{margin:0 0 4px;color:#4b5053;font-size:13px;line-height:1.35}
+.award-row small{color:#654a39;font-weight:700;font-size:11px}
+.award-row.earned small{color:#356047}
+@media(max-width:600px){.awards-grid{grid-template-columns:1fr}.award-image{flex-basis:54px}.award-row{padding:9px 0}}
