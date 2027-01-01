@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.8.8';
+export const GAME_VERSION = '3.8.9';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1394,7 +1394,8 @@ export const VILLAGE_DISCOVERIES=[
  {id:'program',place:'post',name:'Programa de reapertura',action:'Guardar una copia',art:'program',x:66,y:22,story:'railticket',text:'La reapertura ya tiene un programa con una segunda visita para quien no cabía en la primera.',memory:'El día en que volvió a abrir la estación.'},
  {id:'ticket',place:'station',name:'Billete de muestra',action:'Examinar el billete antiguo',art:'ticket',x:10,y:30,text:'Nora guarda una muestra de los billetes de antaño. Es una pieza de la colección, no un billete válido de viaje.',memory:'El primer billete que vi en el viejo andén.'},
  {id:'stationbell',place:'station',name:'Campana del andén',action:'Escuchar la campana',art:'bell',x:82,y:22,story:'railticket',text:'La reapertura ya permite volver a escuchar el toque de la antigua campana. Nora la ha pulido con cuidado.',memory:'La campana que anuncia la nueva vida de la estación.'},
- {id:'blossom',place:'garden',name:'Primer brote del encargo',action:'Admirar el brote',art:'flower',x:50,y:68,errand:'seeds',text:'Las semillas correctas ya han dado un brote en la bandeja que Briar preparó para Mabel.',memory:'Una pequeña flor nacida de tu ayuda.'}
+ {id:'blossom',place:'garden',name:'Primer brote del encargo',action:'Admirar el brote',art:'flower',x:50,y:68,errand:'seeds',text:'Las semillas correctas ya han dado un brote en la bandeja que Briar preparó para Mabel.',memory:'Una pequeña flor nacida de tu ayuda.'},
+ {id:'museum-card',place:'museum',name:'Tarjeta de la exposición',action:'Guardar un recuerdo',art:'museum-card',x:50,y:70,story:'museum-map',text:'La tarjeta recuerda la apertura del museo y los recuerdos que las familias han compartido.',memory:'Una exposición que ayudaste a abrir para todos.'}
 ];
 export function unlockedDiscovery(save,d){return (!d.story||!!save.storySolved?.[d.story])&&(!d.errand||errandState(save,d.errand).done);}
 export function normalizeDiscoveries(save,raw=save.discoveries){
@@ -1645,9 +1646,10 @@ export const COLLECTION_MEMORIES=[
  {id:'carillon',title:'El carillón de la plaza',hint:'Encuentra los tres indicios y restaura el mecanismo.',kind:'carillon',route:'carillon'},
  {id:'mosaic',title:'La imagen perdida',hint:'Recupera las cuatro placas del archivo.',kind:'mosaic',route:'mosaic'},
  {id:'festival',title:'La feria de invierno',hint:'Cierra los tres capítulos de la feria.',kind:'festival',route:'story'},
- {id:'rail',title:'El último tren',hint:'Cierra los dos capítulos de la estación.',kind:'rail',route:'rail'}
+ {id:'rail',title:'El último tren',hint:'Cierra los dos capítulos de la estación.',kind:'rail',route:'rail'},
+ {id:'museum',title:'El museo de las pequeñas historias',hint:'Abre la exposición del pueblo.',kind:'museum',route:'museum'}
 ];
-export function collectionMemories(save){return COLLECTION_MEMORIES.map(m=>({...m,done:m.kind==='errand'?errandState(save,m.id).done:m.kind==='carillon'?normalizeCarillon(save.carillon).solved:m.kind==='mosaic'?normalizeMosaic(save.mosaic).solved:m.kind==='festival'?festivalUnlocked(save):railFinished(save)}));}
+export function collectionMemories(save){return COLLECTION_MEMORIES.map(m=>({...m,done:m.kind==='errand'?errandState(save,m.id).done:m.kind==='carillon'?normalizeCarillon(save.carillon).solved:m.kind==='mosaic'?normalizeMosaic(save.mosaic).solved:m.kind==='festival'?festivalUnlocked(save):m.kind==='museum'?storyCatalog('museum').every(c=>!!save.storySolved?.[c.id]):railFinished(save)}));}
 export function paperResidentReaction(save,r,date){
  if(!r.fixed||!validPaperDate(date))return '';
  const o=save.newspaper?.[date]?.solved===true?generateNewspaper(date).theme.id:'',q=save.paperSequences?.[date]?.solved===true?generateSequence(date).theme.id:'';
