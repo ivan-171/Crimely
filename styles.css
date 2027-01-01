@@ -444,3 +444,14 @@ body:has(.resolution-modal) #toast{opacity:0;pointer-events:none}
 .village-occupants{background:#e8d6a7;color:#423720;border-color:#ab8c50;box-shadow:0 1px 3px #4b3b3250}
 [data-day-phase=night] .village-facade{filter:brightness(1.02) drop-shadow(0 2px 2px #30443650)}
 [data-day-phase=night] .village-ground{filter:brightness(.76) saturate(.83)}
+
+/* 3.5.1: rendered wood, plaster and furniture share one coherent set. */
+.room-3d-night{display:none}
+[data-day-phase=night] .room-3d-day{display:none}
+[data-day-phase=night] .room-3d-night{display:block}
+.room-exit{left:92.5%;top:52%;height:39%;width:13%;transform:translate(-50%,-50%)}
+.room-exit>svg{display:none}
+.room-board{left:22%;top:25%;width:14%;height:20%}
+.room-collection{left:94%;top:13%;width:11%;height:22%}
+.room-art image{pointer-events:none}
+.room-interact span{color:#fff3dd;background:#453726;border-color:#d6bf94}
