@@ -1263,6 +1263,8 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 @media(max-width:360px){.install-modal404{padding:14px}.install-modal404 .modal-title-row h2{font-size:20px;line-height:1.13}.install-icon404{gap:9px;padding:8px 0;margin:8px 0}.install-icon404 img{width:56px;height:56px;border-radius:12px}.install-modal404 h3{margin:8px 0 4px}.install-modal404 ol{font-size:13px;line-height:1.35;margin:5px 0}.install-modal404 p{font-size:13px;line-height:1.35;margin:8px 0}.install-modal404 .btn-row{gap:5px}.install-modal404 .btn-row button{min-height:44px}}
 
 .backup-modal407 textarea{width:100%;margin:7px 0;border:1px solid #c9bba3;border-radius:4px;padding:8px;font:12px/1.35 monospace;resize:vertical;color:#26394c;background:#f9f5ea}.backup-modal407 textarea[hidden]{display:none}.backup-modal407 label{font-weight:700;font-size:15px}.backup-modal407 hr{border:0;border-top:1px solid #d5c6ad;margin:14px 0}.backup-modal407 dl{margin:10px 0}.backup-modal407 dl div{display:flex;justify-content:space-between;border-top:1px solid #ddd0bc;padding:8px 0}.backup-modal407 dd{font-weight:700}.backup-modal407 button{min-height:44px}.backup-modal407 [role=status]{font-size:12px;color:#5f554c}
+
+.report-strip408{display:flex;gap:4px;overflow-x:auto;padding:5px 1px 9px;margin:0 0 7px;border-bottom:1px solid #d5c6ad;scrollbar-width:thin}.report-strip408 button{position:relative;flex:0 0 40px;height:44px;background:#eee7d8;border:1px solid #c9bba3;color:#4f5658;font:700 14px/1 Arial,sans-serif}.report-strip408 button.opened{background:#e2ebe1;color:#305B48;border-color:#789382}.report-strip408 button.selected{background:#26394c;color:white;border-color:#26394c;box-shadow:inset 0 -3px #bf9b57}.report-strip408 button span{font-size:9px;position:absolute;right:3px;top:3px}.report-strip408 button:disabled{opacity:.5}.report-strip408 button:focus-visible{outline:2px solid #83485a;outline-offset:1px}@media(max-width:360px){.report-strip408 button{flex-basis:33px}}
 </style>
 </head>
 <body>
@@ -1292,8 +1294,8 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
   <script>// QA-only clock: never included in the production bundle, never used with its save key.
 (()=>{const v=new URLSearchParams(location.search).get('qaHour');if(!['9','15','21'].includes(v))return;const R=Date,anchor=new R();anchor.setHours(+v,0,0,0);const start=R.now();globalThis.Date=class extends R{constructor(...a){super(...(a.length?a:[anchor.getTime()+R.now()-start]));}static now(){return anchor.getTime()+R.now()-start;}};})();
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '4.0.7';
-const SAVE_KEY = 'bramblewick_qa_407';
+const GAME_VERSION = '4.0.8';
+const SAVE_KEY = 'bramblewick_qa_408';
 const CASE_SEED_VERSION = '1.0.0';
 
 function hashString(str) {
@@ -2553,6 +2555,11 @@ function checkAchievements(save) {
 
 // The daily desk is always about today's case, even if another story is open.
 // Read-only guidance for the daily case: no solution data, no mandatory tutorial.
+function reportNavigation408(ac,currentId){
+ if(!Array.isArray(ac?.caseData?.clues))return [];
+ const seen=new Set(ac.revealed||[]);
+ return ac.caseData.clues.map((x,i)=>({id:x.id,number:i+1,opened:seen.has(x.id),current:x.id===currentId,canOpen:seen.has(x.id)||!ac.solved}));
+}
 function dailyCaseStep398(ac){
  if(!ac?.caseData?.isDaily||ac.solved)return null;
  const c=ac.caseData,known=new Set(ac.revealed||[]),read=c.clues.filter(x=>known.has(x.id)).length,next=c.clues.find(x=>!known.has(x.id));
@@ -3961,11 +3968,12 @@ function clueIllustration(cl){
   const key=category==='sample'?(TRACE_ART_355[emph[0]]||'sample'):category==='key'?(emph[0]?accessEvidenceKey(emph[0]):'key'):category;
   return evidenceImage(EVIDENCE_ART_355[key]?key:'document',130,120,'clue-artwork');
 }
+function reportStrip408(ac,id){const rows=reportNavigation408(ac,id);return `<div class="report-strip408" role="group" aria-label="Todos los informes del expediente">${rows.map(x=>`<button class="${x.current?'selected':''} ${x.opened?'opened':''}" data-action="${x.opened?'inspect-clue':'desk-clue'}" data-id="${esc(x.id)}" aria-label="${x.current?'Informe actual':x.opened?'Releer informe':x.canOpen?'Abrir informe':'Informe no examinado'} ${x.number}" ${x.current?'aria-current="true"':''} ${!x.canOpen?'disabled':''}>${x.number}${x.opened?'<span aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`;}
 function inspectClue(id){
   const ac=activeCase();if(!ac||!ac.revealed.includes(id))return;
   const c=ac.caseData,cl=c.clues.find(x=>x.id===id);if(!cl)return;
   const i=c.clues.indexOf(cl);
-  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal inspect-modal" role="dialog" aria-modal="true" aria-label="Prueba ${i+1}"><div class="modal-title-row"><div><div class="eyebrow">MESA DE EXAMEN · PRUEBA ${i+1}</div><h2>${esc(cl.label)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${inspectionVisual(cl)}<p class="inspection-fact">${fmt(cl.text)}</p><div class="clue-origin">Fuente registrada: ${esc(cl.source)}</div><p class="report-purpose">${esc(reportPurpose(ac,cl.id))}</p><p class="small">La ilustración no añade hechos al informe.</p><div class="report-progress">${ac.revealed.length}/${c.clues.length} informes examinados</div>${!ac.solved&&c.clues.some(x=>!ac.revealed.includes(x.id))?`<button class="btn report-next" data-action="desk-clue" data-id="${esc(c.clues.find(x=>!ac.revealed.includes(x.id)).id)}">Abrir siguiente informe</button>`:''}<button class="btn secondary" data-action="board-open">Comparar en el tablero</button><button class="btn secondary" data-action="compare-open" data-id="${esc(cl.id)}">Cotejar con dos personas</button><button class="btn ghost" data-action="close-modal">Cerrar prueba</button></div></div>`;
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal inspect-modal" role="dialog" aria-modal="true" aria-label="Prueba ${i+1}"><div class="modal-title-row"><div><div class="eyebrow">MESA DE EXAMEN · PRUEBA ${i+1}</div><h2>${esc(cl.label)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${reportStrip408(ac,id)}${inspectionVisual(cl)}<p class="inspection-fact">${fmt(cl.text)}</p><div class="clue-origin">Fuente registrada: ${esc(cl.source)}</div><p class="report-purpose">${esc(reportPurpose(ac,cl.id))}</p><p class="small">La ilustración no añade hechos al informe.</p><div class="report-progress">${ac.revealed.length}/${c.clues.length} informes examinados</div>${!ac.solved&&c.clues.some(x=>!ac.revealed.includes(x.id))?`<button class="btn report-next" data-action="desk-clue" data-id="${esc(c.clues.find(x=>!ac.revealed.includes(x.id)).id)}">Abrir siguiente informe</button>`:''}<button class="btn secondary" data-action="board-open">Comparar en el tablero</button><button class="btn secondary" data-action="compare-open" data-id="${esc(cl.id)}">Cotejar con dos personas</button><button class="btn ghost" data-action="close-modal">Cerrar prueba</button></div></div>`;
 }
 let boardPerson='';
 const stanceLabels={fits:'Encaja',conflicts:'Contradice',unsure:'Por comprobar'};
@@ -4307,7 +4315,7 @@ async function checkOfflineReady405(){
  const label=$('#offline-ready405');if(!label)return;
  let ready=false;
  try{const name='bramblewick-v'+GAME_VERSION;if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&'caches' in globalThis&&(await caches.keys()).includes(name)){
- const cache=await caches.open(name),paths=['./index.html','./app.js?v=407','./styles.css?v=407','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
+ const cache=await caches.open(name),paths=['./index.html','./app.js?v=408','./styles.css?v=408','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
  }}catch{}
  if(label.isConnected){label.textContent=ready?'✓ Archivos del juego preparados para abrir sin conexión.':'Aún no se ha podido confirmar la copia sin conexión. Abre el juego con internet primero.';label.classList.toggle('ready',ready);}
 }
