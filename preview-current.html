@@ -616,6 +616,10 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .board-key-361{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;font:11px/1.2 system-ui;color:#47382c}
 .board-slip[data-board-clue]{scroll-margin-top:85px}.board-slip[data-board-clue]:focus{outline:2px solid #8c4b35;outline-offset:3px}
 @media(min-width:700px){.board-thread-grid{grid-template-columns:repeat(auto-fit,minmax(48px,72px))}}
+
+.stance-button.fits.selected{background:#315c45;color:#fff4e3;border-color:#315c45}
+.stance-button.conflicts.selected{background:#8c3541;color:#fff4e3;border-color:#8c3541}
+.stance-button.unsure.selected{background:#705321;color:#fff4e3;border-color:#705321}
 </style>
 </head>
 <body>
@@ -2782,7 +2786,7 @@ function renderBoard(ac){
   const links=b.links.filter(l=>l.person===person.id),own=overview.people.find(p=>p.id===person.id);
   const note=b.notes.find(n=>n.person===person.id)?.text||'';
   return `<section class="detective-board"><div class="board-title"><div class="eyebrow">TABLERO DEL DETECTIVE</div><h3>Une las piezas</h3><p>Elige una persona y marca cómo encaja cada prueba. Los hilos son tu hipótesis, no una corrección automática.</p></div><div class="board-people" aria-label="Personas del expediente">${c.suspects.map(s=>`<button data-action="board-person" data-id="${esc(s.id)}" aria-pressed="${s.id===person.id}" class="${s.id===person.id?'active':''}"><span>${portrait(s)}</span><strong>${esc(s.name.split(' ')[0])}</strong><small>${personalBoardIndicators(overview.people.find(p=>p.id===s.id)?.counts)}</small></button>`).join('')}</div><div class="board-subject"><div class="board-subject-photo">${portrait(person)}</div><div><h3>${esc(person.name)}</h3><small>${esc(person.role)} · ${esc(markLabel(ac.marks[person.id]||''))}</small><div class="board-facts"><span>Objeto: ${esc(person.item)}</span><span>Acceso: ${esc(person.access)}</span><span>Rastro: ${esc(person.trace)}</span>${ac.interviewed.includes(person.id)?`<span>Interés: ${motiveLabel(person.motiveStrength)}</span>`:''}</div></div></div>
-  <div class="thread-anchor"><span>${links.length} conexiones propias</span></div>
+  <div class="thread-anchor"><span>${links.length} ${links.length===1?"conexión propia":"conexiones propias"}</span></div>
   ${overview.reports.length?`<div class="board-overview-361" aria-label="Tus conexiones con ${esc(person.name)}"><div class="board-overview-head"><strong>Mis hilos</strong><small>Elige una prueba para revisar tu hipótesis.</small></div><div class="board-thread-grid">${overview.reports.map(r=>{const state=own?.stances[r.id]||'',label=state?stanceLabels[state]:'Sin marcar';return `<button class="thread-node ${state||'unmarked'}" data-action="board-jump" data-id="${esc(r.id)}" aria-label="Prueba ${r.number}: ${esc(r.label)} · ${label}"><span class="thread-pin" aria-hidden="true"></span><strong>${r.number}</strong><span class="thread-symbol" aria-hidden="true">${({fits:'✓',conflicts:'×',unsure:'?',unmarked:'·'})[state||'unmarked']}</span></button>`}).join('')}</div><div class="board-key-361"><span>✓ Encaja</span><span>× Contradice</span><span>? Duda</span><span>· Sin marcar</span></div></div>`:''}
   <div class="board-evidence">${clues.length?clues.map(cl=>{const i=c.clues.indexOf(cl),link=links.find(l=>l.clue===cl.id),stance=link?.stance||'';return `<article class="board-slip ${stance?'linked '+stance:''}" data-board-clue="${esc(cl.id)}" tabindex="-1"><span class="board-pin" aria-hidden="true"></span><div class="board-slip-head"><div class="board-slip-art">${clueIllustration(cl)}</div><div><small>PRUEBA ${i+1}</small><h4>${esc(cl.label)}</h4><p>${fmt(cl.text)}</p></div></div><div class="stance-row" aria-label="Tu opinión sobre esta prueba">${Object.entries(stanceLabels).map(([value,label])=>`<button class="stance-button ${value} ${stance===value?'selected':''}" data-action="board-link" data-id="${esc(cl.id)}" data-person="${esc(person.id)}" data-stance="${stance===value?'':value}" aria-pressed="${stance===value}" ${ac.solved?'disabled':''}>${label}</button>`).join('')}</div></article>`;}).join(''):'<div class="board-empty"><h4>Aún no hay pruebas en tu tablero</h4><p>Examina una prueba para poder conectar sus hechos con una persona.</p><button class="btn" data-case-tab="evidence">Abrir la mesa de pruebas</button></div>'}</div>
   <div class="board-notepad"><label for="board-note">Mis notas sobre ${esc(person.name.split(' ')[0])}</label><textarea id="board-note" data-person="${esc(person.id)}" maxlength="600" rows="4" placeholder="¿Qué encaja? ¿Qué no? Escribe tu hipótesis…" ${ac.solved?'readonly':''}>${esc(note)}</textarea><small>Se guarda automáticamente. No afecta a la puntuación.</small></div><button class="btn secondary" data-action="cycle-mark" data-id="${esc(person.id)}">Cambiar clasificación · ${esc(markLabel(ac.marks[person.id]||''))}</button></section>`;
@@ -3199,6 +3203,7 @@ document.addEventListener('keydown',e=>{
 
 
 
+
 // A tactile search among the archive's forgotten objects, followed by a picture puzzle.
 const mosaicNames={jug:'Jarra',bird:'Golondrina',book:'Libro',clock:'Reloj',lantern:'Farol',key:'Llave',cup:'Taza',shell:'Concha',bell:'Campana',bottle:'Botella',leaf:'Hoja',globe:'Globo'};
 const mosaicShapes={
@@ -3313,7 +3318,6 @@ function stationInterior(stage){
 }
 
 render();
-
 </script>
 </body>
 </html>
