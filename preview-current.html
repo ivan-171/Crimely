@@ -826,6 +826,8 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
  .mosaic-object{min-height:60px;aspect-ratio:1/1}
  .mosaic-puzzle{margin:6px 0}
 }
+.mosaic-piece:focus-visible,.mosaic-object:focus-visible{outline:2px solid #263d52;outline-offset:-2px;z-index:2}
+@media(max-width:420px){.mosaic-header{padding:7px 9px;margin:6px 0}.mosaic-header h1{font-size:23px;margin:2px 0}.mosaic-header p{font-size:12px;line-height:1.28;margin:3px 0}.mosaic-preview{margin:6px 0}.mosaic-header~.carillon-success{padding:9px}}
 </style>
 </head>
 <body>
@@ -3372,11 +3374,11 @@ document.addEventListener('click',e=>{
   else if(a==='paper-card'){if(choosePaperCard(save,paperDate,btn.dataset.id)){persist();effect('note');renderNewspaper();}}
   else if(a==='paper-exclude'){if(excludePaperCard(save,paperDate,btn.dataset.id)){persist();renderNewspaper();}}
   else if(a==='paper-submit'){const r=solveNewspaper(save,paperDate);if(r==='success'){persist();effect('closed');renderNewspaper();showToast('Misterio resuelto.');}else if(r==='incorrect')showToast('No encaja con los tres registros. Revisa tus pistas.');}
-  else if(a==='mosaic-start'){if(beginMosaic(save)){persist();renderMosaic();}}
-  else if(a==='mosaic-find'){const id=btn.dataset.id;if(findMosaic(save,id)){mosaicHint='';effect('paper');persist();renderMosaic();}else showToast('No es una de las cuatro placas.');}
-  else if(a==='mosaic-hint'){const s=normalizeMosaic(save.mosaic);mosaicHint=MOSAIC_TARGETS.find(x=>!s.found.includes(x))||'';renderMosaic();}
-  else if(a==='mosaic-swap'){const i=Number(btn.dataset.slot);if(mosaicSelected===null){mosaicSelected=i;renderMosaic();}else{if(swapMosaic(save,mosaicSelected,i)){persist();effect('note');}mosaicSelected=null;renderMosaic();}}
-  else if(a==='mosaic-solve'){const r=solveMosaic(save);if(r==='success'){persist();effect('carillon');renderMosaic();showToast('El cuadro vuelve al archivo.');}else if(r==='incorrect')showToast('Las líneas no coinciden todavía.');}
+  else if(a==='mosaic-start'){if(beginMosaic(save)){persist();renderMosaic();window.scrollTo({top:0,behavior:'instant'});view.querySelector('.mosaic-object:not(:disabled)')?.focus({preventScroll:true});}}
+  else if(a==='mosaic-find'){const id=btn.dataset.id;if(findMosaic(save,id)){const count=normalizeMosaic(save.mosaic).found.length;mosaicHint='';effect('paper');persist();renderMosaic();if(count===4){window.scrollTo({top:0,behavior:'instant'});view.querySelector('.mosaic-piece')?.focus({preventScroll:true});showToast('Cuatro placas · monta el cuadro');}else{view.querySelector('.mosaic-object:not(:disabled)')?.focus({preventScroll:true});showToast('Placa encontrada · '+count+'/4');}}else showToast('No es una de las cuatro placas.');}
+  else if(a==='mosaic-hint'){const s=normalizeMosaic(save.mosaic);mosaicHint=MOSAIC_TARGETS.find(x=>!s.found.includes(x))||'';renderMosaic();view.querySelector('[data-action=mosaic-hint]')?.focus({preventScroll:true});showToast('Fíjate en el objeto iluminado');}
+  else if(a==='mosaic-swap'){const i=Number(btn.dataset.slot);if(mosaicSelected===null){mosaicSelected=i;renderMosaic();}else{if(swapMosaic(save,mosaicSelected,i)){persist();effect('note');}mosaicSelected=null;renderMosaic();}view.querySelector('[data-action=mosaic-swap][data-slot="'+i+'"]')?.focus({preventScroll:true});}
+  else if(a==='mosaic-solve'){const r=solveMosaic(save);if(r==='success'){persist();effect('carillon');renderMosaic();window.scrollTo({top:0,behavior:'instant'});view.querySelector('[data-action=mosaic-archive]')?.focus({preventScroll:true});showToast('El cuadro vuelve al archivo.');}else if(r==='incorrect')showToast('Las líneas no coinciden todavía.');}
   else if(a==='mosaic-archive'){cancelVillageWalk();route='village';villagePlace='archive';render();window.scrollTo({top:0,behavior:'instant'});}
   else if(a==='carillon-start'){if(startCarillon(save)){persist();renderCarillon();}}
   else if(a==='carillon-visit'){if(VILLAGE_PLACES.some(p=>p.id===btn.dataset.id)){cancelVillageWalk();route='village';villagePlace=btn.dataset.id;render();window.scrollTo({top:0,behavior:'instant'});}}
