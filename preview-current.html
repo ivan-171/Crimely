@@ -3804,7 +3804,7 @@ function renderHome() {
     <section class="intake-desk"><div class="intake-heading"><div><div class="eyebrow">JUEGA MÁS SI TE APETECE</div><h2>Casos libres</h2></div><button class="text-action" data-route="archive">Archivo ›</button></div>
 
       <div class="intake-modes">${[['quick','Rápido','6 informes','4 sospechosos'],['standard','Normal','7 informes','5 sospechosos'],['long','Largo','9 informes','7 sospechosos']].map(([m,t,time,count])=>`<button data-action="start-endless" data-mode="${m}"><span class="intake-file" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 9h9l3-3h10v20H5zM9 14h14M9 19h14"/></svg></span><strong>${t}</strong><small>${time}</small><small>${count}</small></button>`).join('')}</div>
-      <p class="intake-note">${open?'Si empiezas otro caso, este quedará guardado en pausa.':'Más informes y personas. El archivo diario no caduca.'}</p>
+      <p class="intake-note">${shelfCapacity402(save).full?'Termina un expediente antes de abrir otro.':open?'Si empiezas otro caso, este quedará guardado en pausa.':'Más informes y personas. El archivo diario no caduca.'}</p>
     </section>
     ${detectiveCareer(true)}
     <div class="section-title"><h2>Historias del pueblo</h2><p>Los grandes cambios</p></div><div class="home-stories">${storyCover()}${railCover()}${museumCover386()}${eveningCover394()}</div>
