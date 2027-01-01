@@ -1141,6 +1141,12 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 @media(min-width:700px){.case-lead-384.has-object{grid-template-columns:minmax(0,1fr) 110px;gap:14px}.briefing-object-384 img{width:84px;height:84px}}
 
 .archive-more-385{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 0;color:#53616e;font:12px Arial,sans-serif}.archive-more-385 .btn{min-height:44px}
+/* Prevent the archive grid's intrinsic minimum from widening a narrow phone. */
+.archive-list:has(.archive-dossier-385){grid-template-columns:minmax(0,1fr)}
+.archive-dossier-385{min-width:0;width:100%;box-sizing:border-box}
+.archive-dossier-385 .left{flex:1 1 0;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.archive-dossier-385 .left strong,.archive-dossier-385 .left small{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:880px){.archive-list:has(.archive-dossier-385){grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
