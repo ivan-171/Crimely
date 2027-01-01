@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.8.7';
+export const GAME_VERSION = '3.8.8';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1181,7 +1181,10 @@ export function villageState(save,hour=new Date().getHours()){
  const phase=dayPhase(hour),i=phase==='morning'?0:phase==='afternoon'?1:2;
  const stage=railFinished(save)?2:save.storySolved?.railmap?1:0;
  const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity:r.name==='Nora Vale'&&place==='station'&&stage===2?(i===0?'Revisa los billetes de la reapertura.':'Enciende los faroles del andén restaurado.'):activity,x};});
- return {phase,people,places:VILLAGE_PLACES.map(p=>({...p,stationStage:p.id==='station'?stage:undefined,restored:p.errand?errandState(save,p.errand).done:false,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id)}))};
+ const museumOpen=storyCatalog('museum').every(c=>!!save.storySolved?.[c.id]);
+ if(museumOpen){const visitor=i===0?'Elara Wick':i===1?'Tobias Reed':null,r=people.find(q=>q.name===visitor&&q.place==='archive');if(r){r.room='museum';r.activity=i===0?'Revisa las cartelas de la exposición.':'Comprueba que las fundas de conservación siguen en buen estado.';r.x=i===0?36:68;}}
+ const museumPeople=people.filter(r=>r.room==='museum');
+ return {phase,people,...(museumOpen?{museumPeople}:{}),places:VILLAGE_PLACES.map(p=>({...p,stationStage:p.id==='station'?stage:undefined,restored:p.errand?errandState(save,p.errand).done:false,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id&&r.room!=='museum')}))};
 }
 
 // Short, authored slices of the town's ordinary life. Never clues or currency.
