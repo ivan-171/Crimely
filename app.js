@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '4.0.7';
+const GAME_VERSION = '4.0.8';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1260,6 +1260,11 @@ function checkAchievements(save) {
 
 // The daily desk is always about today's case, even if another story is open.
 // Read-only guidance for the daily case: no solution data, no mandatory tutorial.
+function reportNavigation408(ac,currentId){
+ if(!Array.isArray(ac?.caseData?.clues))return [];
+ const seen=new Set(ac.revealed||[]);
+ return ac.caseData.clues.map((x,i)=>({id:x.id,number:i+1,opened:seen.has(x.id),current:x.id===currentId,canOpen:seen.has(x.id)||!ac.solved}));
+}
 function dailyCaseStep398(ac){
  if(!ac?.caseData?.isDaily||ac.solved)return null;
  const c=ac.caseData,known=new Set(ac.revealed||[]),read=c.clues.filter(x=>known.has(x.id)).length,next=c.clues.find(x=>!known.has(x.id));
@@ -2668,11 +2673,12 @@ function clueIllustration(cl){
   const key=category==='sample'?(TRACE_ART_355[emph[0]]||'sample'):category==='key'?(emph[0]?accessEvidenceKey(emph[0]):'key'):category;
   return evidenceImage(EVIDENCE_ART_355[key]?key:'document',130,120,'clue-artwork');
 }
+function reportStrip408(ac,id){const rows=reportNavigation408(ac,id);return `<div class="report-strip408 ${rows.length>7?'long':''}" style="--reports:${rows.length}" role="group" aria-label="Todos los informes del expediente">${rows.map(x=>`<button class="${x.current?'selected':''} ${x.opened?'opened':''}" data-action="${x.opened?'inspect-clue':'desk-clue'}" data-id="${esc(x.id)}" aria-label="${x.current?'Informe actual':x.opened?'Releer informe':x.canOpen?'Abrir informe':'Informe no examinado'} ${x.number}" ${x.current?'aria-current="true"':''} ${!x.canOpen?'disabled':''}>${x.number}${x.opened?'<span aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`;}
 function inspectClue(id){
   const ac=activeCase();if(!ac||!ac.revealed.includes(id))return;
   const c=ac.caseData,cl=c.clues.find(x=>x.id===id);if(!cl)return;
   const i=c.clues.indexOf(cl);
-  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal inspect-modal" role="dialog" aria-modal="true" aria-label="Prueba ${i+1}"><div class="modal-title-row"><div><div class="eyebrow">MESA DE EXAMEN · PRUEBA ${i+1}</div><h2>${esc(cl.label)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${inspectionVisual(cl)}<p class="inspection-fact">${fmt(cl.text)}</p><div class="clue-origin">Fuente registrada: ${esc(cl.source)}</div><p class="report-purpose">${esc(reportPurpose(ac,cl.id))}</p><p class="small">La ilustración no añade hechos al informe.</p><div class="report-progress">${ac.revealed.length}/${c.clues.length} informes examinados</div>${!ac.solved&&c.clues.some(x=>!ac.revealed.includes(x.id))?`<button class="btn report-next" data-action="desk-clue" data-id="${esc(c.clues.find(x=>!ac.revealed.includes(x.id)).id)}">Abrir siguiente informe</button>`:''}<button class="btn secondary" data-action="board-open">Comparar en el tablero</button><button class="btn secondary" data-action="compare-open" data-id="${esc(cl.id)}">Cotejar con dos personas</button><button class="btn ghost" data-action="close-modal">Cerrar prueba</button></div></div>`;
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal inspect-modal" role="dialog" aria-modal="true" aria-label="Prueba ${i+1}"><div class="modal-title-row"><div><div class="eyebrow">MESA DE EXAMEN · PRUEBA ${i+1}</div><h2>${esc(cl.label)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${reportStrip408(ac,id)}${inspectionVisual(cl)}<p class="inspection-fact">${fmt(cl.text)}</p><div class="clue-origin">Fuente registrada: ${esc(cl.source)}</div><p class="report-purpose">${esc(reportPurpose(ac,cl.id))}</p><p class="small">La ilustración no añade hechos al informe.</p><div class="report-progress">${ac.revealed.length}/${c.clues.length} informes examinados</div>${!ac.solved&&c.clues.some(x=>!ac.revealed.includes(x.id))?`<button class="btn report-next" data-action="desk-clue" data-id="${esc(c.clues.find(x=>!ac.revealed.includes(x.id)).id)}">Abrir siguiente informe</button>`:''}<button class="btn secondary" data-action="board-open">Comparar en el tablero</button><button class="btn secondary" data-action="compare-open" data-id="${esc(cl.id)}">Cotejar con dos personas</button><button class="btn ghost" data-action="close-modal">Cerrar prueba</button></div></div>`;
 }
 let boardPerson='';
 const stanceLabels={fits:'Encaja',conflicts:'Contradice',unsure:'Por comprobar'};
@@ -3014,7 +3020,7 @@ async function checkOfflineReady405(){
  const label=$('#offline-ready405');if(!label)return;
  let ready=false;
  try{const name='bramblewick-v'+GAME_VERSION;if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&'caches' in globalThis&&(await caches.keys()).includes(name)){
- const cache=await caches.open(name),paths=['./index.html','./app.js?v=407','./styles.css?v=407','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
+ const cache=await caches.open(name),paths=['./index.html','./app.js?v=408','./styles.css?v=408','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
  }}catch{}
  if(label.isConnected){label.textContent=ready?'✓ Archivos del juego preparados para abrir sin conexión.':'Aún no se ha podido confirmar la copia sin conexión. Abre el juego con internet primero.';label.classList.toggle('ready',ready);}
 }
