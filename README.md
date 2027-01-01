@@ -425,3 +425,7 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Tres nuevos escenarios originales de Blender: oficina de correos, archivo y una escena neutra del cuaderno. Los personajes de cuerpo entero aparecen en el local donde realmente están según la rutina; los contactos del cuaderno no se presentan como presentes en un local.
 - Las visitas muestran qué hace el vecino en ese momento, sin añadir pistas. Cabecera y diálogo compactos, despedida accesible antes de los recuerdos y retorno del foco incluso si la visita actualiza la agenda.
 - 69 suites; 2.016 contextos de presencia. Chrome 320/393/1280: agenda Elara, Arlo en correos, Elara en archivo y vivero según hora, contacto Briar fuera del local y Nora nocturna; saldo100 y cada encuentro contado una sola vez. No iPhone físico.
+
+### 3.8.3 — Navegación ilustrada
+- Seis miniaturas originales de Blender para Agenda, Caso, Pueblo, Archivo, Despacho y Progreso. Siluetas distintas y texto intacto, indicador activo y alternativa de alto contraste; áreas táctiles de al menos 44 px.
+- 70 suites. Comparación Chrome de 320/393/1280 px: todos los accesos y el indicador activo correctos; CTA de caso diario y285–329 idéntica antes/después, barra y512,5. Caso diario real con siete informes, Jasper y reconstrucción correcta, +85 a 185, medalla y saldo persistentes tras cambiar tamaño y recargar. No iPhone físico.
