@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';
-const src=readFileSync(new URL('./game.js',import.meta.url),'utf8'),start=src.indexOf('const VILLAGE_ART_350='),end=src.indexOf(';\nfunction villageFacade',start),art=JSON.parse(src.slice(start+'const VILLAGE_ART_350='.length,end));
+const src=readFileSync(new URL('./game.js',import.meta.url),'utf8'),start=src.indexOf('const VILLAGE_ART_350='),end=src.indexOf('};',start)+1,art=JSON.parse(src.slice(start+'const VILLAGE_ART_350='.length,end));
 const keys=['cafe','archive','post','station','garden','clock','office'];assert.deepEqual(Object.keys(art),keys);
 for(let k of keys){let b=Buffer.from(art[k].split(',')[1],'base64');assert(art[k].startsWith('data:image/webp;base64,'));assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP');assert(b.length>=6500&&b.length<70000)}
 let m=src.slice(src.indexOf('function villageMapArt(){'),src.indexOf('function villageSprite(r){')),map=new Function(m+';return villageMapArt()')();

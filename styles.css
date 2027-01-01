@@ -1175,3 +1175,5 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 }
 .museum-keepsake-389{display:grid;grid-template-columns:55px minmax(0,1fr) auto;align-items:center;gap:7px;border-top:1px solid #c8c6c0;border-bottom:1px solid #c8c6c0;padding:5px 0;margin-top:8px}.museum-keepsake-389 .discovery-art{width:55px;height:55px}.museum-keepsake-389 strong{display:block;font:700 15px/1.1 Georgia,serif;color:#25354a}.museum-keepsake-389 small{display:block;font:11px/1.2 Arial,sans-serif;color:#53616e;margin-top:3px}.museum-keepsake-389 .btn{min-height:44px;min-width:44px;font-size:12px;padding:4px 8px}
 @media(max-width:350px){.museum-scene-388:has(.museum-person-388) .museum-season-art{height:104px}.museum-scene-388 .museum-person-388{width:48px;height:86px}.museum-scene-388 .museum-person-388 .village-sprite{width:43px;height:68px}}
+
+.terrain-390{filter:none}.village-map:has([data-id="museum"]) .village-building{width:22%;min-width:44px}.village-map:has([data-id="museum"]) .village-building strong{max-width:100%;white-space:normal;line-height:1.05}

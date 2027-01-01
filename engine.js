@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.8.9';
+export const GAME_VERSION = '3.9.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1148,12 +1148,12 @@ export const VILLAGE_STREETS_372=[
  [[6,87],[19,87],[36,87],[50,87],[81,87],[94,87]],
  [[37,39],[37,60]],[[63,39],[63,60]],[[6,60],[6,87]],[[36,60],[36,87]],[[94,60],[94,87]]
 ];
-export function villageWalkPath(from,to){
- const start=VILLAGE_FOOT[from],end=VILLAGE_FOOT[to];if(!start||!end)return [];
+function walkPathOnVillageGraph(from,to,feet,streets){
+ const start=feet[from],end=feet[to];if(!start||!end)return [];
  const key=p=>p.join(','),id=key(start),dest=key(end);if(id===dest)return [[...start]];
  const nodes=new Map();
  function add(p){const k=key(p);if(!nodes.has(k))nodes.set(k,{p,edges:[]});return nodes.get(k);}
- for(const line of VILLAGE_STREETS_372)for(let i=1;i<line.length;i++){
+ for(const line of streets)for(let i=1;i<line.length;i++){
   const a=add(line[i-1]),b=add(line[i]),cost=Math.abs(a.p[0]-b.p[0])+Math.abs(a.p[1]-b.p[1]);
   a.edges.push({k:key(b.p),cost});b.edges.push({k:key(a.p),cost});
  }
@@ -1168,6 +1168,13 @@ export function villageWalkPath(from,to){
  // Merge only collinear intermediate intersections; preserve every actual corner.
  return path.filter((p,i)=>!i||i===path.length-1||!((path[i-1][0]===p[0]&&p[0]===path[i+1][0])||(path[i-1][1]===p[1]&&p[1]===path[i+1][1]))).map(p=>[...p]);
 }
+export function villageWalkPath(from,to){return walkPathOnVillageGraph(from,to,VILLAGE_FOOT,VILLAGE_STREETS_372);}
+export const VILLAGE_FOOT_390={cafe:[13,39],archive:[37,39],post:[63,39],station:[87,39],garden:[13,87],museum:[37,87],office:[63,87],clock:[87,87]};
+export const VILLAGE_STREETS_390=[
+ [[13,39],[37,39],[63,39],[87,39]],[[6,60],[25,60],[37,60],[63,60],[75,60],[94,60]],[[6,87],[13,87],[25,87],[37,87],[63,87],[75,87],[87,87],[94,87]],
+ [[37,39],[37,60]],[[63,39],[63,60]],[[25,60],[25,87]],[[75,60],[75,87]]
+];
+export function villageWalkPath390(from,to){return walkPathOnVillageGraph(from,to,VILLAGE_FOOT_390,VILLAGE_STREETS_390);}
 const VILLAGE_ROUTINES={
  'Mabel Kettle':[['cafe','Prepara la primera tetera.',27],['cafe','Sirve bollos junto a la ventana.',66],['cafe','Limpia el mostrador.',42]],
  'Arlo Tern':[['post','Clasifica las cartas de la mañana.',27],['cafe','Toma un té durante su descanso.',22],['clock','Recoge su reloj antes de volver a casa.',71]],
