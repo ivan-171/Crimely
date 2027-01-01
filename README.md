@@ -302,3 +302,6 @@ Escena original Blender de día y noche, mobiliario con capas y diez coleccionab
 
 ### 3.5.2 — Personajes de Bramblewick en 3D
 Siete vecinos, detective y doce variantes de sospechosos creados con Blender. Los retratos y las figuras comparten modelo; la identidad visual de cada expediente se asigna a partir de sus nombres visibles, sin pistas, estados ni soluciones, y no hay retratos duplicados dentro del elenco. La presentación no aporta hechos del expediente. Misma economía, reglas, rutas y clave local.
+
+### 3.5.3 — Interiores y estación viva
+Cinco interiores 3D con versiones normal/restaurada y un andén 3D que pasa de vacío a preparación y, tras dos expedientes, muestra tren, campana y vapor. Trece WebP originales generados en Blender. Los objetos, diálogos, recuerdos, economía y progresión conservan su lógica. Prueba real de los dos capítulos ferroviarios e interacciones, más `npm test`.

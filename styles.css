@@ -455,3 +455,10 @@ body:has(.resolution-modal) #toast{opacity:0;pointer-events:none}
 .room-collection{left:94%;top:13%;width:11%;height:22%}
 .room-art image{pointer-events:none}
 .room-interact span{color:#fff3dd;background:#453726;border-color:#d6bf94}
+
+/* 3.5.3: day-to-night wash lives above a realistically rendered village set. */
+.station-steam-353{animation:station-drift-353 4s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes station-drift-353{from{transform:translate(0,0);opacity:.65}to{transform:translate(10px,-10px);opacity:.22}}
+@media(prefers-reduced-motion:reduce){.station-steam-353{animation:none}}
+[data-quiet-motion=true] .station-steam-353{animation:none}
+.village-person strong,.village-object span{background:#453726;color:#fff4da;border-color:#d6bf94}
