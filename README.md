@@ -480,3 +480,6 @@ Si los 12 expedientes en pausa y el actual ocupan toda la estantería, la portad
 
 ### 4.0.3 · Mi práctica diaria
 Historial real de primeras resoluciones, hipótesis revisadas y siete casos recientes. Los antiguos no inventan métricas, las repeticiones no cambian registros, no cronómetro ni penalización adicional.
+
+### 4.0.4 · Acceso desde el móvil
+Icono original Blender con cuaderno y lupa, versiones 192/512, manifiesto estable y ayuda opcional para añadir a pantalla de inicio, exportar copia antes de cambiar de navegador. Instrucciones iOS: https://support.apple.com/es-es/guide/iphone/iphea86e5236/27/ios/27. No se afirma prueba física.
