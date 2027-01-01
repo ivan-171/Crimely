@@ -361,3 +361,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Viñeta original en Blender con lámpara, escritorio, tarima y figura del personaje. Es decorativa y no afirma dónde se produjo la conversación ni añade pistas. Se prioriza la declaración contrastada y se distinguen fichas archivadas sin entrevista.
 - A 320 px el registro comienza en y212 frente a y317 anterior, botón de volver al mapa completo de 44px en diálogo corto, cierre de 44px, imágenes conservadas; 393/1280 también verificados. El elenco muestra simultáneamente marca personal y estado de entrevista.
 - 56 suites; 2.690 identidades revisadas, diario 7/7 correcto +85 a185, recarga y ficha archivada sin sumar entrevistas. Sin cambios en la lógica del caso o guardado.
+
+### 3.7.0 — Un lugar a distintas horas
+- Reloj táctil dentro de cada escena: avanzar o retroceder un registro conserva el lugar, incluso cuando ninguno de los investigados figura allí. El plano retiene dicho lugar con el recuento real, y los límites del registro desactivan la flecha correspondiente. Sólo se usan itinerarios verificados, sin inventar personas, desplazamientos o pruebas.
+- 320 px: reloj junto al título, flechas 44×44, tres testigos visibles completos (y333–477) y arte a su tamaño previo. 393/1280, teclado en límites y cambio de escena, entrevista guardada durante cambios de hora y al recargar.
+- 57 suites, 18.119 combinaciones de lugares/horas, 9.696 vacías preservadas; diario completo 7/7 correcto +85 a185, recarga exacta. La transición respeta movimiento reducido del juego y del sistema. Sin cambios en casos, progresión o llaves de guardado.
