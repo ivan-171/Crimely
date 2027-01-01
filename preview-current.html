@@ -1093,6 +1093,16 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .resident-modal .dialogue{margin:4px 0 5px;padding:8px 10px;background:#ece5d7;border:0;border-left:3px solid #987150;font:400 15px/1.35 Georgia,serif;color:#283747}
 .resident-modal .resident-bond{padding:5px 0}
 @media(max-width:350px){.resident-modal{padding:12px 13px 10px}.visit-character.fullbody{width:64px;height:92px}.visit-character.portrait-only{width:63px;height:72px}.resident-modal .dialogue{font-size:14px}.resident-modal .modal-title-row h2{font-size:20px}}
+
+.resident-modal{overflow-x:hidden}
+.resident-modal .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;top:-12px}
+.resident-modal .modal-title-row>div{flex:1;min-width:0}
+.resident-modal .modal-title-row h2{margin:2px 0;line-height:1.08;overflow-wrap:anywhere}
+.resident-modal .modal-title-row small{font-size:12px;line-height:1.15}
+.resident-modal .visit-finish{width:100%;margin:7px 0 2px}
+.resident-modal .related-residents{max-width:100%;min-width:0;flex-wrap:wrap}
+.resident-modal .related-residents button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:350px){.resident-modal .modal-title-row>div{min-width:0}.resident-modal .modal-title-row h2{font-size:23px}.resident-modal .modal-title-row .eyebrow{font-size:10px}}
 </style>
 </head>
 <body>
@@ -2907,7 +2917,7 @@ function visitResident(key,source=null){
   if(fresh){persist();if(route==='residents')renderResidents();else if(route==='home')renderHome();else if(route==='office')renderOffice();}
   roster=residentRoster(save);r=roster.find(x=>x.key===key);
   const related=r.fixed?r.friends.map(name=>roster.find(q=>q.name===name&&q.fixed)).filter(Boolean):r.contacts.map(id=>roster.find(q=>q.key===id)).filter(Boolean);
-  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal resident-modal" role="dialog" aria-modal="true" aria-label="Visita a ${esc(r.name)}"><div class="modal-title-row"><div class="interview-avatar">${portrait(r)}</div><div><div class="eyebrow">${esc(r.fixed?r.home:'Bramblewick')}</div><h2>${esc(r.name)}</h2><small>${esc(r.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${residentVisitScene(save,r,route,villagePlace,new Date().getHours())}<blockquote class="dialogue">«${esc(contextualResidentLine(save,r))}»</blockquote><div class="resident-bond"><span>${esc(residentCount(r))}</span><span>${r.meetings} ${r.meetings===1?'encuentro':'encuentros'}</span></div>${fresh?'<p class="small encounter-note">Encuentro de hoy anotado en el cuaderno.</p>':''}${r.cases.length?`<h3>Recuerdos de expedientes</h3><div class="memory-list">${r.cases.map(c=>`<div class="memory-slip"><strong>${esc(c.title)}</strong><small>${esc(c.date)} · ${esc(c.scene)} · ${c.interviewed?'Hablaste con esta persona':'Consta en el expediente'}</small></div>`).join('')}</div>`:r.fixed?`<p>${esc(r.bio)}</p>`:''}${related.length?`<h3>${r.fixed?'Conoce a':'Compartió expedientes con'}</h3><div class="related-residents">${related.slice(0,6).map(q=>`<button data-action="resident-visit" data-id="${esc(q.key)}"><span>${portrait(q)}</span><small>${esc(q.name)}</small></button>`).join('')}</div>`:''}${r.fixed?villageMemoryList(r.name):''}<p class="small">Las charlas del pueblo no forman parte de las pruebas de un caso.</p><button class="btn" data-action="close-modal">Hasta pronto</button></div></div>`;
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal resident-modal" role="dialog" aria-modal="true" aria-label="Visita a ${esc(r.name)}"><div class="modal-title-row"><div><div class="eyebrow">${r.fixed?'VECINO DEL PUEBLO':'PERSONA DEL CUADERNO'}</div><h2>${esc(r.name)}</h2><small>${esc(r.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${residentVisitScene(save,r,route,villagePlace,new Date().getHours())}<blockquote class="dialogue">«${esc(contextualResidentLine(save,r))}»</blockquote><div class="resident-bond"><span>${esc(residentCount(r))}</span><span>${r.meetings} ${r.meetings===1?'encuentro':'encuentros'}</span></div>${fresh?'<p class="small encounter-note">Encuentro de hoy anotado en el cuaderno.</p>':''}<button class="btn visit-finish" data-action="close-modal">Hasta pronto</button>${r.cases.length?`<h3>Recuerdos de expedientes</h3><div class="memory-list">${r.cases.map(c=>`<div class="memory-slip"><strong>${esc(c.title)}</strong><small>${esc(c.date)} · ${esc(c.scene)} · ${c.interviewed?'Hablaste con esta persona':'Consta en el expediente'}</small></div>`).join('')}</div>`:r.fixed?`<p>${esc(r.bio)}</p>`:''}${related.length?`<h3>${r.fixed?'Conoce a':'Compartió expedientes con'}</h3><div class="related-residents">${related.slice(0,6).map(q=>`<button data-action="resident-visit" data-id="${esc(q.key)}"><span>${portrait(q)}</span><small>${esc(q.name)}</small></button>`).join('')}</div>`:''}${r.fixed?villageMemoryList(r.name):''}<p class="small">Las charlas del pueblo no forman parte de las pruebas de un caso.</p></div></div>`;
 }
 
 function festivalArt(){
