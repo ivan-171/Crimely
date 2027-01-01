@@ -447,3 +447,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.2 — La vitrina sin etiquetas
 - Encargo corto tras abrir el museo: cuatro donaciones 3D originales, tres notas de Elara y cuatro etiquetas seleccionables. La solución es única, todas las pistas son necesarias, el borrador se guarda y el premio de 35 monedas se recibe una sola vez. No toca los casos normales ni sus recompensas.
+
+### 3.9.3 — Las luces de Bramblewick
+- Los ocho edificios tienen dos nuevas variantes nocturnas originales de Blender: ocupada e iluminada, o tranquila con ventanas apagadas. Se elige según las rutinas reales de los vecinos o la ubicación del detective, sin cambiar sus horarios, el mapa o la economía.
