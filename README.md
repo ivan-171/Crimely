@@ -356,3 +356,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - El apartado Personas muestra el elenco completo de miniaturas 3D y una ficha seleccionada. Cambia de personaje con un toque, vuelve al elenco, usa la lista completa opcional o compara dos fichas directamente. Seleccionar una figura no entrevista ni modifica el expediente. Las marcas son propias del jugador; las fichas cerradas no ofrecen entrevistas imposibles.
 - Chrome 320×568, siete personajes visibles en dos filas en el primer vistazo a Personas. Objetivos 69×104 px; botón de entrevista del séptimo personaje tras un toque en y347 (antes y2646 sin desplazamiento). En 393 y escritorio se mantiene el reparto sin desbordamientos. Foco en la ficha, retorno y cambio de lista, cotejo, marca y entrevista conservada tras recarga.
 - 55 suites, 505 elencos y 2.690 identidades; diario 7/7 correcto +85 a185, cierre preservado. Datos del caso, economía y guardado intactos. No iPhone físico.
+
+### 3.6.9 — Las declaraciones ilustradas
+- Viñeta original en Blender con lámpara, escritorio, tarima y figura del personaje. Es decorativa y no afirma dónde se produjo la conversación ni añade pistas. Se prioriza la declaración contrastada y se distinguen fichas archivadas sin entrevista.
+- A 320 px el registro comienza en y212 frente a y317 anterior, botón de volver al mapa completo de 44px en diálogo corto, cierre de 44px, imágenes conservadas; 393/1280 también verificados. El elenco muestra simultáneamente marca personal y estado de entrevista.
+- 56 suites; 2.690 identidades revisadas, diario 7/7 correcto +85 a185, recarga y ficha archivada sin sumar entrevistas. Sin cambios en la lógica del caso o guardado.

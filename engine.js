@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.6.8';
+export const GAME_VERSION = '3.6.9';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 

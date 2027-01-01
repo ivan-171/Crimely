@@ -711,3 +711,24 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 /* Four slots per row on even the narrowest phone, with a direct comparison shortcut. */
 @media(max-width:350px){.lineup-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.lineup-person{grid-template-rows:50px max-content 1fr}.lineup-person .lineup-figure,.lineup-figure img{height:50px}.lineup-person strong{font-size:11px}.lineup-tag{font-size:9px}}
 .lineup-controls .text-action{font-size:12px;padding:4px 3px;color:#6b3244}.lineup-controls .text-action+button{color:#24364b}.suspect-lineup{scroll-margin-top:68px}#lineup-detail h3:focus{outline:none}
+
+/* A real rendered vignette with the existing cast figure, not a purported location. */
+.interview-modal .modal-title-row{align-items:center;margin-bottom:8px}
+.interview-modal .modal-title-row h2{font-size:23px;line-height:1.04;color:#24364b;font-family:Georgia,serif}
+.interview-modal .modal-title-row small{color:#5d5449;font-size:12px}
+.interview-vignette{margin:0 auto 7px;max-width:410px;border-bottom:1px solid #c8bbaa;background:#e6dfd0}
+.interview-setting{position:relative;display:block;aspect-ratio:600/267;overflow:hidden;isolation:isolate}
+.interview-backdrop{display:block;width:100%;height:100%;object-fit:cover}
+.interview-figure{display:block;position:absolute;left:27.8%;bottom:12%;height:78%;width:auto;max-width:36%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(4px 4px 3px #40302438)}
+.interview-vignette figcaption{font-size:10px;line-height:1.2;color:#52483e;text-align:right;padding:3px 4px;background:#f4f2ed}
+.interview-modal .dialogue{margin:7px 0 9px;padding:8px 10px;border:0;border-left:3px solid #987150;background:#ece5d7;font:400 15px/1.35 Georgia,serif;color:#283747}
+.interview-modal .dialogue strong{font:700 11px/1.25 system-ui,sans-serif;letter-spacing:.025em;text-transform:uppercase;color:#5d4834}
+.interview-modal .suspect-facts{margin:8px 0 5px}
+.interview-modal>.btn{width:100%;min-height:44px;margin-top:6px}
+.lineup-interview-tick{position:absolute;right:9%;bottom:5%;font-size:11px;line-height:17px;width:17px;height:17px;background:#315744;color:white;border:1px solid #f4eddd;border-radius:50%;font-weight:700;text-align:center}
+@media(max-width:350px){.interview-modal .modal-title-row h2{font-size:20px}.interview-modal .dialogue{font-size:14px}.interview-modal .suspect-facts>div{padding-block:5px}.interview-modal .suspect-facts span{font-size:12px}.interview-vignette{margin-bottom:4px}.lineup-interview-tick{right:4%}}
+/* Compact phone dialogue with a permanent, generous close target. */
+.interview-modal .modal-close{width:44px;height:44px;flex:0 0 44px}
+.interview-modal>p{margin:8px 0;line-height:1.35;font-size:14px}
+@media(max-width:350px){.interview-modal{padding:12px 13px 10px;max-height:92vh}.interview-modal .modal-title-row{position:sticky;top:-12px;background:var(--card);z-index:2;padding:3px 0;margin-bottom:4px}.interview-modal .modal-title-row small{font-size:11px}.interview-modal>p{font-size:13px;margin:6px 0}.interview-modal .dialogue{margin:4px 0 6px;padding:7px 8px}.interview-vignette{max-width:216px}.interview-modal .suspect-facts{margin:5px 0 2px}.interview-modal>.btn{margin-top:3px}}
+@media(max-width:350px){.interview-modal{max-height:calc(100vh - 26px);padding-top:10px}.interview-modal .modal-title-row{top:-10px}}
