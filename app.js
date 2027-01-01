@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '4.0.8';
+const GAME_VERSION = '4.0.9';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1547,6 +1547,14 @@ function caseNarrativeResolution(ac){
  const c=ac.caseData,scope=narrativeMethodScope(c.solution.method,!!c.storyId);
  return {incident:c.intro,stakes:c.stakes,scene:c.scene,time:c.crimeTime,object:c.object,person:c.solution.culpritName,method:c.solution.method,motive:c.solution.motive,scope,methodReport:c.clues.find(x=>x.theoryType==='method')?.text||'',motiveReport:c.clues.find(x=>x.theoryType==='motive')?.text||'',authored:!!c.storyId,explanation:c.storyId?c.solution.explanation:'Al cruzar los informes que restringen la identidad, queda una sola persona compatible: '+c.solution.culpritName+'.'};
 }
+function reportContext409(ac,id){
+ if(!ac?.revealed?.includes(id))return null;
+ const c=ac.caseData,cl=c?.clues?.find(x=>x.id===id);if(!cl||cl.supportOnly||cl.theoryType)return null;
+ const k=cl.predicateKey||'';
+ if(k==='scene'||k.startsWith('route-')){const t=k==='scene'?c.crimeTime:k.slice(6);return c.times?.includes(t)?{tab:'timeline',label:'Cotejar horarios',time:t}:null;}
+ if(['access','trace','role-group','item-kind','motive'].includes(k))return {tab:'suspects',label:k==='motive'?'Consultar entrevistas':'Consultar fichas'};
+ return null;
+}
 function reportPurpose(ac,id){
  const c=ac?.caseData;if(!c||!ac.revealed?.includes(id))return '';
  const cl=c.clues.find(x=>x.id===id);if(!cl)return '';
@@ -1923,6 +1931,7 @@ const toast = $('#toast');
 const modalRoot = $('#modal-root');
 const catalog = getDecorCatalog();
 let route = 'home';
+let returnReport409=null;
 let caseTab = 'map';
 let archiveDays = 30;
 let archiveFilter385 = "all";
@@ -2019,6 +2028,7 @@ function renderHud() {
   hud.innerHTML=`<span class="hud-pill">🪙 ${save.coins}</span><span class="hud-pill">⭐ Nv. ${lv.level}</span><button class="hud-sound" data-action="audio-toggle" aria-label="${audioArmed&&save.settings.sound?'Silenciar audio':'Activar audio'}" aria-pressed="${audioArmed&&save.settings.sound}">${audioIcon()}</button>`;
 }
 function setRoute(next) {
+  if(next!=='case')returnReport409=null;
   if(next!=='office')officeJustFinished=false;
   cancelVillageWalk();if(next==='office'||(next==='village'&&route==='office'))villageLast='office';if(next==='errands')villageErrandOrigin='';
   route=next;mosaicSelected=null;mosaicHint='';if(next==='errands')selectedErrand='';if(next==='village')villagePlace='';if(next==='newspaper'){paperDate=dateKeyLocal();paperMode='objects';sequenceSelected=null;}if(next==='collection'){collectionMonthKey=dateKeyLocal().slice(0,7);collectionPage=0;collectionFilter='all';}
@@ -2036,7 +2046,7 @@ function startCase(caseData, replay=false) {
  if(result==='full'){openFullShelf402();return false;}
  if(result==='invalid'){showToast('No se pudo abrir el expediente. Tu investigación anterior sigue a salvo.');return false;}
  if(save.officeIntro==='new')save.officeIntro='skip';
- if(result!=='same')persist();caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case');return result==='new';
+ if(result!=='same')persist();returnReport409=null;caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case');return result==='new';
 }
 function openFullShelf402(){
  const capacity=shelfCapacity402(save),items=pausedCaseList397(save);if(!capacity.full)return;
@@ -2632,7 +2642,7 @@ function renderCase() {
       <button data-case-tab="notes" class="${(caseTab==='notes'||caseTab==='compare')?'active':''}">Tablero</button>
     </div>
     ${!ac.solved?renderResolveCTA():''}
-    <section id="case-panel">${renderCasePanel(ac)}</section>
+    <section id="case-panel">${contextReturn409(ac)}${renderCasePanel(ac)}</section>
   `;
 }
 
@@ -2674,11 +2684,13 @@ function clueIllustration(cl){
   return evidenceImage(EVIDENCE_ART_355[key]?key:'document',130,120,'clue-artwork');
 }
 function reportStrip408(ac,id){const rows=reportNavigation408(ac,id);return `<div class="report-strip408 ${rows.length>7?'long':''}" style="--reports:${rows.length}" role="group" aria-label="Todos los informes del expediente">${rows.map(x=>`<button class="${x.current?'selected':''} ${x.opened?'opened':''}" data-action="${x.opened?'inspect-clue':'desk-clue'}" data-id="${esc(x.id)}" aria-label="${x.current?'Informe actual':x.opened?'Releer informe':x.canOpen?'Abrir informe':'Informe no examinado'} ${x.number}" ${x.current?'aria-current="true"':''} ${!x.canOpen?'disabled':''}>${x.number}${x.opened?'<span aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`;}
+function contextReturn409(ac){const r=returnReport409;if(!r||r.caseId!==ac?.caseData?.id||!ac.revealed.includes(r.id)||r.tab!==caseTab)return '';const n=ac.caseData.clues.findIndex(x=>x.id===r.id)+1;return `<div class="report-return409"><button class="text-action" data-action="report-context-return409">‹ Volver al informe ${n}</button></div>`;}
+function openReportContext409(id){const ac=activeCase(),context=reportContext409(ac,id);if(!context)return;closeModal();returnReport409={id,caseId:ac.caseData.id,tab:context.tab};caseTab=context.tab;if(context.time)routeBoardTime(ac,context.time);persist();renderCase();$('.report-return409 button')?.focus();$('.report-return409')?.scrollIntoView?.({block:'start'});}
 function inspectClue(id){
   const ac=activeCase();if(!ac||!ac.revealed.includes(id))return;
   const c=ac.caseData,cl=c.clues.find(x=>x.id===id);if(!cl)return;
-  const i=c.clues.indexOf(cl);
-  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal inspect-modal" role="dialog" aria-modal="true" aria-label="Prueba ${i+1}"><div class="modal-title-row"><div><div class="eyebrow">MESA DE EXAMEN · PRUEBA ${i+1}</div><h2>${esc(cl.label)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${reportStrip408(ac,id)}${inspectionVisual(cl)}<p class="inspection-fact">${fmt(cl.text)}</p><div class="clue-origin">Fuente registrada: ${esc(cl.source)}</div><p class="report-purpose">${esc(reportPurpose(ac,cl.id))}</p><p class="small">La ilustración no añade hechos al informe.</p><div class="report-progress">${ac.revealed.length}/${c.clues.length} informes examinados</div>${!ac.solved&&c.clues.some(x=>!ac.revealed.includes(x.id))?`<button class="btn report-next" data-action="desk-clue" data-id="${esc(c.clues.find(x=>!ac.revealed.includes(x.id)).id)}">Abrir siguiente informe</button>`:''}<button class="btn secondary" data-action="board-open">Comparar en el tablero</button><button class="btn secondary" data-action="compare-open" data-id="${esc(cl.id)}">Cotejar con dos personas</button><button class="btn ghost" data-action="close-modal">Cerrar prueba</button></div></div>`;
+  const i=c.clues.indexOf(cl),context=reportContext409(ac,id);
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal inspect-modal" role="dialog" aria-modal="true" aria-label="Prueba ${i+1}"><div class="modal-title-row"><div><div class="eyebrow">MESA DE EXAMEN · PRUEBA ${i+1}</div><h2>${esc(cl.label)}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${reportStrip408(ac,id)}${inspectionVisual(cl)}<p class="inspection-fact">${fmt(cl.text)}</p><div class="clue-origin">Fuente registrada: ${esc(cl.source)}</div><p class="report-purpose">${esc(reportPurpose(ac,cl.id))}</p><p class="small">La ilustración no añade hechos al informe.</p><div class="report-progress">${ac.revealed.length}/${c.clues.length} informes examinados</div>${!ac.solved&&c.clues.some(x=>!ac.revealed.includes(x.id))?`<button class="btn report-next" data-action="desk-clue" data-id="${esc(c.clues.find(x=>!ac.revealed.includes(x.id)).id)}">Abrir siguiente informe</button>`:''}${context?`<button class="btn secondary report-context409" data-action="report-context409" data-id="${esc(id)}">${esc(context.label)}</button>`:''}<button class="btn secondary" data-action="board-open">Comparar en el tablero</button><button class="btn secondary" data-action="compare-open" data-id="${esc(cl.id)}">Cotejar con dos personas</button><button class="btn ghost" data-action="close-modal">Cerrar prueba</button></div></div>`;
 }
 let boardPerson='';
 const stanceLabels={fits:'Encaja',conflicts:'Contradice',unsure:'Por comprobar'};
@@ -3020,7 +3032,7 @@ async function checkOfflineReady405(){
  const label=$('#offline-ready405');if(!label)return;
  let ready=false;
  try{const name='bramblewick-v'+GAME_VERSION;if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&'caches' in globalThis&&(await caches.keys()).includes(name)){
- const cache=await caches.open(name),paths=['./index.html','./app.js?v=408','./styles.css?v=408','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
+ const cache=await caches.open(name),paths=['./index.html','./app.js?v=409','./styles.css?v=409','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
  }}catch{}
  if(label.isConnected){label.textContent=ready?'✓ Archivos del juego preparados para abrir sin conexión.':'Aún no se ha podido confirmar la copia sin conexión. Abre el juego con internet primero.';label.classList.toggle('ready',ready);}
 }
@@ -3123,6 +3135,8 @@ document.addEventListener('click',e=>{
   else if(a==='map-interview')mapInterview(btn.dataset.id);
   else if(a==='reveal-clue'||a==='desk-clue'){revealClue(btn.dataset.id);inspectClue(btn.dataset.id);}
   else if(a==='inspect-clue')inspectClue(btn.dataset.id);
+  else if(a==='report-context409')openReportContext409(btn.dataset.id);
+  else if(a==='report-context-return409'){const r=returnReport409;returnReport409=null;if(r&&activeCase()?.caseData?.id===r.caseId)inspectClue(r.id);}
   else if(a==='observation-open')openObservation(btn.dataset.id);
   else if(a==='observation-field'){const ac=activeCase();if(observeField(ac,btn.dataset.id,btn.dataset.field)){persist();effect('note');openObservation(btn.dataset.id,btn.dataset.field);}}
   else if(a==='observation-file'){const ac=activeCase();if(observationReady(ac,btn.dataset.id)){closeModal();revealClue(btn.dataset.id);inspectClue(btn.dataset.id);}}

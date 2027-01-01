@@ -123,3 +123,6 @@ Código JSON local y descarga opcional, revisión de monedas/casos/pausas antes 
 
 ### 4.0.8 · Navegación entre informes
 Barra de informes numerados, progreso y selección; revisar anteriores o abrir cualquier informe sin cerrar el actual. No revela título ni contenido de pruebas cerradas antes de tocarlas, no cambia casos ni economía.
+
+### 4.0.9 · Del indicio al registro
+Las pruebas ya examinadas abren la cronología pertinente o las fichas para contrastar, con regreso al informe en un toque; no señala culpables, no interpreta pruebas sin examinar.

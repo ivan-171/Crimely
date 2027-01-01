@@ -1,4 +1,4 @@
-export const GAME_VERSION = '4.0.8';
+export const GAME_VERSION = '4.0.9';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1545,6 +1545,14 @@ export function caseNarrativeResolution(ac){
  if(!ac?.solved||!ac.caseData?.solution)return null;
  const c=ac.caseData,scope=narrativeMethodScope(c.solution.method,!!c.storyId);
  return {incident:c.intro,stakes:c.stakes,scene:c.scene,time:c.crimeTime,object:c.object,person:c.solution.culpritName,method:c.solution.method,motive:c.solution.motive,scope,methodReport:c.clues.find(x=>x.theoryType==='method')?.text||'',motiveReport:c.clues.find(x=>x.theoryType==='motive')?.text||'',authored:!!c.storyId,explanation:c.storyId?c.solution.explanation:'Al cruzar los informes que restringen la identidad, queda una sola persona compatible: '+c.solution.culpritName+'.'};
+}
+export function reportContext409(ac,id){
+ if(!ac?.revealed?.includes(id))return null;
+ const c=ac.caseData,cl=c?.clues?.find(x=>x.id===id);if(!cl||cl.supportOnly||cl.theoryType)return null;
+ const k=cl.predicateKey||'';
+ if(k==='scene'||k.startsWith('route-')){const t=k==='scene'?c.crimeTime:k.slice(6);return c.times?.includes(t)?{tab:'timeline',label:'Cotejar horarios',time:t}:null;}
+ if(['access','trace','role-group','item-kind','motive'].includes(k))return {tab:'suspects',label:k==='motive'?'Consultar entrevistas':'Consultar fichas'};
+ return null;
 }
 export function reportPurpose(ac,id){
  const c=ac?.caseData;if(!c||!ac.revealed?.includes(id))return '';
