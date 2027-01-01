@@ -1,5 +1,5 @@
-const CACHE='bramblewick-v3.9.8';
-const ASSETS=['./','./index.html','./styles.css?v=398','./app.js?v=398','./game.js','./engine.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='bramblewick-v3.9.9';
+const ASSETS=['./','./index.html','./styles.css?v=399','./app.js?v=399','./game.js','./engine.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('bramblewick-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

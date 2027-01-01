@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.9.8';
+export const GAME_VERSION = '3.9.9';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1209,6 +1209,13 @@ export function dailyCaseStep398(ac){
  if(!ac?.caseData?.isDaily||ac.solved)return null;
  const c=ac.caseData,known=new Set(ac.revealed||[]),read=c.clues.filter(x=>known.has(x.id)).length,next=c.clues.find(x=>!known.has(x.id));
  return {read,total:c.clues.length,next:next?{id:next.id,number:c.clues.indexOf(next)+1}:null,ready:!next};
+}
+// Lifetime diary recognition, not a streak. Completed dates never expire.
+export const DAILY_STAMPS_399=[{n:1,name:'Primer sello'},{n:3,name:'Cuaderno abierto'},{n:7,name:'Detective del pueblo'},{n:14,name:'Archivo de pistas'},{n:30,name:'Gran archivista'},{n:100,name:'Leyenda del diario'}];
+export function dailyMilestone399(save){
+ const total=Object.keys(save.dailySolved||{}).filter(k=>validPaperDate(k)&&!!save.dailySolved[k]).length;
+ const current=DAILY_STAMPS_399.filter(x=>x.n<=total).at(-1)||null,next=DAILY_STAMPS_399.find(x=>x.n>total)||null;
+ return {total,current,next,remaining:next?next.n-total:0,progress:next?total/next.n:1,stamps:DAILY_STAMPS_399.map(x=>({...x,earned:total>=x.n}))};
 }
 export function dailyDesk396(save,today=dateKeyLocal()){
  const safe=validPaperDate(today)?today:dateKeyLocal();

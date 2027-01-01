@@ -465,3 +465,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.8 — Investiga sin perderte
 - El caso diario muestra una acción principal en función del progreso: abrir el siguiente informe o reconstruir el caso. Las personas siguen accesibles en un toque; al resolver hay un botón directo para volver al diario. El sistema no revela respuestas ni altera reglas o premios.
+
+### 3.9.9 — Sellos del diario
+- Seis hitos acumulados (1, 3, 7, 14, 30 y 100 casos diarios) con sellos originales de Blender. El diario enseña el sello ganado y el siguiente objetivo. Los casos no tienen que ser consecutivos, no hay pérdida de progreso y no se modifica la economía.
