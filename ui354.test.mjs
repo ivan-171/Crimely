@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const src=readFileSync('game.js','utf8'),css=readFileSync('styles.css','utf8');
+assert(src.includes('class="village-overview"><div class="village-map-panel">'));
+assert(src.includes('Volver a casa</button></div></div><div class="village-neighbors-panel">'));
+assert(src.includes('</div></div></div><div class="section-title"><h2>Historias y hallazgos'));
+assert(src.includes('</div>${liveScene?`<div class="village-action-strip">${villageChatButton(liveScene)}</div>`'));
+assert(src.includes('STATION_3D_353[\'2\']'));
+assert(css.includes('.hud{flex-wrap:nowrap;gap:3px;min-width:0}'));
+assert(css.includes('.hud-sound{min-width:44px;min-height:44px;padding:6px}'));
+assert(css.includes('.village-object.collected span{background:#e2d5b6;color:#423628'));
+const L=h=>{const rgb=h.match(/../g).map(s=>parseInt(s,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const ratio=(L('e2d5b6')+.05)/(L('423628')+.05);assert(ratio>=4.5);
+console.log('PASS mobile map structure, scene conversation strip, 44px audio and collected-marker contrast '+ratio.toFixed(2)+':1');
