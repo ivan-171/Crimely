@@ -16,9 +16,14 @@ def paved(x,y):
  for x1,y1,x2,y2 in segments:
   if min(x1,x2)-2.5<=x<=max(x1,x2)+2.5 and min(y1,y2)-3.4<=y<=max(y1,y2)+3.4:return True
  return ((x-50)/8.8)**2+((y-49.5)/8.5)**2<=1
-# Continuous mortar base for every linear section and the central plaza.
-for i,(x1,y1,x2,y2) in enumerate(segments):rect('Connected path '+str(i),min(x1,x2)-2.5,min(y1,y2)-3.4,max(x1,x2)+2.5,max(y1,y2)+3.4,.01,.045,gravel)
-x,y=xy(50,49.5);o=cyl('Central paved court',(x,y,.015),1,.05,gravel,64);o.scale=(1.41,.94,1)
+# One continuous, non-overlapping tessellated mortar plane. Avoid coplanar joins.
+baseverts=[];basefaces=[]
+for j in range(100):
+ for i in range(100):
+  if not paved(i+.5,j+.5):continue
+  x1,y1=xy(i,j);x2,y2=xy(i+1,j+1);b=len(baseverts);z=.032
+  baseverts.extend([(x1,y1,z),(x1,y2,z),(x2,y2,z),(x2,y1,z)]);basefaces.append((b,b+1,b+2,b+3))
+base=bpy.data.meshes.new('Continuous mortar');base.from_pydata(baseverts,[],basefaces);base.update();ob=bpy.data.objects.new('Continuous mortar',base);bpy.context.collection.objects.link(ob);ob.data.materials.append(gravel);parts.append(ob)
 # Batched sculpted limestone setts rather than dozens of artificial repeating graphics.
 verts=[];faces=[];indices=[]
 for j in range(80):
