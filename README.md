@@ -341,3 +341,8 @@ Cuatro escenas interiores originales en Blender (Ayuntamiento, Hotel Mirlo, Merc
 
 ### 3.6.5 — Teatro, galería, biblioteca y casa del lago
 Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte abstracto de la galería, biblioteca con librerías y lámparas, salón del lago con ventana panorámica. Se conservan las imágenes anteriores; 13 de los 20 lugares tienen escena. En 2.000 casos muestreados, las escenas de incidente ilustradas pasan de 1.139 a 1.568 (78,4%). Sin inferencias sobre pistas, personas ni posiciones. 52 suites, 949 nuevos lugares ilustrados en 4.693 conjuntos de rutas. Chrome 320/393/1280: cuatro lugares y entrevistas, diario 7/7 +85, recarga y cambio de expediente sin perder saldo.
+
+### 3.6.6 — Todos los lugares con escena propia
+- Siete nuevos escenarios originales modelados y renderizados en Blender: Tienda de Antigüedades, Jardín de Invierno, Panadería, Parque de los Sauces, Plaza del Reloj, Puente Viejo y Salón de Té. Los 20 lugares de los registros de investigación tienen ilustración; la ambientación no añade pistas ni afirma ubicaciones físicas.
+- Exteriores con fondo transparente sobre el papel del expediente, puente de piedra continuo y encuadres revisados. No cambia la lógica, el guardado ni la progresión.
+- 53 suites aprobadas; 1.005 escenas y 7.233 combinaciones de lugares/horarios, además de pruebas en Chrome a 320/393/1280 px, cierre diario y persistencia de entrevista. No sustituye una prueba en iPhone físico.
