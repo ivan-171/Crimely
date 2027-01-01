@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.9.7';
+export const GAME_VERSION = '3.9.8';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1204,6 +1204,12 @@ export function checkAchievements(save) {
 }
 
 // The daily desk is always about today's case, even if another story is open.
+// Read-only guidance for the daily case: no solution data, no mandatory tutorial.
+export function dailyCaseStep398(ac){
+ if(!ac?.caseData?.isDaily||ac.solved)return null;
+ const c=ac.caseData,known=new Set(ac.revealed||[]),read=c.clues.filter(x=>known.has(x.id)).length,next=c.clues.find(x=>!known.has(x.id));
+ return {read,total:c.clues.length,next:next?{id:next.id,number:c.clues.indexOf(next)+1}:null,ready:!next};
+}
 export function dailyDesk396(save,today=dateKeyLocal()){
  const safe=validPaperDate(today)?today:dateKeyLocal();
  const active=save.activeCase,record=save.dailySolved?.[safe]||null;

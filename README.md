@@ -462,3 +462,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.7 — Expedientes en pausa
 - Cambia de una historia al diario sin perder pistas, notas ni reconstrucción. Hasta doce borradores inacabados se conservan; el caso diario indica si puede retomarse y el archivo muestra los expedientes en pausa. No se descarta ninguno al alcanzar el límite.
+
+### 3.9.8 — Investiga sin perderte
+- El caso diario muestra una acción principal en función del progreso: abrir el siguiente informe o reconstruir el caso. Las personas siguen accesibles en un toque; al resolver hay un botón directo para volver al diario. El sistema no revela respuestas ni altera reglas o premios.
