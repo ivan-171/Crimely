@@ -2,7 +2,8 @@ import {
   boardOverview, agendaFocus, GAME_VERSION, SAVE_KEY, generateCase, verifyCase, dailySeed, endlessSeed,
   defaultSave, normalizeSave, dateKeyLocal, rewardForResult, levelFromReputation,
   getDecorCatalog, checkAchievements, achievementDefinitions, dailyArchiveKeys, residentRoster, recordResidentCase, meetResident, dailyVisitor, residentLine, residentKey, normalizeBoard, setBoardLink, setBoardNote, emptyBoard, storyCatalog, storyUnlocked, generateStoryCase, completeStory, railFinished, festivalUnlocked, festivalCardForDay, claimFestivalCard, FESTIVAL_CARDS, dayPhase, ERRANDS, errandState, hearErrand, chooseErrand, resetErrandDraft, completeErrand, villageState, VILLAGE_PLACES, normalizeComparison, comparisonView, selectComparisonPerson, selectComparisonClue, VILLAGE_DISCOVERIES, normalizeDiscoveries, discoveryList, collectDiscovery, contextualResidentLine, CARILLON_SYMBOLS, CARILLON_CLUES, normalizeCarillon, startCarillon, readCarillonClue, rotateCarillon, resetCarillon, solveCarillon, MOSAIC_TARGETS, MOSAIC_OBJECTS, normalizeMosaic, beginMosaic, findMosaic, swapMosaic, solveMosaic, observationFields, normalizeObservations, observeField, observationReady, normalizeRouteBoard, routeBoardView, routeBoardPerson, routeBoardTime, toggleRoutePin, routePinNote, generateNewspaper, newspaperState, validPaperDate, readPaperClue, choosePaperCard, excludePaperCard, solveNewspaper, generateSequence, sequenceState, readSequenceClue, swapSequence, resetSequence, solveSequence, collectionSummary, collectionMonth, collectionMemories, officeWelcomeStep, officeWelcomeHear, officeWelcomeChoose, officeWelcomeFinish, VILLAGE_FOOT, villageWalkPath, VILLAGE_FOOT_390, villageWalkPath390, villageScene, recordVillageScene, villageSceneMemories, investigationDesk, resolutionDraftState, pickResolution, evaluateResolution, interviewPresentation, caseNarrativeBrief, caseNarrativeResolution, reportPurpose, deductionNotebook, closureReview, CAREER_STAGES, careerGoals,
-  MUSEUM_LABEL_DONORS_392,MUSEUM_LABEL_OBJECTS_392,MUSEUM_LABEL_CLUES_392,museumLabelsOpen392,normalizeMuseumLabels392,setMuseumLabel392,solveMuseumLabels392
+  MUSEUM_LABEL_DONORS_392,MUSEUM_LABEL_OBJECTS_392,MUSEUM_LABEL_CLUES_392,museumLabelsOpen392,normalizeMuseumLabels392,setMuseumLabel392,solveMuseumLabels392,
+ dailyDesk396
 } from './engine.js';
 
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -12,7 +13,7 @@ const hud = $('#hud');
 const toast = $('#toast');
 const modalRoot = $('#modal-root');
 const catalog = getDecorCatalog();
-let route = 'office';
+let route = 'home';
 let caseTab = 'map';
 let archiveDays = 30;
 let archiveFilter385 = "all";
@@ -124,7 +125,7 @@ function makeCaseState(caseData, replay=false) {
 function startCase(caseData, replay=false) {
   if (save.activeCase && !save.activeCase.solved) {
     if (save.activeCase.caseData.id===caseData.id) { caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case'); return false; }
-    if (!confirm('Tienes un caso sin terminar. ¿Quieres archivarlo sin resolver y empezar este?')) return false;
+    if (!confirm('Tienes un caso sin terminar. Si empiezas este perderás el borrador anterior. ¿Seguro?')) return false;
   }
   if(save.officeIntro==='new')save.officeIntro='skip';
   save.activeCase=makeCaseState(caseData,replay);
@@ -595,21 +596,27 @@ function detectiveCareer(compact=false){
   <div class="career-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${goal.segment.max}" aria-valuenow="${goal.segment.value}" aria-label="Progreso hasta el próximo reconocimiento"><i style="width:${goal.segment.percent}%"></i></div><div class="career-caption"><span>${next?goal.segment.value+'/'+goal.segment.max+' del siguiente hito':'Leyenda conseguida'}</span><span>${chapterCount}/${chapters.length} capítulos</span></div>
   ${compact?'<button class="text-action" data-route="stats">Ver toda mi trayectoria ›</button>':`<div class="career-sidegoals"><button data-route="story"><strong>${storyCatalog().filter(e=>save.storySolved?.[e.id]).length}/3</strong><span>Feria de invierno</span></button><button data-route="rail"><strong>${storyCatalog('rail').filter(e=>save.storySolved?.[e.id]).length}/2</strong><span>Reabrir la estación</span></button><button data-route="museum"><strong>${storyCatalog('museum').filter(e=>save.storySolved?.[e.id]).length}/3</strong><span>El museo</span></button><button data-route="evening"><strong>${storyCatalog('evening').filter(e=>save.storySolved?.[e.id]).length}/3</strong><span>La bienvenida</span></button><button data-route="office"><strong>${save.ownedDecor.length}/${catalog.length}</strong><span>Mi despacho</span></button><button data-route="collection"><strong>${collectionSummary(save).days}</strong><span>Archivo de la Gaceta</span></button></div>`}</section>`;
 }
+let shownDaily396='';
+function refreshDailyDesk396(){if(route==='home'&&!modalRoot.innerHTML&&shownDaily396!==dateKeyLocal())renderHome();}
+function dailyFront396(daily,desk){
+ const d=desk,done=d.state==='done',going=d.state==='active',art=caseObjectArt384(daily.object),date=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d.today+'T12:00:00'));
+ const label=done?(d.canReview?'Ver resolución':'Repetir caso de hoy'):going?'Continuar caso diario':'Investigar el caso de hoy';
+ const action=(going||done&&d.canReview)?'data-route="case"':'data-action="start-daily" data-date="'+d.today+'"';
+ return `<section class="daily-front396" aria-label="Caso diario de hoy">
+ <header class="daily-front-line"><strong>CASO DE HOY</strong><time datetime="${d.today}">${esc(date)}</time></header>
+ <div class="daily-front-main"><div><span class="daily-front-status ${done?'done':''}">${done?'✓ Resuelto':going?'En investigación':'Nuevo expediente'}</span><h1>${esc(daily.title)}</h1><p>${done?'Buen trabajo. Mañana te espera otro misterio.':going?esc(d.progress.read+'/'+d.progress.total+' informes examinados'):'Descubre quién, cómo y por qué.'}</p></div>${art?`<figure class="daily-front-art"><img src="${art}" alt=""></figure>`:''}</div>
+ <div class="daily-front-meta"><span>${done?'✓ '+d.record.reward+' monedas recibidas':esc(daily.clues.length+' informes · '+daily.suspects.length+' personas')}</span>${!done?`<span>Hasta ${daily.baseReward} monedas</span>`:''}</div>
+ <button class="btn daily-front-cta" ${action}>${label}</button>
+ <div class="daily-front-links"><button class="text-action" data-route="archive">Archivo diario</button><button class="text-action" data-action="help">Cómo se juega</button></div></section>
+ ${d.ongoingOther?`<section class="daily-front-resume"><div><small>${d.ongoingOther.isToday?'REPETICIÓN EN CURSO':'OTRO EXPEDIENTE EN CURSO'}</small><strong>${esc(d.ongoingOther.title)}</strong><span>Retómalo donde lo dejaste.</span></div><button class="btn secondary" data-route="case">Continuar</button></section>`:''}
+ <section class="daily-front-week"><div class="daily-week-title"><h2>Tu cuaderno de casos</h2><span>${d.total} resuelto${d.total===1?'':'s'}</span></div><div class="daily-week-days" role="group" aria-label="Últimos siete días, sin obligación de jugar">${d.days.map(x=>`<div class="daily-week-day ${x.done?'solved':''} ${x.today?'today':''}" role="img" aria-label="${esc(dateLabel(x.date))} · ${x.done?'resuelto':x.today?'hoy, pendiente':'disponible'}" ${x.today?'aria-current="date"':''}><span>${esc(new Intl.DateTimeFormat('es-ES',{weekday:'short'}).format(new Date(x.date+'T12:00:00')).replace('.',''))}</span><i aria-hidden="true">${x.done?'✓':x.today?'•':''}</i><small>${Number(x.date.slice(-2))}</small></div>`).join('')}</div><p>Los casos anteriores siguen disponibles. A tu ritmo.</p></section>`;
+}
 function renderHome() {
-  const today=dateKeyLocal(),dailyDone=!!save.dailySolved[today],daily=generateCase(dailySeed(today),'standard',{isDaily:true,dateKey:today});
-  const open=save.activeCase&&!save.activeCase.solved, focus=agendaFocus(save,today,daily);
-  const labels={resume:'Continuar investigación',daily:'Investigar el caso de hoy',story:'Investigar capítulo',walk:'Salir al pueblo'};
-  const headings={resume:'EXPEDIENTE EN CURSO',daily:'CASO DE HOY',story:'HOY RESUELTO · HISTORIA',walk:'HOY RESUELTO · PASEO'};
-  view.innerHTML=`
-    <section class="hero agency-hero">
-      ${townArt()}<div class="hero-copy">
-      <div class="eyebrow">${headings[focus.kind]}</div>
-      <h1>${esc(focus.title)}</h1>
-      <p>${esc(focus.detail)}</p>
-      <div class="btn-row"><button class="btn agency-primary" ${focus.kind==='daily'?`data-action="start-daily" data-date="${today}"`:focus.kind==='story'?`data-action="start-story" data-id="${esc(focus.storyId)}"`:`data-route="${focus.route}"`}>${labels[focus.kind]}</button><button class="btn secondary" data-action="help">Cómo jugar</button></div>
-      </div></section>
-    <section class="intake-desk"><div class="intake-heading"><div><div class="eyebrow">EXPEDIENTES</div><h2>${open?'Otros expedientes':'Casos a tu ritmo'}</h2></div><button class="text-action" data-route="archive">Archivo ›</button></div>
-      ${!open&&dailyDone?`<div class="intake-feature"><div><small>HOY · RESUELTO</small><strong>${esc(daily.title)}</strong><span>Disponible para volver a jugar.</span></div><button class="btn" data-action="start-daily" data-date="${today}">Repetir</button></div>`:''}
+ const today=dateKeyLocal(),daily=generateCase(dailySeed(today),'standard',{isDaily:true,dateKey:today}),desk=dailyDesk396(save,today);
+ shownDaily396=today;const open=save.activeCase&&!save.activeCase.solved;
+ view.innerHTML=`${dailyFront396(daily,desk)}
+    <section class="intake-desk"><div class="intake-heading"><div><div class="eyebrow">JUEGA MÁS SI TE APETECE</div><h2>Casos libres</h2></div><button class="text-action" data-route="archive">Archivo ›</button></div>
+
       <div class="intake-modes">${[['quick','Rápido','6 informes','4 sospechosos'],['standard','Normal','7 informes','5 sospechosos'],['long','Largo','9 informes','7 sospechosos']].map(([m,t,time,count])=>`<button data-action="start-endless" data-mode="${m}"><span class="intake-file" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 9h9l3-3h10v20H5zM9 14h14M9 19h14"/></svg></span><strong>${t}</strong><small>${time}</small><small>${count}</small></button>`).join('')}</div>
       <p class="intake-note">${open?'Al empezar otro caso se te pedirá confirmación.':'Más informes y personas. El archivo diario no caduca.'}</p>
     </section>
@@ -1182,8 +1189,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.dataset?.routeNote&&routePinNote(activeCase(),e.target.dataset.routeNote,e.target.dataset.time,e.target.value))persist();if(e.target.dataset?.compareNote&&setBoardNote(activeCase(),e.target.dataset.compareNote,e.target.value)){effect('note');persist();}if(e.target.id==='board-note'&&setBoardNote(activeCase(),e.target.dataset.person,e.target.value)){effect('note');persist();}if(e.target.id==='audio-volume'){save.settings.volume=Number(e.target.value)/100;const out=$('#audio-level');if(out)out.textContent=e.target.value+'%';persist();}});
 document.addEventListener('change',e=>{if(route==='museum-labels'&&e.target.dataset?.label392!==undefined){const i=Number(e.target.dataset.label392);if(setMuseumLabel392(save,i,e.target.value)){museumLabelsHint392='';persist();renderMuseumLabels392();$('[data-label392="'+i+'"]')?.focus({preventScroll:true});}return;}if(e.target.dataset?.routePerson!==undefined&&routeBoardPerson(activeCase(),Number(e.target.dataset.routePerson),e.target.value)){persist();refreshBoard();}if(e.target.dataset?.compareSlot!==undefined&&selectComparisonPerson(activeCase(),Number(e.target.dataset.compareSlot),e.target.value)){persist();refreshBoard();}if(e.target.id==='audio-music'||e.target.id==='audio-effects'||e.target.id==='quiet-motion'){const k={'audio-music':'music','audio-effects':'effects','quiet-motion':'reducedMotion'}[e.target.id];save.settings[k]=e.target.checked;persist();updateAmbience();}if(e.target.id==='archive-range'){archiveDays=[30,90,365].includes(Number(e.target.value))?Number(e.target.value):30;archiveVisible385=30;renderArchive();$('#archive-range')?.focus();}});
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){syncAudio();}else{updateAmbience();if(audioArmed&&save.settings.sound&&audioCtx)audioCtx.resume().then(syncAudio).catch(()=>{});}});
-if(document.documentElement)setInterval(()=>{updateAmbience();if(route==='museum-visit'&&!modalRoot.innerHTML&&shownVillagePhase!==dayPhase(new Date().getHours()))renderMuseumVisit387();if(route==='village'&&(!$('#village-walker')||!$('#village-walker').getAnimations?.().some(a=>a.playState==='running'))&&shownVillagePhase!==dayPhase(new Date().getHours())&&!modalRoot.innerHTML)renderVillage();},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){syncAudio();}else{updateAmbience();refreshDailyDesk396();if(audioArmed&&save.settings.sound&&audioCtx)audioCtx.resume().then(syncAudio).catch(()=>{});}});
+if(document.documentElement)setInterval(()=>{updateAmbience();refreshDailyDesk396();if(route==='museum-visit'&&!modalRoot.innerHTML&&shownVillagePhase!==dayPhase(new Date().getHours()))renderMuseumVisit387();if(route==='village'&&(!$('#village-walker')||!$('#village-walker').getAnimations?.().some(a=>a.playState==='running'))&&shownVillagePhase!==dayPhase(new Date().getHours())&&!modalRoot.innerHTML)renderVillage();},60000);
 let modalReturn=null,modalWasOpen=false;
 function modalFields(){return Array.from(modalRoot.querySelectorAll('button:not([disabled]),select:not([disabled]),input:not([disabled]),textarea:not([disabled]),a[href],[tabindex="0"]')).filter(el=>el.getClientRects().length>0);}
 function rememberModalReturn(el){

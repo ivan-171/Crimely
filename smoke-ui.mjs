@@ -41,7 +41,9 @@ globalThis.setTimeout=(fn)=>{ fn(); return 1; };
 globalThis.clearTimeout=()=>{};
 
 await import('./game.js');
-assert.match(node('view').innerHTML,/Tu despacho/,'office renders first');
+assert.match(node('view').innerHTML,/CASO DE HOY/,'daily desk renders first');
+handlers.click({target:{closest(){return {dataset:{route:'office'}};}}});
+assert.match(node('view').innerHTML,/Tu despacho/,'office still accessible');
 assert.match(node('view').innerHTML,/Hablar con Mabel/,'welcome is playable');
 handlers.click({target:{closest(){return {dataset:{action:'office-skip'}};}}});
 handlers.click({target:{closest(){return {dataset:{route:'home'}};}}});

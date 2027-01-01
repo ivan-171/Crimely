@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.9.5';
+export const GAME_VERSION = '3.9.6';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1171,6 +1171,19 @@ export function checkAchievements(save) {
     if (!save.achievements[a.id] && a.test(save)) { save.achievements[a.id]=Date.now(); unlocked.push(a); }
   }
   return unlocked;
+}
+
+// The daily desk is always about today's case, even if another story is open.
+export function dailyDesk396(save,today=dateKeyLocal()){
+ const safe=validPaperDate(today)?today:dateKeyLocal();
+ const active=save.activeCase,record=save.dailySolved?.[safe]||null;
+ const same=!!(active?.caseData?.isDaily&&active.caseData.dateKey===safe);
+ const ongoing=!!(active&&!active.solved&&active.caseData),resume=ongoing&&same&&!record;
+ const state=record?'done':resume?'active':'pending';
+ const days=dailyArchiveKeys(7,new Date(safe+'T12:00:00')).reverse().map(date=>({date,today:date===safe,done:!!save.dailySolved?.[date]}));
+ return {today:safe,state,record:record?{reward:natural(record.reward)}:null,ongoingOther:ongoing&&!resume?{title:active.caseData.title,isToday:same}:null,
+   canReview:!!(same&&active?.solved),progress:resume?{read:(active.revealed||[]).length,total:active.caseData.clues.length}:null,
+   days,total:Object.keys(save.dailySolved||{}).filter(validPaperDate).length};
 }
 
 export function dailyArchiveKeys(days=120, now=new Date()) {

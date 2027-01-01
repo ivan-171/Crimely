@@ -456,3 +456,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.5 — Un pueblo que recuerda la bienvenida
 - La guirnalda de la plaza aparece solo tras concluir la cuarta temporada, con versión diurna/nocturna original de Blender. Nora, Tobias y Mabel cambian sus rutinas nocturnas; la conversación de la estación tiene una variante nueva que recuerda la bienvenida, sin duplicar encuentros o recompensas.
+
+### 3.9.6 — El caso diario, primero
+- Al abrir el juego aparece el expediente diario con fecha, pistas, recompensa y botón directo. Los casos en curso y resueltos se distinguen, las fechas anteriores siguen accesibles desde Archivo diario y las historias son opcionales. No existen castigos por saltarse días.
