@@ -441,3 +441,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 ### 3.8.6 — El museo de las pequeñas historias
 - Tercera temporada independiente: tres misterios escritos y conectados, con Tobias, Nora y Briar. La exposición del museo cambia de preparación a abierta al concluir, con dos escenarios originales de Blender. El expediente se desbloquea por orden y la portada ofrece acceso directo al siguiente.
 - 73 suites, 480 estados de agenda y 900 trayectorias; los tres casos tienen solución única, las cinco historias anteriores y 500 casos procedurales conservan el mismo SHA. Chrome 320/393/1280: primera acción y355–399 frente a y723–767 inicial, tres capítulos completados dos veces en QA, 15/15 informes cada recorrido, +330 a430, 3/8, museo abierto tras recarga y repetición sin duplicar recompensa. No iPhone físico.
+
+### 3.9.1 — Un paseo con memoria
+- El Museo Local vuelve al punto de entrada: calles, archivo o capítulos. El foco de teclado regresa al edificio correspondiente cuando sales de un local. El icono del jugador y la ubicación del mapa reflejan el último lugar visitado; ir al despacho devuelve la posición a casa.

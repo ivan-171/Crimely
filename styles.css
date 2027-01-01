@@ -1177,3 +1177,7 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 @media(max-width:350px){.museum-scene-388:has(.museum-person-388) .museum-season-art{height:104px}.museum-scene-388 .museum-person-388{width:48px;height:86px}.museum-scene-388 .museum-person-388 .village-sprite{width:43px;height:68px}}
 
 .terrain-390{filter:none}.village-map:has([data-id="museum"]) .village-building{width:22%;min-width:44px}.village-map:has([data-id="museum"]) .village-building strong{max-width:100%;white-space:normal;line-height:1.05}
+
+/* 3.9.1: ubicación actual y retorno al edificio, sin añadir paneles. */
+.village-building[aria-current="location"] strong{font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.village-title h1[tabindex="-1"]:focus{outline:none}
