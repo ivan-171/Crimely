@@ -405,3 +405,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Cinco nuevos escenarios originales de Blender (estación de día y noche, café, vivero y relojería) con los personajes reales del pueblo; se ilumina el interlocutor activo.
 - Los recuerdos muestran la fecha de la conversación y conservan la decisión original. Se puede cerrar con Escape y volver al botón de origen.
 - 65 suites, 126 instantáneas y 273 intervenciones verificadas. Chrome 320/393/1280, mañana, tarde y noche con reloj de pruebas aislado: conversación, elección, recuerdo y saldo intacto. No iPhone físico.
+
+### 3.7.9 — Las medallas del pueblo
+- Tres medallas originales de lacre y latón, con ocho estados del expositor de madera del despacho. Cada premio ocupa siempre su posición, aunque completes los encargos en otro orden.
+- El tablón, el premio y el archivador muestran las medallas ganadas, sin sumar monedas ni cambiar el guardado. Se corrigió el recorte de las medallas en pantallas estrechas.
+- 66 suites; los ocho estados comprobados y una partida real de Chrome en 320/393/1280: semillas, reloj, correo, error sin coste y premios 115→130→145; reapertura y recarga sin segundo pago. No iPhone físico.
