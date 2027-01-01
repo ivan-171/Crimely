@@ -18,7 +18,7 @@ for(const mode of ['quick','standard','long'])for(const wrong of [0,1,3]){
 const extras=defaultSave();for(const e of ERRANDS){for(const cl of e.clues)hearErrand(extras,e.id,cl.name);for(const opt of e.solution)chooseErrand(extras,e.id,opt);const before=extras.coins;assert.equal(completeErrand(extras,e.id),'success');assert.equal(extras.coins,before+e.reward);assert.notEqual(completeErrand(extras,e.id),'success');assert.equal(extras.coins,before+e.reward);}assert.equal(extras.coins,100+ERRANDS.reduce((s,e)=>s+e.reward,0));
 const a=defaultSave(),initial=careerGoals(a);assert.equal(initial.decor.missing,20);assert.equal(initial.segment.max,1);
 a.solved=1;a.coins=155;const after=careerGoals(a);assert.equal(after.decor.id,'plant');assert.equal(after.decor.missing,0);assert.equal(after.segment.max,9);assert.equal(after.segment.value,0);
-for(const campaign of ['festival','rail','museum'])for(const ep of storyCatalog(campaign)){const c=generateStoryCase(ep.id);const ac={caseData:c,solved:true,reward:c.baseReward,finishedAt:Date.now()};assert(completeStory(a,ac));assert(!completeStory(a,ac));}
+for(const campaign of ['festival','rail','museum','evening'])for(const ep of storyCatalog(campaign)){const c=generateStoryCase(ep.id);const ac={caseData:c,solved:true,reward:c.baseReward,finishedAt:Date.now()};assert(completeStory(a,ac));assert(!completeStory(a,ac));}
 assert(careerGoals(a).stories.every(s=>s.done===s.total&&!s.next));assert.deepEqual(careerGoals(normalizeSave(a)),careerGoals(a));
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({decorTotal:total,scenarios,initial},null,2));
-console.log('PASS career goals: 900 simulated cases, 9 styles, expense conservation, segment boundaries, next decor, 8 story chapters, replay protection, save migration.');
+console.log('PASS career goals: 900 simulated cases, 9 styles, expense conservation, segment boundaries, next decor, 11 story chapters, replay protection, save migration.');

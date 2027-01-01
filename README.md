@@ -450,3 +450,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.3 — Las luces de Bramblewick
 - Los ocho edificios tienen dos nuevas variantes nocturnas originales de Blender: ocupada e iluminada, o tranquila con ventanas apagadas. Se elige según las rutinas reales de los vecinos o la ubicación del detective, sin cambiar sus horarios, el mapa o la economía.
+
+### 3.9.4 — Una noche de bienvenida
+- Cuarta temporada independiente con tres expedientes escritos y conectados: El farol de bienvenida, La lista que no llegó y El cartel del punto de encuentro. Nora coordina la historia, Jasper, Arlo y Mabel participan. 11 capítulos en total, progreso de historias y Gaceta actualizado. Dos nuevas escenas originales Blender muestran preparación y bienvenida completada.

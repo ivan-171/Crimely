@@ -15,8 +15,8 @@ for(const [i,e] of mex.entries()){
  const identity=c.clues.filter(x=>!x.theoryType).map(x=>x.matchedIds);assert.deepEqual(identity.map(x=>x.length),[3,3,3]);for(let a=0;a<3;a++)for(let b=a+1;b<3;b++)assert.equal(identity[a].filter(x=>identity[b].includes(x)).length,2);
  assert.deepEqual(identity[0].filter(x=>identity[1].includes(x)&&identity[2].includes(x)),[c.culpritId]);assert(storyUnlocked(s,e.id));
  const ac={caseData:c,solved:true,revealed:c.clues.map(x=>x.id),interviewed:[],marks:{},reward:110,finishedAt:i+105};assert(completeStory(s,ac));assert(!completeStory(s,ac));s=normalizeSave(s);assert.equal(Object.keys(s.storySolved).length,6+i);assert.equal(s.coins,321);assert.equal(s.reputation,123);
- assert.equal(agendaFocus(s,today,daily).kind,i<2?'story':'walk');
+ assert.equal(agendaFocus(s,today,daily).kind,'story');if(i===2)assert.equal(agendaFocus(s,today,daily).route,'evening');
 }
-assert.equal(careerGoals(s).stories.length,3);assert(careerGoals(s).stories.every(x=>x.done===x.total));
+assert.equal(careerGoals(s).stories.length,4);assert(careerGoals(s).stories.filter(x=>x.campaign!=='evening').every(x=>x.done===x.total));assert.equal(careerGoals(s).stories.find(x=>x.campaign==='evening').done,0);
 const g=readFileSync('game.js','utf8');const art=JSON.parse(g.match(/const MUSEUM_ART_386=(.*?);\n/)[1]);assert.notEqual(art.preparation,art.exhibition);for(const x of Object.values(art))assert.equal(Buffer.from(x.split(',')[1],'base64').subarray(8,12).toString(),'WEBP');
 assert(g.includes("data-route=\"museum\""));assert(g.includes("route==='museum')renderMuseum()"));console.log('PASS 3 authored museum cases, 5 prior exact, 500 procedural exact, migration, sequential locks, fair identity, replay and two original art states');

@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.9.3';
+export const GAME_VERSION = '3.9.4';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -515,13 +515,85 @@ const MUSEUM_EPISODES=[
  }
 ];
 
-const ALL_STORY_EPISODES=[...STORY_EPISODES,...RAIL_EPISODES,...MUSEUM_EPISODES];
-const storyEpisodes=campaign=>campaign==='rail'?RAIL_EPISODES:campaign==='museum'?MUSEUM_EPISODES:STORY_EPISODES;
+const EVENING_EPISODES=[
+ {id:'evening-lantern',campaign:'evening',number:1,briefingPerson:'Nora Vale',title:'El farol de bienvenida',scene:'Estación',object:'el farol de bienvenida',kind:'Desaparición',
+ intro:'Nora prepara una bienvenida para quienes llegan a Bramblewick al anochecer. Falta el farol que los esperaba junto al andén.',
+ stakes:'Los vecinos quieren que quienes lleguen encuentren un lugar donde orientarse y descansar.',
+ briefing:'Nora: «El viejo farol estaba aquí hace media hora. Quiero recuperarlo antes de que llegue la primera visita.»',
+ ending:'Jasper había notado que el cristal vibraba con el viento. Guardó el farol en la caja forrada del taller para revisar el cierre. Tras devolverlo, acuerdan comprobarlo juntos cada tarde. El siguiente paso es confirmar la lista de huéspedes con Arlo.',
+ crimeTime:'18:20',times:['17:40','18:00','18:20','18:45'],culprit:'jasper',
+ method:'guardarlo en una caja forrada',motive:'evitar que el cristal se dañara',
+ methodOptions:['llevarlo a una vitrina','guardarlo en una caja forrada','cambiarlo por una vela','dejarlo en un banco'],
+ motiveOptions:['hacer sitio para un regalo','evitar que el cristal se dañara','reservarlo para una fiesta privada','ocultar un recuerdo'],
+ people:[
+ ['jasper','Jasper Rooke','caja de herramientas','pase del andén','polvo de latón',2,'revisa objetos delicados',['Taller del Relojero','Plaza del Reloj','Estación','Taller del Relojero'],'Había viento junto al andén. Hice una revisión de las piezas antes de volver al taller.'],
+ ['nora','Nora Vale','libreta de visitas','pase del andén','tinta azul',1,'recibe a los viajeros',['Estación','Estación','Estación','Archivo Municipal'],'Anoté las llegadas previstas y comprobé el banco. Después fui a buscar las fichas.'],
+ ['elara','Elara Wick','carpeta de fichas','llave de archivo','polvo de latón',1,'clasifica recuerdos del pueblo',['Archivo Municipal','Museo Local','Estación','Archivo Municipal'],'Estaba recogiendo una ficha antigua del andén para el archivo.'],
+ ['arlo','Arlo Tern','bolsa de correspondencia','pase del andén','polvo de latón',1,'reparte correspondencia de llegada',['Estación','Estación','Oficina de correos','Plaza del Reloj'],'Dejé los sobres y regresé a correos antes de las seis y veinte.'],
+ ['mabel','Mabel Kettle','cesta de bollos','llave del café','harina fina',1,'prepara la merienda',['Café Bellota','Panadería','Café Bellota','Café Bellota'],'El horno estaba lleno. No salí del café hasta que estuvieron listos los bollos.']
+ ],
+ evidence:[
+ ['scene','Libro del andén','El farol se retiró a las **18:20** en **Estación**. Tres vecinos estaban allí al mismo tiempo.','Libro del andén','route','Estación'],
+ ['access','Soporte del farol','La puerta que da acceso al soporte se abrió con un **pase del andén**; no se usó la llave del archivo.','Registro del soporte','access','pase del andén'],
+ ['trace','Polvo de latón','En la base hay **polvo de latón**, compatible con el trabajo de tres vecinos.','Inspección de la base','trace','polvo de latón'],
+ ['theory-method','Salida de material','La hoja de retirada indica una **caja forrada** del tamaño exacto del farol. No se retiraron velas ni soportes de vitrina.','Hoja de material','method'],
+ ['theory-motive','Nota de revisión','Una nota junto al soporte dice: **«El cristal vibra con el viento; protégelo hasta que el cierre esté firme.»**','Nota de revisión','motive']
+ ],explanation:'Presencia: Jasper, Nora y Elara. Pase: Jasper, Nora y Arlo. Polvo: Jasper, Elara y Arlo. Solo Jasper coincide con las tres pruebas. La hoja y la nota explican cómo y por qué.'},
+ {id:'evening-list',campaign:'evening',number:2,briefingPerson:'Nora Vale',title:'La lista que no llegó',scene:'Oficina de correos',object:'la lista de huéspedes',kind:'Envío extraviado',
+ intro:'El farol ya está a salvo. La lista que debía indicar quién espera cada visita no ha llegado a la estación, aunque salió del archivo.',
+ stakes:'Sin la lista, dos personas podrían esperar a sus familiares en lugares distintos.',
+ briefing:'Nora: «En correos recibieron la lista. El sobre grande aún está aquí, pero dentro no está el documento. Necesito recuperarlo antes de la merienda.»',
+ ending:'Arlo había encontrado dos fichas con nombres parecidos. Llevó la lista a la mesa de cotejo para comprobar cada reserva y dejó la copia grande en el casillero. La lista vuelve a la estación con ambos nombres confirmados. Solo falta el cartel del punto de encuentro.',
+ crimeTime:'18:55',times:['18:15','18:35','18:55','19:15'],culprit:'arlo',
+ method:'trasladar la lista a la mesa de cotejo',motive:'comprobar dos reservas con nombres parecidos',
+ methodOptions:['dejarla sobre el andén','trasladar la lista a la mesa de cotejo','guardarla en una caja de herramientas','enviarla de nuevo al archivo'],
+ motiveOptions:['guardar una copia como recuerdo','comprobar dos reservas con nombres parecidos','aplazar la merienda','reservar un asiento extra'],
+ people:[
+ ['arlo','Arlo Tern','carpeta de reparto','pase de registro','tinta verde',2,'comprueba direcciones y reservas',['Estación','Oficina de correos','Oficina de correos','Plaza del Reloj'],'Había varias entregas por revisar. Estuve en la mesa central de correos y luego salí de reparto.'],
+ ['mabel','Mabel Kettle','libreta de encargos','pase de registro','harina fina',1,'cuenta las meriendas de bienvenida',['Café Bellota','Café Bellota','Oficina de correos','Café Bellota'],'Fui a confirmar cuántas tazas necesitábamos. Me fui en cuanto anoté el número.'],
+ ['nora','Nora Vale','libreta de visitas','pase del andén','tinta verde',2,'organiza las llegadas',['Estación','Estación','Oficina de correos','Estación'],'Pregunté si había llegado la lista y volví al andén.'],
+ ['tobias','Tobias Reed','carpeta de conservación','pase de registro','tinta verde',1,'prepara fichas de identificación',['Biblioteca','Oficina de correos','Archivo Municipal','Biblioteca'],'Dejé las fichas antes de las siete y fui al archivo.'],
+ ['briar','Briar Huxley','cesta de camelias','llave del vivero','polen de lavanda',1,'decora el punto de encuentro',['Jardín de Invierno','Vivero','Café Bellota','Vivero'],'Estaba junto a las macetas y no entré en correos.']
+ ],
+ evidence:[
+ ['scene','Registro de reparto','La lista se separó del sobre a las **18:55** en la **Oficina de correos**. Tres personas entraron entonces.','Registro de reparto','route','Oficina de correos'],
+ ['access','Casillero grande','El casillero de documentación se abrió con un **pase de registro**. No sirve el pase del andén.','Registro del casillero','access','pase de registro'],
+ ['trace','Mancha de tinta','En la pestaña del sobre quedó **tinta verde**. Tres vecinos usaron esa tinta durante la preparación.','Inspección del sobre','trace','tinta verde'],
+ ['theory-method','Hoja de traslado','La hoja de traslado indica **mesa de cotejo**. La lista no se marcó como correo saliente ni como archivo.','Hoja de traslado','method'],
+ ['theory-motive','Dos fichas idénticas','La anotación al margen dice: **«Dos nombres casi iguales; confirmar sus dos reservas antes de repartir.»**','Nota de cotejo','motive']
+ ],explanation:'Presencia: Arlo, Mabel y Nora. Pase: Arlo, Mabel y Tobias. Tinta: Arlo, Nora y Tobias. Solo Arlo cumple las tres. La hoja de traslado y la anotación explican el propósito.'},
+ {id:'evening-board',campaign:'evening',number:3,briefingPerson:'Nora Vale',title:'El cartel del punto de encuentro',scene:'Café Bellota',object:'el cartel de bienvenida',kind:'Intercambio',
+ intro:'El farol guía a los visitantes y la lista está completa. Pero el cartel de bienvenida del café ha sido sustituido por una señal pequeña sin texto.',
+ stakes:'El último paso es que todos puedan reconocer el lugar de encuentro sin bloquear la entrada del café.',
+ briefing:'Nora: «El cartel grande estaba en el banco. Ahora queda una señal sin nombre. Averigüemos adónde fue antes de que lleguen las visitas.»',
+ ending:'Mabel había trasladado el cartel al caballete de la entrada para dejar el banco libre para las maletas. El cartel sigue intacto. Los vecinos lo colocan donde se ve mejor y encienden los faroles de bienvenida. Ya pueden recibir juntos a los viajeros.',
+ crimeTime:'19:30',times:['18:50','19:15','19:30','19:50'],culprit:'mabel',
+ method:'trasladar el cartel al caballete de entrada',motive:'dejar el banco libre para las maletas',
+ methodOptions:['cambiarlo por una reproducción','trasladar el cartel al caballete de entrada','guardarlo en el casillero de correos','colgarlo de un farol'],
+ motiveOptions:['presentar otro negocio','dejar el banco libre para las maletas','impedir que lleguen visitas','reservarlo para el museo'],
+ people:[
+ ['mabel','Mabel Kettle','libreta de encargos','pase de preparación','tiza blanca',2,'organiza el café',['Café Bellota','Panadería','Café Bellota','Café Bellota'],'Preparé las tazas y despejé uno de los rincones de bienvenida.'],
+ ['briar','Briar Huxley','cesta de camelias','pase de preparación','polen de lavanda',1,'coloca flores en las mesas',['Vivero','Café Bellota','Café Bellota','Jardín de Invierno'],'Dejé las flores junto a la ventana. Después recogí la cesta.'],
+ ['jasper','Jasper Rooke','reloj de bolsillo','llave del taller','tiza blanca',1,'comprueba la hora de las visitas',['Taller del Relojero','Plaza del Reloj','Café Bellota','Estación'],'Fui al café a confirmar la hora con los vecinos.'],
+ ['arlo','Arlo Tern','bolsa de reparto','pase de preparación','tiza blanca',1,'entrega las señales impresas',['Oficina de correos','Café Bellota','Oficina de correos','Plaza del Reloj'],'Dejé el papel de señales y regresé a correos antes de las siete y media.'],
+ ['tobias','Tobias Reed','carpeta de conservación','llave de biblioteca','polvo de papel',1,'ayuda a guardar los materiales',['Biblioteca','Archivo Municipal','Museo Local','Biblioteca'],'Ordené las fichas cerca del museo. No pasé por el café.']
+ ],
+ evidence:[
+ ['scene','Libro del café','El cartel se retiró a las **19:30** en **Café Bellota**. Tres vecinos estaban allí.','Libro del café','route','Café Bellota'],
+ ['access','Armario de señales','El armario donde se guardaban los soportes se abrió con un **pase de preparación**.','Registro del armario','access','pase de preparación'],
+ ['trace','Tiza en la señal','Hay **tiza blanca** en el pequeño soporte que quedó en el banco. Tres vecinos habían escrito señales con esa tiza.','Inspección de soporte','trace','tiza blanca'],
+ ['theory-method','Ficha del soporte','La ficha de materiales anotó que el **caballete de entrada** recibió el cartel grande. No hubo reproducción ni embalaje.','Ficha de soporte','method'],
+ ['theory-motive','Nota de bienvenida','Un aviso junto al asiento dice: **«Dejad el banco libre para las maletas; el cartel se ve mejor de pie.»**','Nota de bienvenida','motive']
+ ],explanation:'Presencia: Mabel, Briar y Jasper. Pase: Mabel, Briar y Arlo. Tiza: Mabel, Jasper y Arlo. Solo Mabel corresponde a las tres. La ficha y el aviso aclaran cómo y por qué.'}
+];
+
+const ALL_STORY_EPISODES=[...STORY_EPISODES,...RAIL_EPISODES,...MUSEUM_EPISODES,...EVENING_EPISODES];
+const storyEpisodes=campaign=>campaign==='evening'?EVENING_EPISODES:campaign==='rail'?RAIL_EPISODES:campaign==='museum'?MUSEUM_EPISODES:STORY_EPISODES;
 export function railFinished(save){return !!save.storySolved?.railticket;}
 
 export function storyCatalog(campaign='festival'){return storyEpisodes(campaign).map(({id,number,title,scene,kind,intro})=>({id,number,title,scene,kind,intro}));}
 export function storyUnlocked(save,id){
-  const episodes=MUSEUM_EPISODES.some(x=>x.id===id)?MUSEUM_EPISODES:RAIL_EPISODES.some(x=>x.id===id)?RAIL_EPISODES:STORY_EPISODES;
+  const episodes=EVENING_EPISODES.some(x=>x.id===id)?EVENING_EPISODES:MUSEUM_EPISODES.some(x=>x.id===id)?MUSEUM_EPISODES:RAIL_EPISODES.some(x=>x.id===id)?RAIL_EPISODES:STORY_EPISODES;
   const index=episodes.findIndex(x=>x.id===id);
   return index===0||(index>0&&episodes.slice(0,index).every(x=>!!save.storySolved?.[x.id]));
 }
@@ -1064,7 +1136,7 @@ export function careerGoals(save){
  const coins=natural(save.coins),owned=new Set(save.ownedDecor||[]);
  const item=getDecorCatalog().filter(x=>!owned.has(x.id)).sort((a,b)=>a.price-b.price)[0]||null;
  const decor=item?{id:item.id,name:item.name,price:item.price,missing:Math.max(0,item.price-coins)}:null;
- const stories=['festival','rail','museum'].map(campaign=>{const chapters=storyCatalog(campaign),done=chapters.filter(x=>save.storySolved?.[x.id]).length;return {campaign,done,total:chapters.length,next:chapters.find(x=>!save.storySolved?.[x.id]&&storyUnlocked(save,x.id))||null};});
+ const stories=['festival','rail','museum','evening'].map(campaign=>{const chapters=storyCatalog(campaign),done=chapters.filter(x=>save.storySolved?.[x.id]).length;return {campaign,done,total:chapters.length,next:chapters.find(x=>!save.storySolved?.[x.id]&&storyUnlocked(save,x.id))||null};});
  return {next,last,segment:{value:next?solved-from:100,max:next?span:100,percent:next?100*(solved-from)/span:100},remaining:next?next.n-solved:0,level:lv.level,reputationNeeded:lv.nextFloor-natural(save.reputation),decor,stories};
 }
 
@@ -1076,7 +1148,7 @@ export function agendaFocus(save,today,daily){
  const stories=careerGoals(save).stories;
  const lastCampaign=active?.caseData?.storyId?(active.caseData.storyCampaign||'festival'):null;
  const next=stories.find(x=>x.campaign===lastCampaign&&x.next)||stories.find(x=>x.done>0&&x.next)||stories.find(x=>x.next);
- if(next)return {kind:'story',title:next.next.title,storyId:next.next.id,route:next.campaign==='rail'?'rail':next.campaign==='museum'?'museum':'story',detail:`Capítulo ${next.next.number}/${next.total}`};
+ if(next)return {kind:'story',title:next.next.title,storyId:next.next.id,route:next.campaign==='rail'?'rail':next.campaign==='museum'?'museum':next.campaign==='evening'?'evening':'story',detail:`Capítulo ${next.next.number}/${next.total}`};
  return {kind:'walk',title:'Un paseo por Bramblewick',route:'village',detail:'El caso de hoy ya está resuelto.'};
 }
 
@@ -1681,9 +1753,10 @@ export const COLLECTION_MEMORIES=[
  {id:'mosaic',title:'La imagen perdida',hint:'Recupera las cuatro placas del archivo.',kind:'mosaic',route:'mosaic'},
  {id:'festival',title:'La feria de invierno',hint:'Cierra los tres capítulos de la feria.',kind:'festival',route:'story'},
  {id:'rail',title:'El último tren',hint:'Cierra los dos capítulos de la estación.',kind:'rail',route:'rail'},
- {id:'museum',title:'El museo de las pequeñas historias',hint:'Abre la exposición del pueblo.',kind:'museum',route:'museum'}
+ {id:'museum',title:'El museo de las pequeñas historias',hint:'Abre la exposición del pueblo.',kind:'museum',route:'museum'},
+ {id:'evening',title:'Una noche de bienvenida',hint:'Prepara los tres recuerdos de bienvenida.',kind:'evening',route:'evening'}
 ];
-export function collectionMemories(save){return COLLECTION_MEMORIES.map(m=>({...m,done:m.kind==='errand'?errandState(save,m.id).done:m.kind==='carillon'?normalizeCarillon(save.carillon).solved:m.kind==='mosaic'?normalizeMosaic(save.mosaic).solved:m.kind==='festival'?festivalUnlocked(save):m.kind==='museum'?storyCatalog('museum').every(c=>!!save.storySolved?.[c.id]):railFinished(save)}));}
+export function collectionMemories(save){return COLLECTION_MEMORIES.map(m=>({...m,done:m.kind==='errand'?errandState(save,m.id).done:m.kind==='carillon'?normalizeCarillon(save.carillon).solved:m.kind==='mosaic'?normalizeMosaic(save.mosaic).solved:m.kind==='festival'?festivalUnlocked(save):m.kind==='museum'?storyCatalog('museum').every(c=>!!save.storySolved?.[c.id]):m.kind==='evening'?storyCatalog('evening').every(c=>!!save.storySolved?.[c.id]):railFinished(save)}));}
 export function paperResidentReaction(save,r,date){
  if(!r.fixed||!validPaperDate(date))return '';
  const o=save.newspaper?.[date]?.solved===true?generateNewspaper(date).theme.id:'',q=save.paperSequences?.[date]?.solved===true?generateSequence(date).theme.id:'';
