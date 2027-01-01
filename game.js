@@ -1,5 +1,5 @@
 import {
-  agendaFocus, GAME_VERSION, SAVE_KEY, generateCase, verifyCase, dailySeed, endlessSeed,
+  boardOverview, agendaFocus, GAME_VERSION, SAVE_KEY, generateCase, verifyCase, dailySeed, endlessSeed,
   defaultSave, normalizeSave, dateKeyLocal, rewardForResult, levelFromReputation,
   getDecorCatalog, checkAchievements, achievementDefinitions, dailyArchiveKeys, residentRoster, recordResidentCase, meetResident, dailyVisitor, residentLine, residentKey, normalizeBoard, setBoardLink, setBoardNote, emptyBoard, storyCatalog, storyUnlocked, generateStoryCase, completeStory, railFinished, festivalUnlocked, festivalCardForDay, claimFestivalCard, FESTIVAL_CARDS, dayPhase, ERRANDS, errandState, hearErrand, chooseErrand, resetErrandDraft, completeErrand, villageState, VILLAGE_PLACES, normalizeComparison, comparisonView, selectComparisonPerson, selectComparisonClue, VILLAGE_DISCOVERIES, normalizeDiscoveries, discoveryList, collectDiscovery, contextualResidentLine, CARILLON_SYMBOLS, CARILLON_CLUES, normalizeCarillon, startCarillon, readCarillonClue, rotateCarillon, resetCarillon, solveCarillon, MOSAIC_TARGETS, MOSAIC_OBJECTS, normalizeMosaic, beginMosaic, findMosaic, swapMosaic, solveMosaic, observationFields, normalizeObservations, observeField, observationReady, normalizeRouteBoard, routeBoardView, routeBoardPerson, routeBoardTime, toggleRoutePin, routePinNote, generateNewspaper, newspaperState, validPaperDate, readPaperClue, choosePaperCard, excludePaperCard, solveNewspaper, generateSequence, sequenceState, readSequenceClue, swapSequence, resetSequence, solveSequence, collectionSummary, collectionMonth, collectionMemories, officeWelcomeStep, officeWelcomeHear, officeWelcomeChoose, officeWelcomeFinish, VILLAGE_FOOT, villageWalkPath, villageScene, recordVillageScene, villageSceneMemories, investigationDesk, resolutionDraftState, pickResolution, evaluateResolution, interviewPresentation, caseNarrativeBrief, caseNarrativeResolution, reportPurpose, deductionNotebook, closureReview, CAREER_STAGES, careerGoals
 } from './engine.js';
@@ -572,16 +572,20 @@ function inspectClue(id){
 }
 let boardPerson='';
 const stanceLabels={fits:'Encaja',conflicts:'Contradice',unsure:'Por comprobar'};
+function personalBoardIndicators(counts={fits:0,conflicts:0,unsure:0}){
+ return `<span class="own-stances" aria-label="${counts.fits} encaja, ${counts.conflicts} contradice, ${counts.unsure} por comprobar"><i class="own-fits">✓${counts.fits}</i><i class="own-conflicts">×${counts.conflicts}</i><i class="own-unsure">?${counts.unsure}</i></span>`;
+}
 function renderBoard(ac){
-  const c=ac.caseData,b=normalizeBoard(ac);
+  const c=ac.caseData,b=normalizeBoard(ac),overview=boardOverview(ac);
   const person=c.suspects.find(s=>s.id===boardPerson)||c.suspects[0];if(!person)return '';
   boardPerson=person.id;
   const clues=c.clues.filter(cl=>ac.revealed.includes(cl.id));
-  const links=b.links.filter(l=>l.person===person.id);
+  const links=b.links.filter(l=>l.person===person.id),own=overview.people.find(p=>p.id===person.id);
   const note=b.notes.find(n=>n.person===person.id)?.text||'';
-  return `<section class="detective-board"><div class="board-title"><div class="eyebrow">TABLERO DEL DETECTIVE</div><h3>Une las piezas</h3><p>Elige una persona y marca cómo encaja cada prueba. Los hilos son tu hipótesis, no una corrección automática.</p></div><div class="board-people" aria-label="Personas del expediente">${c.suspects.map(s=>`<button data-action="board-person" data-id="${esc(s.id)}" aria-pressed="${s.id===person.id}" class="${s.id===person.id?'active':''}"><span>${portrait(s)}</span><strong>${esc(s.name.split(' ')[0])}</strong><small>${b.links.filter(l=>l.person===s.id).length} hilos</small></button>`).join('')}</div><div class="board-subject"><div class="board-subject-photo">${portrait(person)}</div><div><h3>${esc(person.name)}</h3><small>${esc(person.role)} · ${esc(markLabel(ac.marks[person.id]||''))}</small><div class="board-facts"><span>Objeto: ${esc(person.item)}</span><span>Acceso: ${esc(person.access)}</span><span>Rastro: ${esc(person.trace)}</span>${ac.interviewed.includes(person.id)?`<span>Interés: ${motiveLabel(person.motiveStrength)}</span>`:''}</div></div></div>
-  <div class="thread-anchor"><span>${links.length} enlaces propios</span></div>
-  <div class="board-evidence">${clues.length?clues.map(cl=>{const i=c.clues.indexOf(cl),link=links.find(l=>l.clue===cl.id),stance=link?.stance||'';return `<article class="board-slip ${stance?'linked '+stance:''}"><span class="board-pin" aria-hidden="true"></span><div class="board-slip-head"><div class="board-slip-art">${clueIllustration(cl)}</div><div><small>PRUEBA ${i+1}</small><h4>${esc(cl.label)}</h4><p>${fmt(cl.text)}</p></div></div><div class="stance-row" aria-label="Tu opinión sobre esta prueba">${Object.entries(stanceLabels).map(([value,label])=>`<button class="stance-button ${value} ${stance===value?'selected':''}" data-action="board-link" data-id="${esc(cl.id)}" data-person="${esc(person.id)}" data-stance="${stance===value?'':value}" aria-pressed="${stance===value}" ${ac.solved?'disabled':''}>${label}</button>`).join('')}</div></article>`;}).join(''):'<div class="board-empty"><h4>Aún no hay pruebas en tu tablero</h4><p>Examina una prueba para poder conectar sus hechos con una persona.</p><button class="btn" data-case-tab="evidence">Abrir la mesa de pruebas</button></div>'}</div>
+  return `<section class="detective-board"><div class="board-title"><div class="eyebrow">TABLERO DEL DETECTIVE</div><h3>Une las piezas</h3><p>Elige una persona y marca cómo encaja cada prueba. Los hilos son tu hipótesis, no una corrección automática.</p></div><div class="board-people" aria-label="Personas del expediente">${c.suspects.map(s=>`<button data-action="board-person" data-id="${esc(s.id)}" aria-pressed="${s.id===person.id}" class="${s.id===person.id?'active':''}"><span>${portrait(s)}</span><strong>${esc(s.name.split(' ')[0])}</strong><small>${personalBoardIndicators(overview.people.find(p=>p.id===s.id)?.counts)}</small></button>`).join('')}</div><div class="board-subject"><div class="board-subject-photo">${portrait(person)}</div><div><h3>${esc(person.name)}</h3><small>${esc(person.role)} · ${esc(markLabel(ac.marks[person.id]||''))}</small><div class="board-facts"><span>Objeto: ${esc(person.item)}</span><span>Acceso: ${esc(person.access)}</span><span>Rastro: ${esc(person.trace)}</span>${ac.interviewed.includes(person.id)?`<span>Interés: ${motiveLabel(person.motiveStrength)}</span>`:''}</div></div></div>
+  <div class="thread-anchor"><span>${links.length} ${links.length===1?"conexión propia":"conexiones propias"}</span></div>
+  ${overview.reports.length?`<div class="board-overview-361" aria-label="Tus conexiones con ${esc(person.name)}"><div class="board-overview-head"><strong>Mis hilos</strong><small>Elige una prueba para revisar tu hipótesis.</small></div><div class="board-thread-grid">${overview.reports.map(r=>{const state=own?.stances[r.id]||'',label=state?stanceLabels[state]:'Sin marcar';return `<button class="thread-node ${state||'unmarked'}" data-action="board-jump" data-id="${esc(r.id)}" aria-label="Prueba ${r.number}: ${esc(r.label)} · ${label}"><span class="thread-pin" aria-hidden="true"></span><strong>${r.number}</strong><span class="thread-symbol" aria-hidden="true">${({fits:'✓',conflicts:'×',unsure:'?',unmarked:'·'})[state||'unmarked']}</span></button>`}).join('')}</div><div class="board-key-361"><span>✓ Encaja</span><span>× Contradice</span><span>? Duda</span><span>· Sin marcar</span></div></div>`:''}
+  <div class="board-evidence">${clues.length?clues.map(cl=>{const i=c.clues.indexOf(cl),link=links.find(l=>l.clue===cl.id),stance=link?.stance||'';return `<article class="board-slip ${stance?'linked '+stance:''}" data-board-clue="${esc(cl.id)}" tabindex="-1"><span class="board-pin" aria-hidden="true"></span><div class="board-slip-head"><div class="board-slip-art">${clueIllustration(cl)}</div><div><small>PRUEBA ${i+1}</small><h4>${esc(cl.label)}</h4><p>${fmt(cl.text)}</p></div></div><div class="stance-row" aria-label="Tu opinión sobre esta prueba">${Object.entries(stanceLabels).map(([value,label])=>`<button class="stance-button ${value} ${stance===value?'selected':''}" data-action="board-link" data-id="${esc(cl.id)}" data-person="${esc(person.id)}" data-stance="${stance===value?'':value}" aria-pressed="${stance===value}" ${ac.solved?'disabled':''}>${label}</button>`).join('')}</div></article>`;}).join(''):'<div class="board-empty"><h4>Aún no hay pruebas en tu tablero</h4><p>Examina una prueba para poder conectar sus hechos con una persona.</p><button class="btn" data-case-tab="evidence">Abrir la mesa de pruebas</button></div>'}</div>
   <div class="board-notepad"><label for="board-note">Mis notas sobre ${esc(person.name.split(' ')[0])}</label><textarea id="board-note" data-person="${esc(person.id)}" maxlength="600" rows="4" placeholder="¿Qué encaja? ¿Qué no? Escribe tu hipótesis…" ${ac.solved?'readonly':''}>${esc(note)}</textarea><small>Se guarda automáticamente. No afecta a la puntuación.</small></div><button class="btn secondary" data-action="cycle-mark" data-id="${esc(person.id)}">Cambiar clasificación · ${esc(markLabel(ac.marks[person.id]||''))}</button></section>`;
 }
 function refreshBoard(){const panel=$('#case-panel');if(panel&&activeCase())panel.innerHTML=renderCasePanel(activeCase());else renderCase();}
@@ -936,8 +940,9 @@ document.addEventListener('click',e=>{
   else if(a==='compare-open'){if(selectComparisonClue(activeCase(),btn.dataset.id)){closeModal();caseTab='compare';persist();renderCase();}}
   else if(a==='compare-clue'){if(selectComparisonClue(activeCase(),btn.dataset.id||null)){persist();refreshBoard();}}
   else if(a==='board-open'){closeModal();caseTab='notes';renderCase();}
-  else if(a==='board-person'){const ac=activeCase();if(ac?.caseData.suspects.some(s=>s.id===btn.dataset.id)){boardPerson=btn.dataset.id;refreshBoard();}}
-  else if(a==='board-link'){if(setBoardLink(activeCase(),btn.dataset.person,btn.dataset.id,btn.dataset.stance)){effect('note');persist();refreshBoard();}}
+  else if(a==='board-jump'){const card=$$('.board-slip').find(x=>x.dataset.boardClue===btn.dataset.id);if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:'instant'});}}
+  else if(a==='board-person'){const ac=activeCase();if(ac?.caseData.suspects.some(s=>s.id===btn.dataset.id)){boardPerson=btn.dataset.id;refreshBoard();$$('[data-action=board-person]').find(x=>x.dataset.id===boardPerson)?.focus({preventScroll:true});}}
+  else if(a==='board-link'){const clue=btn.dataset.id,person=btn.dataset.person,kind=['fits','conflicts','unsure'].find(k=>btn.classList.contains(k));if(setBoardLink(activeCase(),person,clue,btn.dataset.stance)){effect('note');persist();refreshBoard();$$('[data-action=board-link]').find(x=>x.dataset.id===clue&&x.dataset.person===person&&x.classList.contains(kind))?.focus({preventScroll:true});}}
   else if(a==='interview')interview(btn.dataset.id);
   else if(a==='cycle-mark')cycleMark(btn.dataset.id);
   else if(a==='open-resolution')openResolution();
@@ -992,6 +997,7 @@ document.addEventListener('keydown',e=>{
     else if(!e.shiftKey&&(active===last||!fields.includes(active))){e.preventDefault();first.focus();}
   }
 });
+
 
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
@@ -1109,4 +1115,3 @@ function stationInterior(stage){
 }
 
 render();
-

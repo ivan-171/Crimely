@@ -326,3 +326,6 @@ Panorama original de las calles, de día y de noche, y mercado de invierno const
 
 ### 3.6.0
 Mesa de detective modelada en Blender, informes, reloj exacto y fichas táctiles; contexto completo desplegable y cinco pestañas visibles sin desplazamiento horizontal en móvil. Primeros controles 174px antes (en 320, de y552–652 a y378–478). Capítulo directo desde agenda, sin paso de menú adicional. 47 suites, 120 mesas de casos sin filtración de solución, prueba real del diario completo +85 y capítulo siguiente con 1/5 tras recargar 393/1280.
+
+### 3.6.1 — Hilos personales
+El tablero muestra únicamente tus conexiones con pruebas examinadas, un resumen por sospechoso y acceso directo a cada ficha. Cambia o retira cualquier marca; se conserva el foco, las notas y el contraste de selección (6.54:1 o superior en la prueba). No se calcula un sospechoso ni se revelan pruebas. 48 suites; 360 tableros, 6480 conexiones, Chrome 320/393/1280, expediente diario 7/7 y largo 9/9, saldo tras resolución y recarga intacto.

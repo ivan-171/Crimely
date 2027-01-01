@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.6.0';
+export const GAME_VERSION = '3.6.1';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -286,6 +286,18 @@ export function normalizeBoard(ac,raw=ac?.board){
     noted.add(n.person);out.notes.push({person:n.person,text:n.text.slice(0,600)});
   }
   return out;
+}
+// A read-only view of the player's own deductions. Deliberately excludes matches, solution and unrevealed clues.
+export function boardOverview(ac){
+ const board=normalizeBoard(ac),c=ac?.caseData;
+ if(!c)return {people:[],reports:[]};
+ const seen=new Set(ac.revealed||[]),reports=c.clues.filter(x=>seen.has(x.id)).map(x=>({id:x.id,number:c.clues.indexOf(x)+1,label:x.label}));
+ const people=c.suspects.map(p=>{
+  const links=board.links.filter(l=>l.person===p.id&&seen.has(l.clue)),counts={fits:0,conflicts:0,unsure:0};
+  for(const l of links)counts[l.stance]++;
+  return {id:p.id,counts,stances:Object.fromEntries(links.map(l=>[l.clue,l.stance]))};
+ });
+ return {people,reports};
 }
 export function setBoardLink(ac,person,clue,stance){
   if(!ac||ac.solved||!ac.caseData?.suspects.some(s=>s.id===person)||!ac.revealed?.includes(clue)||!ac.caseData.clues.some(c=>c.id===clue))return false;
