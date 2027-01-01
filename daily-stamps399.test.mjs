@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {DAILY_STAMPS_399,dailyMilestone399,dailyArchiveKeys,defaultSave} from './engine.js';
+let n=0;const keys=dailyArchiveKeys(120,new Date(2027,0,1));
+for(let count=0;count<=120;count++){let s=defaultSave();for(let i=0;i<count;i++)s.dailySolved[keys[i]]={reward:85,solvedAt:1700000000000};const before=JSON.stringify(s),q=dailyMilestone399(s);assert.equal(q.total,count);assert.equal(q.current?.n,DAILY_STAMPS_399.filter(x=>x.n<=count).at(-1)?.n);assert.equal(q.next?.n,DAILY_STAMPS_399.find(x=>x.n>count)?.n);assert.equal(q.progress<=1,true);assert.equal(q.stamps.filter(x=>x.earned).length,DAILY_STAMPS_399.filter(x=>x.n<=count).length);assert.equal(q.remaining,q.next?q.next.n-count:0);assert.equal(JSON.stringify(s),before);n++;}
+const s=defaultSave();s.dailySolved={'2021-01-01':{reward:85},'2027-01-01':{reward:85},garbage:{reward:85}};assert.equal(dailyMilestone399(s).total,2);
+const g=readFileSync('game.js','utf8'),art=JSON.parse(g.match(/const DAILY_STAMP_ART_399=(\{[^\n]*\});/)[1]);assert.equal(Object.keys(art).length,6);assert.equal(new Set(Object.values(art)).size,6);
+assert(g.includes('dailyProgress399()'));assert(g.includes('dailyStampCollection399()'));assert(g.includes('Sello conseguido'));assert(g.includes('sin rachas ni fecha límite'));
+console.log('PASS '+n+' lifetime thresholds, nonconsecutive dates preserved, no save mutation, six original stamp assets');
