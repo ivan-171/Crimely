@@ -792,3 +792,27 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
  .carillon-complete .carillon-dial strong{font-size:12px}
  .carillon-complete .carillon-success{padding:9px}
 }
+/* A shelf of individual crafted objects, not a generic grid of cards. */
+.mosaic-cabinet{background:#e8d8ba;border:6px solid #6f4a32;border-radius:2px;box-shadow:0 6px 12px #50351e4a;padding:3px;gap:0}
+.mosaic-object{background:linear-gradient(0deg,#c7a978 0,#e6d5b9 22%,#ecdac0 82%,#ddc6a5 100%);border-bottom:5px solid #93683e;padding:3px 4px;box-shadow:inset 0 -2px 2px #33201522}
+.mosaic-object svg{filter:drop-shadow(0 2px 1px #694d353a);transform:none}
+.mosaic-targets{background:#f4ead8;border-color:#ad9475;padding:4px;gap:3px}
+.mosaic-targets div{border:0;padding:4px 2px}
+.mosaic-targets svg{opacity:1}
+.mosaic-targets .found{background:#dce4cb;border:0}
+.mosaic-piece.selected{outline-color:#ab7227}
+.mosaic-preview,.mosaic-puzzle{border:6px solid #79583e;background:#b79362;padding:3px}
+@media(max-width:420px){
+ .mosaic-header.mosaic-begun{padding:7px 9px;margin:6px 0}
+ .mosaic-header.mosaic-begun h1{font-size:23px;margin:2px 0}
+ .mosaic-header.mosaic-begun p{font-size:12px;line-height:1.2}
+ .mosaic-instructions h2{font-size:19px;margin:4px 0}
+ .mosaic-instructions p{font-size:12px;line-height:1.3;margin:3px 0}
+ .mosaic-targets{margin:5px 0;gap:2px}
+ .mosaic-targets svg{width:37px;height:37px}
+ .mosaic-cabinet{margin:6px 0}
+ .mosaic-object{min-height:60px;aspect-ratio:1/1}
+ .mosaic-puzzle{margin:6px 0}
+}
+.mosaic-piece:focus-visible,.mosaic-object:focus-visible{outline:2px solid #263d52;outline-offset:-2px;z-index:2}
+@media(max-width:420px){.mosaic-header{padding:7px 9px;margin:6px 0}.mosaic-header h1{font-size:23px;margin:2px 0}.mosaic-header p{font-size:12px;line-height:1.28;margin:3px 0}.mosaic-preview{margin:6px 0}.mosaic-header~.carillon-success{padding:9px}}

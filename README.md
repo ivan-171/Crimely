@@ -380,3 +380,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Carillón de madera y metal modelado en Blender, dos estados (antiguo y restaurado) y disco de latón frontal. El dial mantiene los cuatro símbolos y su orden real; el arte no revela la solución.
 - Ocho mandos de 44×44 px visibles en móvil estrecho, respuesta inmediata sin perder foco al girar, objetivo del próximo indicio y comprobación cuando ya están los tres. A 320 px la acción principal comienza en y450, antes y1027 en 3.7.2. Tras completar se muestran las cuatro placas y el premio, sin controles deshabilitados innecesarios.
 - 60 suites, 1.024 presentaciones de los 256 estados de los discos, 3 indicios y recompensa única. Chrome 320/393/1280: tres visitas, giro por teclado con foco, hipótesis incorrecta sin penalización, resolución real +40 monedas a140 y carillón en plaza después de recargar. No se modifican la lógica del enigma, su recompensa ni los guardados.
+
+### 3.7.4 — La vitrina del archivo
+- Doce objetos originales modelados en Blender y siluetas derivadas de su canal alfa; vitrina de madera y cuadro de la estación, también renderizado en Blender. Las cuatro placas reconstruyen un diorama continuo. Sin cambiar las reglas, el guardado ni la recompensa.
+- En Chrome a 320 px la acción de inicio aparece completa (y415–459, navegación y509); doce objetos de 66,75 px. Avance visible, foco en el siguiente control y retorno al principio al cambiar de fase. Ayuda opcional, sin penalizar errores.
+- 61 suites. Chrome 320/393/1280: cuatro hallazgos, error sin coste, pista, recarga 2/4, tres intercambios, cuadro completo y +45 monedas a145; recarga y mural del archivo conservados sin duplicar premio. No iPhone físico.
