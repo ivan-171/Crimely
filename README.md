@@ -335,3 +335,6 @@ Diez categorías de hipótesis con miniaturas físicas: seis modelos Blender ori
 
 ### 3.6.3 — El sello de la agencia
 El cierre sustituye el sello plano por un sello de lacre modelado en Blender y presenta monedas, medalla de reputación y expediente físico. No cambia ninguna recompensa ni se reduce el tamaño de las cifras en móvil. 50 suites; Chrome 320/393/1280: imágenes cargadas, cifras 21px en móvil y 24px en escritorio, acción siguiente visible, diario +85 a185, repetición completa sin otro premio ni incremento de casos.
+
+### 3.6.4 — Dentro de los lugares
+Cuatro escenas interiores originales en Blender (Ayuntamiento, Hotel Mirlo, Mercado Cubierto y Museo Local), más cinco escenarios existentes conectados a los lugares de los registros. Cada imagen es decorativa y depende únicamente del nombre visible. Las personas, horas, entrevistas y pruebas siguen siendo las del expediente. En escritorio la escena y las fichas van en paralelo; en móvil se mantienen objetivos de 44px. 51 suites; 3.629 conjuntos de lugares, 1.688 ilustrados; Chrome320/393/1280, los cuatro escenarios nuevos, diario resuelto +85 y expediente largo en el museo comprobado.
