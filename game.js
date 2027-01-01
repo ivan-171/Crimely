@@ -7,7 +7,7 @@ import {
  switchCase397,pausedCaseList397,
  dailyCaseStep398,
  dailyMilestone399,
- dailyCaseForDate400,dailyWeek401,shelfCapacity402,dailyPerformance403,dailyPerformanceRecord403,portableSave407,inspectPortableSave407,reportNavigation408,reportContext409
+ dailyCaseForDate400,dailyWeek401,shelfCapacity402,dailyPerformance403,dailyPerformanceRecord403,portableSave407,inspectPortableSave407,reportNavigation408,reportContext409,weeklyCase410,weeklyInfo410,weekKey410,weeklyArchive410,recordWeekly410
 } from './engine.js';
 
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -639,6 +639,12 @@ function dailyFront396(daily,desk){
  ${d.ongoingOther?`<section class="daily-front-resume"><div><small>${d.ongoingOther.isToday?'REPETICIÓN EN CURSO':'OTRO EXPEDIENTE EN CURSO'}</small><strong>${esc(d.ongoingOther.title)}</strong><span>Retómalo donde lo dejaste.</span></div><button class="btn secondary" data-route="case">Continuar</button></section>`:''}
  <section class="daily-front-week"><div class="daily-week-title"><h2>Tu cuaderno de casos</h2><span>${d.total} resuelto${d.total===1?'':'s'}</span></div><div class="daily-week-days" role="group" aria-label="Últimos siete días, sin obligación de jugar">${dailyWeek401(save,d.today).map(x=>{const state={done:'resuelto',active:'en curso',paused:'en pausa',pending:'disponible'}[x.state],verb=x.state==='done'?(x.review?'Ver resolución':x.action==='current'?'Continuar repetición':'Repetir'):['active','paused'].includes(x.state)?'Continuar':'Investigar';return `<button class="daily-week-day ${x.done?'solved':''} ${x.today?'today':''} ${['active','paused'].includes(x.state)?'ongoing':''}" aria-label="${verb} · ${esc(dateLabel(x.date))} · ${state}" title="${verb} · ${state}" ${x.today?'aria-current="date"':''} ${x.action==='current'?'data-route="case"':'data-action="start-daily" data-date="'+x.date+'"'}><span>${esc(new Intl.DateTimeFormat('es-ES',{weekday:'short'}).format(new Date(x.date+'T12:00:00')).replace('.',''))}</span><i aria-hidden="true">${x.done?'✓':x.state==='active'?'▶':x.state==='paused'?'Ⅱ':x.today?'•':''}</i><small>${Number(x.date.slice(-2))}</small></button>`;}).join('')}</div><p>Toca un día para abrir su expediente. Los casos anteriores siguen disponibles. A tu ritmo.</p>${dailyProgress399()}</section>`;
 }
+function weeklyPanel410(){
+ const key=weekKey410(),w=weeklyInfo410(save,key);if(!w)return '';const label=w.state==='done'?(w.canReview?'Ver resolución':w.resume?'Continuar repetición':'Repetir'):w.resume?'Continuar':'Investigar';const blocked=!w.resume&&!w.canReview&&shelfCapacity402(save,'weekly410-'+key).full;
+ const older=weeklyArchive410().slice(1).map(k=>weeklyInfo410(save,k)),art=caseObjectArt384(weeklyCase410(save,key).object);
+ return `<section class="weekly410" aria-label="Expediente especial semanal"><div class="weekly410-head"><div><small>EXPEDIENTE ESPECIAL · OPCIONAL</small><h2>${esc(w.title)}</h2><p>${esc(w.scene)} · ${w.total} informes · ${w.people} personas</p></div>${art?`<img src="${art}" alt="">`:''}</div><div class="weekly410-foot"><span>${w.state==='done'?(w.resume?'Repetición · '+w.progress+'/'+w.total:'✓ Resuelto'):w.resume?w.progress+'/'+w.total+' informes':'Hasta '+w.reward+' monedas'}</span><button class="btn secondary" data-action="${blocked?'full-shelf402':'weekly-start410'}" data-week="${key}">${blocked?'Retomar expediente':label} <span aria-hidden="true">›</span></button></div><details><summary>Semanas anteriores</summary><p>Ningún expediente semanal caduca. El diario sigue siendo independiente.</p>${older.map(x=>`<div class="weekly410-row"><div><strong>${esc(x.title)}</strong><small>Semana del ${esc(dateLabel(x.key))} · ${x.state==='done'?'Resuelto':x.resume?'En investigación':'Disponible'}</small></div><button class="text-action" data-action="weekly-start410" data-week="${x.key}">Abrir</button></div>`).join('')}<label for="weekly410-date">Ir a una semana anterior</label><div class="btn-row"><input id="weekly410-date" type="date" min="2026-12-28" max="${dateKeyLocal()}"><button class="text-action" data-action="weekly-date410">Abrir semana</button></div></details></section>`;
+}
+function startWeekly410(key){const week=weekKey410(key);if(!week||week>weekKey410()){showToast('Elige una semana disponible.');return;}const c=weeklyCase410(save,week);if(!c){showToast('Este expediente especial aún no existía.');return;}if(save.activeCase?.caseData?.weeklyKey===week&&save.activeCase.solved){setRoute('case');return;}startCase(c,!!save.weeklySolved?.[week]);}
 function renderHome() {
  const today=dateKeyLocal(),daily=dailyCaseForDate400(save,today),desk=dailyDesk396(save,today);
  shownDaily396=today;const open=save.activeCase&&!save.activeCase.solved;
@@ -648,6 +654,7 @@ function renderHome() {
       <div class="intake-modes">${[['quick','Rápido','6 informes','4 sospechosos'],['standard','Normal','7 informes','5 sospechosos'],['long','Largo','9 informes','7 sospechosos']].map(([m,t,time,count])=>`<button data-action="start-endless" data-mode="${m}"><span class="intake-file" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 9h9l3-3h10v20H5zM9 14h14M9 19h14"/></svg></span><strong>${t}</strong><small>${time}</small><small>${count}</small></button>`).join('')}</div>
       <p class="intake-note">${shelfCapacity402(save).full?'Termina un expediente antes de abrir otro.':open?'Si empiezas otro caso, este quedará guardado en pausa.':'Más informes y personas. El archivo diario no caduca.'}</p>
     </section>
+    ${weeklyPanel410()}
     ${detectiveCareer(true)}
     <div class="section-title"><h2>Historias del pueblo</h2><p>Los grandes cambios</p></div><div class="home-stories">${storyCover()}${railCover()}${museumCover386()}${eveningCover394()}</div>
     <div class="section-title"><h2>Un rato en Bramblewick</h2><p>Elige qué te apetece</p></div><div class="home-explore">${villageCover()}${newspaperCover()}${errandCover()}</div>
@@ -682,10 +689,10 @@ function caseObjectFigure384(label){
 function dailyInvestigation398(ac){
  const step=dailyCaseStep398(ac);if(!step)return '';
  const primary=step.ready?`<button class="btn daily-guide-action398" data-action="open-resolution">Reconstruir el caso</button>`:`<button class="btn daily-guide-action398" data-action="desk-clue" data-id="${esc(step.next.id)}">Abrir informe ${step.next.number}</button>`;
- return `<section class="daily-guide398" aria-label="Tu investigación de hoy"><div class="daily-guide-heading398"><strong>${step.ready?'✓ Informes examinados':step.read?'SIGUIENTE INFORME':'EMPIEZA AQUÍ'}</strong><span>${step.read}/${step.total}</span></div><div class="daily-guide-progress398" role="progressbar" aria-label="Informes examinados" aria-valuemin="0" aria-valuemax="${step.total}" aria-valuenow="${step.read}"><i style="width:${100*step.read/step.total}%"></i></div><p>${step.ready?'Contrasta quién, cómo y por qué.':'Lee los informes. Luego reconstruye quién, cómo y por qué.'}</p>${primary}<button class="text-action" data-action="daily-guide-people398">Ver las personas del caso</button></section>`;
+ return `<section class="daily-guide398" aria-label="${ac.caseData.weeklyKey?'Tu investigación semanal':'Tu investigación de hoy'}"><div class="daily-guide-heading398"><strong>${step.ready?'✓ Informes examinados':step.read?'SIGUIENTE INFORME':'EMPIEZA AQUÍ'}</strong><span>${step.read}/${step.total}</span></div><div class="daily-guide-progress398" role="progressbar" aria-label="Informes examinados" aria-valuemin="0" aria-valuemax="${step.total}" aria-valuenow="${step.read}"><i style="width:${100*step.read/step.total}%"></i></div><p>${step.ready?'Contrasta quién, cómo y por qué.':'Lee los informes. Luego reconstruye quién, cómo y por qué.'}</p>${primary}<button class="text-action" data-action="daily-guide-people398">Ver las personas del caso</button></section>`;
 }
 function dailyClose398(ac){
- const c=ac.caseData;if(!c.isDaily)return '';
+ const c=ac.caseData;if(c.weeklyKey)return `<section class="daily-close398"><div><strong>✓ Expediente especial completado</strong><p>El diario sigue disponible. Ninguna semana caduca.</p></div><button class="btn daily-guide-action398" data-route="home">Volver al diario</button></section>`;if(!c.isDaily)return '';
  const today=c.dateKey===dateKeyLocal(),days=Object.keys(save.dailySolved||{}).length,mark=dailyMilestone399(save);
  return `<section class="daily-close398"><div><strong>${today?'✓ Caso de hoy completado':'✓ Caso guardado en tu cuaderno'}</strong><p>${today?'Mañana encontrarás un misterio nuevo.': 'Puedes volver al caso de hoy cuando quieras.'} · ${days} diario${days===1?'':'s'} resuelto${days===1?'':'s'}</p></div>${ac.reward>0&&mark.current?.n===mark.total?`<div class="daily-stamp-earned399">${dailyStamp399(mark.current.n)}<span>✓ Sello conseguido<br><strong>${esc(mark.current.name)}</strong></span></div>`:''}<button class="btn daily-guide-action398" data-route="home">Volver al diario</button></section>`;
 }
@@ -701,7 +708,7 @@ function renderCase() {
     ${ac.solved?resultBlock:''}
     <section class="case-header ${ac.solved?'closed-dossier':''}">
       <div class="file-tab">AGENCIA BRAMBLEWICK <span>${ac.solved?'CERRADO':'ABIERTO'}</span></div>
-      <div class="eyebrow">${c.storyId?`Historia · capítulo ${c.storyNumber}`:c.isDaily?`Caso diario · ${esc(dateLabel(c.dateKey))}`:`Caso ${modeLabel(c.mode)}`} · ${esc(c.kind)}</div>
+      <div class="eyebrow">${c.storyId?`Historia · capítulo ${c.storyNumber}`:c.isDaily?`Caso diario · ${esc(dateLabel(c.dateKey))}`:c.weeklyKey?`Especial semanal · ${esc(dateLabel(c.weeklyKey))}`:`Caso ${modeLabel(c.mode)}`} · ${esc(c.kind)}</div>
       <div class="case-lead-384 ${caseObjectArt384(c.object)?'has-object':''}"><div><h1>${esc(c.title)}</h1>
       <p class="case-intro"><b>Qué ocurrió:</b> ${esc(brief.incident)}</p></div>${caseObjectFigure384(c.object)}</div>
       ${dailyInvestigation398(ac)}
@@ -711,9 +718,9 @@ function renderCase() {
         <div class="fact"><small>Elemento afectado</small><strong>${esc(c.object)}</strong></div>
         <div class="fact case-duration"><small>Alcance del expediente</small><strong>${c.suspects.length} personas · ${c.clues.length} informes</strong></div>
       </div>
-      ${!ac.solved&&!c.isDaily?`<div class="case-goal"><strong>Tu objetivo</strong><span>Identifica <b>quién</b>, <b>cómo</b> y <b>por qué</b>.</span></div>`:''}
+      ${!ac.solved&&!c.isDaily&&!c.weeklyKey?`<div class="case-goal"><strong>Tu objetivo</strong><span>Identifica <b>quién</b>, <b>cómo</b> y <b>por qué</b>.</span></div>`:''}
     </section>
-    ${c.isDaily?'':investigationDeskArt(ac)}
+    ${c.isDaily||c.weeklyKey?'':investigationDeskArt(ac)}
     <details class="case-context-360" ${ac.solved?'open':''}><summary>Contexto y declaración inicial</summary><p class="case-stakes"><b>Por qué importa:</b> ${esc(brief.stakes)}</p>${c.storyId?'<div class="story-brief"><span>'+portrait(c.suspects.find(s=>s.name===(c.briefingPerson||'Mabel Kettle'))||c.suspects[0])+'</span><blockquote>'+esc(c.briefing)+'</blockquote></div>':''}<p class="case-context-note">Cruza los informes: no hace falta imaginar lo que no explican.</p></details>
     <div class="progress-strip">
       <div class="progress-stat"><strong>${ac.revealed.length}/${c.clues.length}</strong><div class="progress-meter"><i style="width:${100*ac.revealed.length/c.clues.length}%"></i></div><small>Pruebas examinadas</small></div>
@@ -1089,7 +1096,7 @@ function accuse(){
 }
 function solveCase(ac){
   clearTimeout(toastTimer); toast.classList.remove("show");
-  const c=ac.caseData; const already=ac.replay || (c.isDaily && !!save.dailySolved[c.dateKey]) || (c.storyId && !!save.storySolved?.[c.storyId]);
+  const c=ac.caseData; const already=ac.replay || (c.isDaily && !!save.dailySolved[c.dateKey]) || (c.storyId && !!save.storySolved?.[c.storyId]) || (c.weeklyKey && !!save.weeklySolved?.[c.weeklyKey]);
   const reward=already?0:rewardForResult(c,ac.wrongCount,ac.revealed.length);
   effect('closed');ac.solved=true; ac.reward=reward; ac.resolutionDraft={culpritId:'',method:'',motive:''}; ac.finishedAt=Date.now();
   if(!already){
@@ -1098,6 +1105,7 @@ function solveCase(ac){
     save.coins+=reward; save.reputation+=reward; save.solved++; if(ac.wrongCount===0){save.perfect++;}
     save.statsByKind[c.kind]=(save.statsByKind[c.kind]||0)+1;
     if(c.isDaily) save.dailySolved[c.dateKey]={solvedAt:Date.now(),reward,title:c.title,performance:dailyPerformanceRecord403(ac),...(c.dailyRotation===1?{dailyRotation:1}:{})};
+    if(c.weeklyKey)recordWeekly410(save,ac);
     const unlocked=checkAchievements(save); if(unlocked.length) setTimeout(()=>showToast(`🏅 Medalla: ${unlocked[0].name}`),250);
   }
   justClosedCaseId=c.id;persist();renderCase();justClosedCaseId=null;window.scrollTo({top:0,behavior:'instant'});
@@ -1119,7 +1127,7 @@ async function checkOfflineReady405(){
  const label=$('#offline-ready405');if(!label)return;
  let ready=false;
  try{const name='bramblewick-v'+GAME_VERSION;if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&'caches' in globalThis&&(await caches.keys()).includes(name)){
- const cache=await caches.open(name),paths=['./index.html','./app.js?v=409','./styles.css?v=409','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
+ const cache=await caches.open(name),paths=['./index.html','./app.js?v=410','./styles.css?v=410','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
  }}catch{}
  if(label.isConnected){label.textContent=ready?'✓ Archivos del juego preparados para abrir sin conexión.':'Aún no se ha podido confirmar la copia sin conexión. Abre el juego con internet primero.';label.classList.toggle('ready',ready);}
 }
@@ -1202,6 +1210,8 @@ document.addEventListener('click',e=>{
   else if(a==='full-shelf402')openFullShelf402();
   else if(a==='shelf-current402'){closeModal();setRoute('case');}
   else if(a==='shelf-resume402'){closeModal();resumePaused397(btn.dataset.id);}
+  else if(a==='weekly-start410')startWeekly410(btn.dataset.week);
+  else if(a==='weekly-date410')startWeekly410($('#weekly410-date')?.value);
   else if(a==='start-daily')startDaily(btn.dataset.date);
   else if(a==='resume-paused397')resumePaused397(btn.dataset.id);
   else if(a==='start-endless')startEndless(btn.dataset.mode);

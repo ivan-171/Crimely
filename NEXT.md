@@ -126,3 +126,6 @@ Barra de informes numerados, progreso y selección; revisar anteriores o abrir c
 
 ### 4.0.9 · Del indicio al registro
 Las pruebas ya examinadas abren la cronología pertinente o las fichas para contrastar, con regreso al informe en un toque; no señala culpables, no interpreta pruebas sin examinar.
+
+### 4.1.0 · Expediente especial semanal
+Un caso largo opcional cada lunes con 9 informes y 7 sospechosos, 135 monedas de recompensa base una única vez, semanas recuperables desde el archivo, sin racha o penalización. El diario sigue independiente y no cambia su cadencia.

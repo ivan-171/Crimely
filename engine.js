@@ -1,4 +1,4 @@
-export const GAME_VERSION = '4.0.9';
+export const GAME_VERSION = '4.1.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -685,6 +685,7 @@ export function defaultSave() {
     perfect: 0,
     wrongAccusations: 0,
     dailySolved: {},
+    weeklySolved: {},
     endlessCounter: 1,
     ownedDecor: [],
     equippedDecor: [],
@@ -772,6 +773,7 @@ export function normalizeSave(save) {
   merged.endlessCounter=Math.max(1,merged.endlessCounter);merged.perfect=Math.min(merged.perfect,merged.solved);
   merged.createdAt=validDate(save.createdAt)||base.createdAt;
   merged.dailySolved=Object.fromEntries(Object.entries(isRecord(save.dailySolved)?save.dailySolved:{}).filter(([d,v])=>validPaperDate(d)&&isRecord(v)&&validDate(v.solvedAt)).map(([d,v])=>[d,{...v,solvedAt:validDate(v.solvedAt),reward:natural(v.reward),title:typeof v.title==='string'?v.title:''}]));
+  merged.weeklySolved=Object.fromEntries(Object.entries(isRecord(save.weeklySolved)?save.weeklySolved:{}).filter(([k,v])=>validWeek410(k)&&isRecord(v)&&validDate(v.solvedAt)).map(([k,v])=>[k,{solvedAt:validDate(v.solvedAt),reward:natural(v.reward),title:typeof v.title==='string'?v.title:''}]));
   const knownAchievements=new Set(achievementDefinitions().map(a=>a.id));
   merged.achievements=Object.fromEntries(Object.entries(isRecord(save.achievements)?save.achievements:{}).filter(([id,v])=>knownAchievements.has(id)&&validDate(v)));
   merged.settings = { ...base.settings, ...(isRecord(save.settings)?save.settings:{}) };
@@ -818,6 +820,26 @@ export function inspectPortableSave407(text){
  if(Array.isArray(raw.pausedCases)&&parsed.pausedCases.length!==raw.pausedCases.length)throw new Error('Expedientes en pausa inválidos');
  return {save:parsed,summary:{coins:parsed.coins,solved:parsed.solved,daily:Object.keys(parsed.dailySolved).length,paused:parsed.pausedCases.length,active:parsed.activeCase?.caseData?.title||null}};
 }
+export const FIRST_WEEK_410='2026-12-28';
+export function weekKey410(date=dateKeyLocal()){
+ const raw=date instanceof Date?dateKeyLocal(date):date;if(!validPaperDate(raw))return null;
+ const d=new Date(raw+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);
+}
+export function validWeek410(key){return validPaperDate(key)&&key>=FIRST_WEEK_410&&weekKey410(key)===key;}
+export function weeklyCase410(save,key){
+ if(!validWeek410(key))return null;
+ const current=[save.activeCase,...(save.pausedCases||[])].find(x=>x?.caseData?.weeklyKey===key);if(current)return current.caseData;
+ const c=generateCase(hashString('bramblewick|weekly|1.0.0|'+key),'long');return {...c,id:'weekly410-'+key,weeklyKey:key};
+}
+export function weeklyInfo410(save,key){
+ const c=weeklyCase410(save,key);if(!c)return null;const record=save.weeklySolved?.[key],active=save.activeCase,have=active?.caseData?.weeklyKey===key,paused=(save.pausedCases||[]).find(x=>x?.caseData?.weeklyKey===key),draft=have&&!active.solved?active:paused;
+ return {key,title:c.title,kind:c.kind,scene:c.scene,total:c.clues.length,people:c.suspects.length,reward:c.baseReward,state:record?'done':draft?'active':'pending',canReview:!!(have&&active.solved),resume:!!draft,progress:draft?draft.revealed.length:0};
+}
+export function recordWeekly410(save,ac){
+ const c=ac?.caseData;if(!ac?.solved||ac.replay||!validWeek410(c?.weeklyKey)||save.weeklySolved?.[c.weeklyKey])return false;
+ save.weeklySolved=save.weeklySolved||{};save.weeklySolved[c.weeklyKey]={solvedAt:validDate(ac.finishedAt)||Date.now(),reward:natural(ac.reward),title:c.title};return true;
+}
+export function weeklyArchive410(today=dateKeyLocal(),count=8){const key=weekKey410(today);if(!key)return [];const out=[];const d=new Date(key+'T12:00:00Z');for(let i=0;i<Math.max(1,Math.min(52,count));i++){const k=d.toISOString().slice(0,10);if(k<FIRST_WEEK_410)break;out.push(k);d.setUTCDate(d.getUTCDate()-7);}return out;}
 export function dailySeed(dateKey) { return hashString(`bramblewick|daily|${CASE_SEED_VERSION}|${dateKey}`); }
 export function endlessSeed(counter, mode='standard') { return hashString(`bramblewick|endless|${CASE_SEED_VERSION}|${mode}|${counter}`); }
 
@@ -1265,7 +1287,7 @@ export function reportNavigation408(ac,currentId){
  return ac.caseData.clues.map((x,i)=>({id:x.id,number:i+1,opened:seen.has(x.id),current:x.id===currentId,canOpen:seen.has(x.id)||!ac.solved}));
 }
 export function dailyCaseStep398(ac){
- if(!ac?.caseData?.isDaily||ac.solved)return null;
+ if((!ac?.caseData?.isDaily&&!ac?.caseData?.weeklyKey)||ac.solved)return null;
  const c=ac.caseData,known=new Set(ac.revealed||[]),read=c.clues.filter(x=>known.has(x.id)).length,next=c.clues.find(x=>!known.has(x.id));
  return {read,total:c.clues.length,next:next?{id:next.id,number:c.clues.indexOf(next)+1}:null,ready:!next};
 }
