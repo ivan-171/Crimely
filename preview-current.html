@@ -935,6 +935,54 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .errand-work{background:#f7f2e7;border:1px solid #c1ae90;padding:9px}
 .errand-witness .btn{min-height:44px}
 @media(max-width:420px){.commission-back{margin-bottom:3px;min-height:44px}.errand-brief>.errand-art{width:65px;flex-basis:65px}.errand-brief h1{font-size:22px;line-height:1.04}.errand-brief p{font-size:13px;line-height:1.25;margin:3px 0}.errand-witness{padding:5px;gap:6px}.errand-witness h3{margin:2px 0;font-size:16px}.errand-work h2{font-size:20px;line-height:1.1}.errand-option .errand-art{max-height:65px}.errand-option strong{font-size:13px}.errand-portrait{max-width:48px}}
+/* A compact handheld noticeboard; three commissions fit before navigation. */
+.commission-board{background:#d7c6a9;border:4px solid #8a6743;padding:9px;border-radius:2px;box-shadow:0 2px 6px #49372124}
+.commission-heading{padding:1px 2px 7px}
+.commission-heading h1{color:#263545;margin:2px 0 3px}
+.commission-heading p{margin:2px 0 4px;color:#5a4936}
+.commission-progress{background:transparent;padding:2px 0;font:700 12px system-ui}
+.commission-papers{gap:9px}
+.commission-paper{background:#fbf4e5;box-shadow:0 2px 3px #58402935;border:1px solid #ac9068;transform:none}
+.commission-paper:nth-child(2){transform:none}
+.commission-paper.complete{background:#f2eadc;border-left:3px solid #8a4651}
+.commission-paper:focus-visible,.errand-option:focus-visible,.errand-order button:focus-visible,.errand-witness button:focus-visible{outline:3px solid #843f4e;outline-offset:-2px}
+.errand-return{width:100%;margin:0 0 5px}
+.errand-reward{background:#eee3cd;border:1px solid #a68a63;margin:6px 0;padding:7px;box-shadow:none}
+.errand-reward h3{margin:0;font-size:19px}
+.errand-reward strong{font-size:13px;color:#263545}
+.errand-work h2:focus-visible,.errand-brief h1:focus-visible{outline:2px solid #843f4e;outline-offset:3px}
+@media(max-width:420px){
+ .commission-board{margin:4px 0 8px;padding:7px}
+ .commission-heading h1{font-size:24px;line-height:1.04}
+ .commission-heading p{font:13px/1.2 Georgia}
+ .commission-paper{min-height:77px;grid-template-columns:48px minmax(0,1fr) 12px;gap:6px;padding:5px 6px}
+ .commission-paper .errand-art{max-height:53px}
+ .commission-copy small{font-size:10px}
+ .commission-copy strong{font-size:16px;margin:2px 0;line-height:1.06}
+ .commission-copy em{font-size:11px}
+ .commission-pin{width:7px;height:7px;top:-4px}
+ .commission-papers{gap:6px}
+ .errand-brief>.errand-art{width:54px;flex-basis:54px}
+ .errand-brief{padding:5px;gap:6px}
+ .errand-brief h1{font-size:21px}
+ .errand-brief p{font:13px/1.22 Georgia}
+ .errand-witnesses{gap:5px}
+ .errand-witness blockquote{font-size:13px;line-height:1.22}
+ .errand-witness{padding:4px 5px}
+ .errand-portrait{max-width:38px;border-width:2px}
+ .errand-witness h3{font-size:15px;margin:0 0 2px}
+ .errand-work{margin:8px 0;padding:7px}
+ .errand-work h2{margin:2px 0 7px;font-size:18px}
+ .errand-order{gap:3px;margin-bottom:6px}
+ .errand-order button{min-height:48px;padding:3px 1px}
+ .errand-order button strong{font-size:10px}
+ .errand-options{gap:5px}
+ .errand-option{min-height:89px;padding:4px}
+ .errand-option .errand-art{max-height:61px}
+ .errand-reward>span{width:48px}
+ .errand-reward h3{font-size:17px}
+ .errand-reward p{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -2790,7 +2838,7 @@ function errandArtLegacy(e,o){
 function errandArt(e,o){
  if(e.id==='clock'&&o)return clockEvidence(String(o.hour)+':'+String(o.minute).padStart(2,'0')).replace('<svg ','<svg class="errand-art" ');
  if(e.id==='clock')return `<svg class="errand-art" viewBox="0 0 100 100" aria-hidden="true"><image href="${EVIDENCE_ART_355.clockface}" x="8" y="8" width="84" height="84"/><text x="50" y="61" fill="#584734" font-size="32" font-weight="bold" text-anchor="middle" font-family="Georgia">?</text></svg>`;
- if(e.id==='post'&&o)return villageFacade({id:o.id}).replace('<svg ','<svg class="errand-art" ');
+ if(e.id==='post'&&o)return villageFacade({id:o.id}).replace('class="village-facade"','class="errand-art village-facade"');
  const k=e.id==='post'?'envelopes':o?.color==='#a35a49'?'seed-red':'seed-green';
  const symbol=o&&e.id==='seeds'?carillonSymbol(o.symbol,79,21,.78):'';
  return `<svg class="errand-art" viewBox="0 0 100 100" aria-hidden="true"><image href="${ERRAND_ART_377[k]}" x="2" y="3" width="88" height="94" preserveAspectRatio="xMidYMid meet"/>${symbol?`<rect x="64" y="5" width="30" height="33" rx="3" fill="#f3e8ce" stroke="#887454"/>${symbol}`:''}</svg>`;
@@ -2799,9 +2847,9 @@ function errandCount(){return ERRANDS.filter(e=>errandState(save,e.id).done).len
 function errandCover(){return `<button class="commission-cover" data-route="errands"><span class="commission-cover-art">${errandArt(ERRANDS[0])}${errandArt(ERRANDS[1])}</span><span><small>EL TABLÓN DEL PUEBLO · ${errandCount()}/3</small><strong>Pequeños encargos</strong><em>Una visita, unas pistas y un favor para un vecino.</em></span><i aria-hidden="true">›</i></button>`;}
 function renderErrands(){
  const e=ERRANDS.find(e=>e.id===selectedErrand);
- if(!e){view.innerHTML=`<section class="commission-board"><div class="commission-heading"><div class="eyebrow">NOTAS DE LOS VECINOS</div><h1>El tablón del pueblo</h1><p>Tres pequeñas investigaciones sin prisa. No interrumpen tu expediente y nunca caducan.</p><span class="commission-progress">${errandCount()}/3 sellos conseguidos</span></div><div class="commission-papers">${ERRANDS.map(x=>{const r=errandState(save,x.id);return `<button class="commission-paper ${r.done?'complete':''}" data-action="errand-open" data-id="${x.id}"><span class="commission-pin"></span>${errandArt(x)}<span class="commission-copy"><small>${esc(x.place)} · ${r.done?'Resuelto':r.seen.length?'En curso':'Nuevo'}</small><strong>${esc(x.title)}</strong><em>${esc(x.client)}</em></span><span class="commission-stamp">${r.done?'✓':'›'}</span></button>`;}).join('')}</div></section><button class="btn secondary" data-route="home">Volver a la agencia</button>`;return;}
+ if(!e){view.innerHTML=`<section class="commission-board"><div class="commission-heading"><div class="eyebrow">NOTAS DE LOS VECINOS</div><h1>El tablón del pueblo</h1><p>Tres favores a tu ritmo, sin fecha límite.</p><span class="commission-progress">${errandCount()}/3 sellos conseguidos</span></div><div class="commission-papers">${ERRANDS.map(x=>{const r=errandState(save,x.id);return `<button class="commission-paper ${r.done?'complete':''}" data-action="errand-open" data-id="${x.id}"><span class="commission-pin"></span>${errandArt(x)}<span class="commission-copy"><small>${esc(x.place)} · ${r.done?'Resuelto':r.seen.length?'En curso':'Nuevo'}</small><strong>${esc(x.title)}</strong><em>${esc(x.client)}</em></span><span class="commission-stamp">${r.done?'✓':'›'}</span></button>`;}).join('')}</div></section><button class="btn secondary" data-route="home">Volver a la agencia</button>`;return;}
  const s=errandState(save,e.id),full=s.seen.length===e.clues.length;
- view.innerHTML=`<button class="btn ghost commission-back" data-action="errand-back">‹ ${villageErrandOrigin?'Volver al local':'Volver al tablón'}</button><section class="errand-brief">${errandArt(e)}<div><div class="eyebrow">${esc(e.place)}</div><h1>${esc(e.title)}</h1><p>${esc(e.intro)}</p></div></section><div class="section-title"><h2>Habla con los vecinos</h2><p>${s.seen.length}/${e.clues.length}</p></div><div class="errand-witnesses">${e.clues.map(c=>{const r=residentRoster(save).find(x=>x.fixed&&x.name===c.name),seen=s.seen.includes(c.name);return `<article class="errand-witness"><span class="errand-portrait">${portrait(r||{name:c.name})}</span><div><h3>${esc(c.name)}</h3>${seen?`<blockquote>«${esc(c.text)}»</blockquote>`:`<button class="btn secondary" data-action="errand-hear" data-id="${e.id}" data-name="${esc(c.name)}" aria-label="Preguntar a ${esc(c.name)}">Preguntar</button>`}</div></article>`;}).join('')}</div><section class="errand-work"><div class="eyebrow">MESA DE TRABAJO</div><h2>${esc(e.instruction)}</h2>${e.kind==='order'?`<div class="errand-order" aria-label="Orden elegido">${e.options.map((_,i)=>`<button data-action="errand-choose" data-id="${e.id}" data-option="${s.draft[i]||''}" ${!s.draft[i]||s.done?'disabled':''}><span>${i+1}</span><strong>${esc(e.options.find(o=>o.id===s.draft[i])?.label||'Vacío')}</strong></button>`).join('')}</div>`:''}<div class="errand-options">${e.options.map(o=>`<button class="errand-option ${s.draft.includes(o.id)?'picked':''}" aria-pressed="${s.draft.includes(o.id)}" data-action="errand-choose" data-id="${e.id}" data-option="${o.id}" ${s.done?'disabled':''}>${errandArt(e,o)}<strong>${esc(o.label)}</strong>${e.kind==='order'&&s.draft.includes(o.id)?`<span class="choice-number">${s.draft.indexOf(o.id)+1}</span>`:''}</button>`).join('')}</div>${s.done?`<div class="errand-reward"><span>${errandArt(e)}</span><div><h3>Sello de ${esc(e.stamp)} conseguido</h3><p>${esc(e.ending)}</p><strong>+ ${e.reward} monedas (una vez)</strong></div></div><button class="btn" data-action="errand-back">${villageErrandOrigin?'Volver al local':'Volver al tablón'}</button>`:`<p class="small">${full?'Revisa las declaraciones y tu elección.':'Escucha primero a los dos vecinos.'}</p><div class="btn-row"><button class="btn ghost" data-action="errand-reset" data-id="${e.id}" ${!s.draft.length?'disabled':''}>Reordenar / borrar</button><button class="btn" data-action="errand-submit" data-id="${e.id}" ${!full||s.draft.length!==e.solution.length?'disabled':''}>Entregar encargo</button></div>`}</section>`;
+ view.innerHTML=`<button class="btn ghost commission-back" data-action="errand-back">‹ ${villageErrandOrigin?'Volver al local':'Volver al tablón'}</button><section class="errand-brief">${errandArt(e)}<div><div class="eyebrow">${esc(e.place)}</div><h1 tabindex="-1">${esc(e.title)}</h1><p>${esc(e.intro)}</p></div></section>${s.done?`<div class="errand-reward"><span>${errandArt(e)}</span><div><h3>Sello de ${esc(e.stamp)} conseguido</h3><p>${esc(e.ending)}</p><strong>+ ${e.reward} monedas (una vez)</strong></div></div><button class="btn errand-return" data-action="errand-back">${villageErrandOrigin?'Volver al local':'Volver al tablón'}</button>` :''}<div class="section-title"><h2>Habla con los vecinos</h2><p>${s.seen.length}/${e.clues.length}</p></div><div class="errand-witnesses">${e.clues.map(c=>{const r=residentRoster(save).find(x=>x.fixed&&x.name===c.name),seen=s.seen.includes(c.name);return `<article class="errand-witness"><span class="errand-portrait">${portrait(r||{name:c.name})}</span><div><h3>${esc(c.name)}</h3>${seen?`<blockquote>«${esc(c.text)}»</blockquote>`:`<button class="btn secondary" data-action="errand-hear" data-id="${e.id}" data-name="${esc(c.name)}" aria-label="Preguntar a ${esc(c.name)}">Preguntar</button>`}</div></article>`;}).join('')}</div><section class="errand-work"><div class="eyebrow">MESA DE TRABAJO</div><h2 tabindex="-1">${esc(e.instruction)}</h2>${e.kind==='order'?`<div class="errand-order" aria-label="Orden elegido">${e.options.map((_,i)=>`<button data-action="errand-choose" data-id="${e.id}" data-option="${s.draft[i]||''}" ${!s.draft[i]||s.done?'disabled':''}><span>${i+1}</span><strong>${esc(e.options.find(o=>o.id===s.draft[i])?.label||'Vacío')}</strong></button>`).join('')}</div>`:''}<div class="errand-options">${e.options.map(o=>`<button class="errand-option ${s.draft.includes(o.id)?'picked':''}" aria-pressed="${s.draft.includes(o.id)}" data-action="errand-choose" data-id="${e.id}" data-option="${o.id}" ${s.done?'disabled':''}>${errandArt(e,o)}<strong>${esc(o.label)}</strong>${e.kind==='order'&&s.draft.includes(o.id)?`<span class="choice-number">${s.draft.indexOf(o.id)+1}</span>`:''}</button>`).join('')}</div>${s.done?'':`<p class="small">${full?'Revisa las declaraciones y tu elección.':'Escucha primero a los dos vecinos.'}</p><div class="btn-row"><button class="btn ghost" data-action="errand-reset" data-id="${e.id}" ${!s.draft.length?'disabled':''}>Reordenar / borrar</button><button class="btn" data-action="errand-submit" data-id="${e.id}" ${!full||s.draft.length!==e.solution.length?'disabled':''}>Entregar encargo</button></div>`}</section>`;
 }
 
 let villagePlace='';
@@ -3514,12 +3562,12 @@ document.addEventListener('click',e=>{
   else if(a==='village-enter'){if(route!=='village'){route='village';villagePlace='';render();}villageGo(btn.dataset.id);}
   else if(a==='village-back'){cancelVillageWalk();if(villagePlace)villageLast=villagePlace;villagePlace='';renderVillage();window.scrollTo({top:0,behavior:'instant'});}
   else if(a==='village-errand'){if(ERRANDS.some(e=>e.id===btn.dataset.id)){villageErrandOrigin=villagePlace;route='errands';selectedErrand=btn.dataset.id;render();window.scrollTo({top:0,behavior:'instant'});}}
-  else if(a==='errand-open'){if(ERRANDS.some(e=>e.id===btn.dataset.id)){selectedErrand=btn.dataset.id;renderErrands();window.scrollTo({top:0,behavior:'instant'});}}
+  else if(a==='errand-open'){if(ERRANDS.some(e=>e.id===btn.dataset.id)){selectedErrand=btn.dataset.id;renderErrands();window.scrollTo({top:0,behavior:'instant'});view.querySelector('.errand-brief h1')?.focus({preventScroll:true});}}
   else if(a==='errand-back'){if(villageErrandOrigin){route='village';villagePlace=villageErrandOrigin;villageErrandOrigin='';selectedErrand='';render();}else{selectedErrand='';renderErrands();}window.scrollTo({top:0,behavior:'instant'});}
-  else if(a==='errand-hear'){if(hearErrand(save,btn.dataset.id,btn.dataset.name)){effect('paper');persist();renderErrands();}}
-  else if(a==='errand-choose'){if(chooseErrand(save,btn.dataset.id,btn.dataset.option)){effect('note');persist();renderErrands();}}
-  else if(a==='errand-reset'){if(resetErrandDraft(save,btn.dataset.id)){persist();renderErrands();}}
-  else if(a==='errand-submit'){const result=completeErrand(save,btn.dataset.id);if(result==='success'){effect('closed');persist();renderErrands();showToast('Encargo resuelto. Has recibido un sello.');}else if(result==='incorrect')showToast('No coincide con las dos indicaciones. Revisa las notas.');else if(result==='incomplete')showToast('Faltan indicaciones o elecciones.');}
+  else if(a==='errand-hear'){if(hearErrand(save,btn.dataset.id,btn.dataset.name)){effect('paper');persist();renderErrands();const next=view.querySelector('[data-action=errand-hear]')||view.querySelector('.errand-work h2');next?.focus();}}
+  else if(a==='errand-choose'){const id=btn.dataset.option;if(chooseErrand(save,btn.dataset.id,id)){effect('note');persist();renderErrands();view.querySelector('.errand-options [data-option="'+id+'"]')?.focus({preventScroll:true});}}
+  else if(a==='errand-reset'){if(resetErrandDraft(save,btn.dataset.id)){persist();renderErrands();view.querySelector('.errand-options button')?.focus();}}
+  else if(a==='errand-submit'){const result=completeErrand(save,btn.dataset.id);if(result==='success'){effect('closed');persist();renderErrands();window.scrollTo({top:0,behavior:'instant'});view.querySelector('.errand-return')?.focus({preventScroll:true});showToast('Encargo resuelto. Has recibido un sello.');}else if(result==='incorrect')showToast('No coincide con las dos indicaciones. Revisa las notas.');else if(result==='incomplete')showToast('Faltan indicaciones o elecciones.');}
   else if(a==='start-daily')startDaily(btn.dataset.date);
   else if(a==='start-endless')startEndless(btn.dataset.mode);
   else if(a==='start-story')startStory(btn.dataset.id);
