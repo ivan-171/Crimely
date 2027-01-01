@@ -102,3 +102,6 @@ Plan 3.5.0: siete fachadas miniatura 3D originales Blender (café, archivo, corr
 
 ### 4.0.1 · Calendario jugable
 Los siete días del diario abren casos directamente, con estado pendiente/en curso/en pausa/resuelto, acceso a la resolución actual y reanudación sin perder pistas.
+
+### 4.0.2 · Estantería sin pérdida
+Si los 12 expedientes en pausa y el actual ocupan toda la estantería, la portada indica cómo liberar sitio; cualquier entrada bloqueada abre un selector para continuar un expediente. Nada se borra ni se altera el límite.

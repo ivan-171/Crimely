@@ -1,4 +1,4 @@
-export const GAME_VERSION = '4.0.1';
+export const GAME_VERSION = '4.0.2';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -758,6 +758,10 @@ export function switchCase397(save,target){
  }
  save.pausedCases=parked;save.activeCase=chosen;
  return index>=0?'resumed':'new';
+}
+export function shelfCapacity402(save,targetId=null){
+ const active=save.activeCase,activeId=active?.caseData?.id,parked=normalizePausedCases397(save.pausedCases,activeId),hasOpen=!!(activeId&&!active.solved),known=!!targetId&&(targetId===activeId&&hasOpen||parked.some(x=>x.caseData.id===targetId));
+ return {paused:parked.length,limit:PAUSED_CASE_LIMIT_397,full:hasOpen&&parked.length>=PAUSED_CASE_LIMIT_397&&!known,active:hasOpen?{title:active.caseData.title,read:active.revealed?.length||0,total:active.caseData.clues.length}:null};
 }
 export function pausedCaseList397(save){return normalizePausedCases397(save.pausedCases,save.activeCase?.caseData?.id).map(x=>({id:x.caseData.id,title:x.caseData.title,read:x.revealed.length,total:x.caseData.clues.length,isDaily:!!x.caseData.isDaily,date:x.caseData.dateKey||null}));}
 export function normalizeSave(save) {

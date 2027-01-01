@@ -7,7 +7,7 @@ import {
  switchCase397,pausedCaseList397,
  dailyCaseStep398,
  dailyMilestone399,
- dailyCaseForDate400,dailyWeek401
+ dailyCaseForDate400,dailyWeek401,shelfCapacity402
 } from './engine.js';
 
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -128,10 +128,15 @@ function makeCaseState(caseData, replay=false) {
 }
 function startCase(caseData, replay=false) {
  const result=switchCase397(save,makeCaseState(caseData,replay));
- if(result==='full'){showToast('Tienes 12 expedientes en pausa. Termina uno antes de abrir otro.');return false;}
+ if(result==='full'){openFullShelf402();return false;}
  if(result==='invalid'){showToast('No se pudo abrir el expediente. Tu investigación anterior sigue a salvo.');return false;}
  if(save.officeIntro==='new')save.officeIntro='skip';
  if(result!=='same')persist();caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case');return result==='new';
+}
+function openFullShelf402(){
+ const capacity=shelfCapacity402(save),items=pausedCaseList397(save);if(!capacity.full)return;
+ modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal shelf-modal402" role="dialog" aria-modal="true" aria-label="Estantería de expedientes llena"><div class="modal-title-row"><div><div class="eyebrow">${capacity.paused}/${capacity.limit} EN PAUSA</div><h2>Termina un expediente</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div><p>Tus investigaciones están a salvo. Cierra cualquiera para dejar sitio a otro caso.</p><div class="shelf-current402"><strong>${esc(capacity.active.title)}</strong><small>${capacity.active.read}/${capacity.active.total} informes</small><button class="btn" data-action="shelf-current402">Continuar este caso</button></div><details><summary>Elegir otro expediente guardado</summary>${items.map(x=>`<div class="shelf-saved402"><div><strong>${esc(x.title)}</strong><small>${x.read}/${x.total} informes</small></div><button class="btn secondary" data-action="shelf-resume402" data-id="${esc(x.id)}">Continuar</button></div>`).join('')}</details><button class="text-action" data-action="close-modal">Volver sin cambios</button></div></div>`;
+ $('.shelf-modal402 [data-action=shelf-current402]')?.focus();
 }
 function resumePaused397(id){
  const target=(save.pausedCases||[]).find(x=>x.caseData?.id===id);if(!target)return;
@@ -621,12 +626,13 @@ function refreshDailyDesk396(){if(route==='home'&&!modalRoot.innerHTML&&shownDai
 function dailyFront396(daily,desk){
  const d=desk,done=d.state==='done',going=d.state==='active',art=caseObjectArt384(daily.object),date=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d.today+'T12:00:00'));
  const label=done?(d.canReview?'Ver resolución':'Repetir caso de hoy'):going?'Continuar caso diario':'Investigar el caso de hoy';
- const action=(going&&!d.resumeFromPause||done&&d.canReview)?'data-route="case"':'data-action="start-daily" data-date="'+d.today+'"';
+ const blocked=!going&&!d.canReview&&shelfCapacity402(save,daily.id).full;
+ const action=blocked?'data-action="full-shelf402"':(going&&!d.resumeFromPause||done&&d.canReview)?'data-route="case"':'data-action="start-daily" data-date="'+d.today+'"';
  return `<section class="daily-front396" aria-label="Caso diario de hoy">
  <header class="daily-front-line"><strong>CASO DE HOY</strong><time datetime="${d.today}">${esc(date)}</time></header>
  <div class="daily-front-main"><div><span class="daily-front-status ${done?'done':''}">${done?'✓ Resuelto':going?'En investigación':'Nuevo expediente'}</span><h1>${esc(daily.title)}</h1><p>${done?'Buen trabajo. Mañana te espera otro misterio.':going?esc(d.progress.read+'/'+d.progress.total+' informes examinados'):'Descubre quién, cómo y por qué.'}</p></div>${art?`<figure class="daily-front-art"><img src="${art}" alt=""></figure>`:''}</div>
  <div class="daily-front-meta"><span>${done?'✓ '+d.record.reward+' monedas recibidas':esc(daily.clues.length+' informes · '+daily.suspects.length+' personas')}</span>${!done?`<span>Hasta ${daily.baseReward} monedas</span>`:''}</div>
- <button class="btn daily-front-cta" ${action}>${label}</button>
+ <button class="btn daily-front-cta" ${action}>${blocked?'Retomar un expediente':label}</button>${blocked?`<p class="shelf-notice402">Estantería llena. Termina un expediente para investigar este caso. Ninguno caduca.</p>`:''}
  <div class="daily-front-links"><button class="text-action" data-route="archive">Archivo diario</button><button class="text-action" data-action="help">Cómo se juega</button></div></section>
  ${d.ongoingOther?`<section class="daily-front-resume"><div><small>${d.ongoingOther.isToday?'REPETICIÓN EN CURSO':'OTRO EXPEDIENTE EN CURSO'}</small><strong>${esc(d.ongoingOther.title)}</strong><span>Retómalo donde lo dejaste.</span></div><button class="btn secondary" data-route="case">Continuar</button></section>`:''}
  <section class="daily-front-week"><div class="daily-week-title"><h2>Tu cuaderno de casos</h2><span>${d.total} resuelto${d.total===1?'':'s'}</span></div><div class="daily-week-days" role="group" aria-label="Últimos siete días, sin obligación de jugar">${dailyWeek401(save,d.today).map(x=>{const state={done:'resuelto',active:'en curso',paused:'en pausa',pending:'disponible'}[x.state],verb=x.state==='done'?(x.review?'Ver resolución':x.action==='current'?'Continuar repetición':'Repetir'):['active','paused'].includes(x.state)?'Continuar':'Investigar';return `<button class="daily-week-day ${x.done?'solved':''} ${x.today?'today':''} ${['active','paused'].includes(x.state)?'ongoing':''}" aria-label="${verb} · ${esc(dateLabel(x.date))} · ${state}" title="${verb} · ${state}" ${x.today?'aria-current="date"':''} ${x.action==='current'?'data-route="case"':'data-action="start-daily" data-date="'+x.date+'"'}><span>${esc(new Intl.DateTimeFormat('es-ES',{weekday:'short'}).format(new Date(x.date+'T12:00:00')).replace('.',''))}</span><i aria-hidden="true">${x.done?'✓':x.state==='active'?'▶':x.state==='paused'?'Ⅱ':x.today?'•':''}</i><small>${Number(x.date.slice(-2))}</small></button>`;}).join('')}</div><p>Toca un día para abrir su expediente. Los casos anteriores siguen disponibles. A tu ritmo.</p>${dailyProgress399()}</section>`;
@@ -638,7 +644,7 @@ function renderHome() {
     <section class="intake-desk"><div class="intake-heading"><div><div class="eyebrow">JUEGA MÁS SI TE APETECE</div><h2>Casos libres</h2></div><button class="text-action" data-route="archive">Archivo ›</button></div>
 
       <div class="intake-modes">${[['quick','Rápido','6 informes','4 sospechosos'],['standard','Normal','7 informes','5 sospechosos'],['long','Largo','9 informes','7 sospechosos']].map(([m,t,time,count])=>`<button data-action="start-endless" data-mode="${m}"><span class="intake-file" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 9h9l3-3h10v20H5zM9 14h14M9 19h14"/></svg></span><strong>${t}</strong><small>${time}</small><small>${count}</small></button>`).join('')}</div>
-      <p class="intake-note">${open?'Si empiezas otro caso, este quedará guardado en pausa.':'Más informes y personas. El archivo diario no caduca.'}</p>
+      <p class="intake-note">${shelfCapacity402(save).full?'Termina un expediente antes de abrir otro.':open?'Si empiezas otro caso, este quedará guardado en pausa.':'Más informes y personas. El archivo diario no caduca.'}</p>
     </section>
     ${detectiveCareer(true)}
     <div class="section-title"><h2>Historias del pueblo</h2><p>Los grandes cambios</p></div><div class="home-stories">${storyCover()}${railCover()}${museumCover386()}${eveningCover394()}</div>
@@ -1167,6 +1173,9 @@ document.addEventListener('click',e=>{
   else if(a==='errand-choose'){const id=btn.dataset.option;if(chooseErrand(save,btn.dataset.id,id)){effect('note');persist();renderErrands();view.querySelector('.errand-options [data-option="'+id+'"]')?.focus({preventScroll:true});}}
   else if(a==='errand-reset'){if(resetErrandDraft(save,btn.dataset.id)){persist();renderErrands();view.querySelector('.errand-options button')?.focus();}}
   else if(a==='errand-submit'){const result=completeErrand(save,btn.dataset.id);if(result==='success'){effect('closed');persist();renderErrands();window.scrollTo({top:0,behavior:'instant'});view.querySelector('.errand-return')?.focus({preventScroll:true});showToast('Encargo resuelto. Has recibido un sello.');}else if(result==='incorrect')showToast('No coincide con las dos indicaciones. Revisa las notas.');else if(result==='incomplete')showToast('Faltan indicaciones o elecciones.');}
+  else if(a==='full-shelf402')openFullShelf402();
+  else if(a==='shelf-current402'){closeModal();setRoute('case');}
+  else if(a==='shelf-resume402'){closeModal();resumePaused397(btn.dataset.id);}
   else if(a==='start-daily')startDaily(btn.dataset.date);
   else if(a==='resume-paused397')resumePaused397(btn.dataset.id);
   else if(a==='start-endless')startEndless(btn.dataset.mode);
