@@ -624,13 +624,13 @@ function dailyStampCollection399(){
 let shownDaily396='';
 function refreshDailyDesk396(){if(route==='home'&&!modalRoot.innerHTML&&shownDaily396!==dateKeyLocal())renderHome();}
 function dailyFront396(daily,desk){
- const d=desk,done=d.state==='done',going=d.state==='active',art=caseObjectArt384(daily.object),date=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d.today+'T12:00:00'));
+ const d=desk,done=d.state==='done',going=d.state==='active',art=caseObjectArt384(daily.object),sceneArt=caseInterior(daily.scene),date=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d.today+'T12:00:00'));
  const label=done?(d.canReview?'Ver resolución':'Repetir caso de hoy'):going?'Continuar caso diario':'Investigar el caso de hoy';
  const blocked=!going&&!d.canReview&&shelfCapacity402(save,daily.id).full;
  const action=blocked?'data-action="full-shelf402"':(going&&!d.resumeFromPause||done&&d.canReview)?'data-route="case"':'data-action="start-daily" data-date="'+d.today+'"';
  return `<section class="daily-front396" aria-label="Caso diario de hoy">
  <header class="daily-front-line"><strong>CASO DE HOY</strong><time datetime="${d.today}">${esc(date)}</time></header>
- <div class="daily-front-main"><div><span class="daily-front-status ${done?'done':''}">${done?'✓ Resuelto':going?'En investigación':'Nuevo expediente'}</span><h1>${esc(daily.title)}</h1><p>${done?'Buen trabajo. Mañana te espera otro misterio.':going?esc(d.progress.read+'/'+d.progress.total+' informes examinados'):'Descubre quién, cómo y por qué.'}</p></div>${art?`<figure class="daily-front-art"><img src="${art}" alt=""></figure>`:''}</div>
+ <div class="daily-front-main"><div><span class="daily-front-status ${done?'done':''}">${done?'✓ Resuelto':going?'En investigación':esc(daily.kind)}</span><h1>${esc(daily.title)}</h1><p>${done?'Buen trabajo. Mañana te espera otro misterio.':going?esc(d.progress.read+'/'+d.progress.total+' informes examinados'):'Descubre quién, cómo y por qué.'}</p><small class="daily-location406">${esc(daily.scene)}</small></div>${art||sceneArt?`<figure class="daily-front-art daily-cover406" aria-label="Ilustración decorativa del expediente">${sceneArt?`<img class="daily-scene406" src="${sceneArt}" alt="">`:''}${art?`<img class="daily-object406" src="${art}" alt="">`:''}</figure>`:''}</div>
  <div class="daily-front-meta"><span>${done?'✓ '+d.record.reward+' monedas recibidas':esc(daily.clues.length+' informes · '+daily.suspects.length+' personas')}</span>${!done?`<span>Hasta ${daily.baseReward} monedas</span>`:''}</div>
  <button class="btn daily-front-cta" ${action}>${blocked?'Retomar un expediente':label}</button>${blocked?`<p class="shelf-notice402">Estantería llena. Termina un expediente para investigar este caso. Ninguno caduca.</p>`:''}
  <div class="daily-front-links"><button class="text-action" data-route="archive">Archivo diario</button><button class="text-action" data-action="help">Cómo se juega</button></div></section>
@@ -1109,7 +1109,7 @@ async function checkOfflineReady405(){
  const label=$('#offline-ready405');if(!label)return;
  let ready=false;
  try{const name='bramblewick-v'+GAME_VERSION;if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&'caches' in globalThis&&(await caches.keys()).includes(name)){
- const cache=await caches.open(name),paths=['./index.html','./app.js?v=405','./styles.css?v=405','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
+ const cache=await caches.open(name),paths=['./index.html','./app.js?v=406','./styles.css?v=406','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
  }}catch{}
  if(label.isConnected){label.textContent=ready?'✓ Archivos del juego preparados para abrir sin conexión.':'Aún no se ha podido confirmar la copia sin conexión. Abre el juego con internet primero.';label.classList.toggle('ready',ready);}
 }

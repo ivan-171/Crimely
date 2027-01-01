@@ -114,3 +114,6 @@ Icono original Blender con cuaderno y lupa, versiones 192/512, manifiesto establ
 
 ### 4.0.5 · Disponibilidad local
 La ayuda móvil comprueba el caché de la versión y los recursos imprescindibles antes de afirmar que están preparados para abrir sin conexión; el service worker utiliza únicamente su propio caché vigente. No promete almacenamiento permanente.
+
+### 4.0.6 · Portada del expediente
+Pequeña postal del lugar real y objeto del caso, categoría y ubicación visibles, sin añadir pistas ni cambiar la solución. CTA diario conservado.
