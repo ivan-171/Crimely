@@ -688,3 +688,26 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .map-cast-state{align-self:end}
 @media(min-width:351px) and (max-width:699px){.map-cast-grid:not(.single) .map-cast-member{grid-template-rows:78px max-content 1fr 24px}.map-cast-grid:not(.single) .map-cast-figure,.map-cast-grid:not(.single) .map-cast-figure img{height:78px}.map-cast-member small{font-size:11px}}
 @media(min-width:700px){.map-cast-grid:not(.single) .map-cast-member{grid-template-rows:105px max-content 1fr 24px}.map-cast-grid:not(.single) .map-cast-figure,.map-cast-grid:not(.single) .map-cast-figure img{height:105px}}
+
+/* A cast shelf with selectable case files instead of seven vertically repeated dossiers. */
+.suspect-lineup{margin:0 0 14px;padding:4px 0 8px;scroll-margin-top:68px;border-bottom:1px solid #c8bbaa}
+.lineup-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:8px;color:#21374a}
+.lineup-heading h3{font-family:Georgia,serif;font-size:21px;line-height:1.15;margin:3px 0 0}
+.lineup-heading>div>small{font-size:10px;font-weight:700;letter-spacing:.06em;color:#665849}
+.lineup-heading>span{font-size:15px;font-weight:700;white-space:nowrap;line-height:1.1;text-align:right}.lineup-heading>span small{display:block;font-size:10px;font-weight:400;color:#574f47}
+.lineup-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px 0 6px;border-bottom:2px solid #ab8f6e;background:linear-gradient(to bottom,#f0eadc99,#dbd0b72c);}
+.lineup-person{min-width:0;min-height:44px;display:grid;grid-template-rows:56px max-content 1fr;align-items:start;gap:3px;padding:5px 2px;background:transparent;border:0;border-bottom:3px solid transparent;color:#1f3345;text-align:center;cursor:pointer;font:inherit;line-height:1.1}
+.lineup-person .lineup-figure{height:56px;display:grid;place-items:center;position:relative;isolation:isolate}
+.lineup-figure:before{content:'';position:absolute;bottom:2px;width:50%;height:5px;border-radius:50%;background:#cbb99b;z-index:-1}
+.lineup-figure img{height:56px;max-width:100%;object-fit:contain;display:block}
+.lineup-person strong{font-size:12px;line-height:1.14;overflow-wrap:anywhere;align-self:start}
+.lineup-tag{font-size:10px;color:#60564a;line-height:1.08;overflow-wrap:anywhere;align-self:end}
+.lineup-tag.interviewed{color:#315744}.lineup-tag.marked-suspect{color:#7d3e2d}.lineup-tag.marked-clear{color:#365468}
+.lineup-person.chosen{background:#e5d7b6;border-bottom-color:#8d593d}.lineup-person:hover{background:#e9dfcc}.lineup-person:focus-visible{outline:2px solid #79455a;outline-offset:-2px}
+.lineup-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#665849}.lineup-controls button{min-height:44px}.lineup-return{min-height:44px;margin:6px 0}
+#lineup-detail{scroll-margin-top:75px}.single-dossier{grid-template-columns:1fr!important}.single-dossier .suspect-card{min-width:0}
+@media(min-width:351px) and (max-width:699px){.lineup-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.lineup-person{grid-template-rows:62px max-content 1fr}.lineup-person .lineup-figure,.lineup-figure img{height:62px}}
+@media(min-width:700px){.lineup-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}.lineup-person{grid-template-rows:95px max-content 1fr;padding:6px 5px}.lineup-person .lineup-figure,.lineup-figure img{height:95px}.lineup-person strong{font-size:14px}.lineup-tag{font-size:12px}.single-dossier{max-width:780px}.lineup-heading h3{font-size:25px}}
+/* Four slots per row on even the narrowest phone, with a direct comparison shortcut. */
+@media(max-width:350px){.lineup-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.lineup-person{grid-template-rows:50px max-content 1fr}.lineup-person .lineup-figure,.lineup-figure img{height:50px}.lineup-person strong{font-size:11px}.lineup-tag{font-size:9px}}
+.lineup-controls .text-action{font-size:12px;padding:4px 3px;color:#6b3244}.lineup-controls .text-action+button{color:#24364b}.suspect-lineup{scroll-margin-top:68px}#lineup-detail h3:focus{outline:none}

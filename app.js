@@ -1,5 +1,5 @@
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '3.6.7';
+const GAME_VERSION = '3.6.8';
 const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -2099,16 +2099,29 @@ function renderCase() {
 function motiveLabel(n){return n===1?'débil':n===2?'moderado':'fuerte';}
 function motiveExplanation(n){return n===1?'El asunto apenas le afectaba personalmente.':n===2?'Tenía algo que ganar o evitar, aunque no era decisivo.':'Se jugaba una consecuencia importante: dinero, reputación, puesto o una decisión relevante.';}
 function markLabel(m){return m==='clear'?'✓ Descartada':m==='suspect'?'! Vigilar':'○ Sin clasificar';}
-function renderSuspects(ac) {
-  const c=ac.caseData;
-  return `${compareCover()}<div class="suspect-grid">${c.suspects.map((s,i)=>{
-    const interviewed=ac.interviewed.includes(s.id); const mark=ac.marks[s.id]||'';
-    return `<article class="suspect-card ${mark?`mark-${mark}`:''}">
-      <div class="suspect-head"><div class="suspect-name"><div class="suspect-avatar">${portrait(s)}</div><div><h3>${esc(s.name)}</h3><small>${esc(s.role)} · ${esc(s.personality)}</small></div></div><button class="btn ghost mark-btn" data-action="cycle-mark" data-id="${s.id}" title="Toca para alternar entre vigilar, descartar y sin clasificar">${markLabel(mark)}</button></div>
+let lineupCase='',lineupPerson='',lineupAll=false;
+function lineupState(ac,caseId,person,all){
+ const c=ac.caseData,same=caseId===c.id,selected=same&&c.suspects.some(p=>p.id===person)?person:c.suspects[0]?.id||'';
+ return {id:c.id,selected,all:same&&!!all};
+}
+function lineupFigure(s,ac,selected,all){
+ const key=residentPortraitKey(s.name,ac.caseData.suspects.map(p=>p.name)),img=CASE_CAST_367[key]||RESIDENT_3D_352[key],mark=ac.marks[s.id]||'',interviewed=ac.interviewed.includes(s.id);
+ const tag=mark?markLabel(mark):(interviewed?'✓ Entrevista':'Sin entrevistar');
+ return `<button type="button" class="lineup-person ${!all&&s.id===selected?'chosen':''}" aria-label="Ver ficha de ${esc(s.name)} · ${esc(tag)}" aria-pressed="${!all&&s.id===selected}" aria-controls="lineup-detail" data-action="lineup-select" data-id="${esc(s.id)}"><span class="lineup-figure"><img src="${img}" alt="" decoding="async"/></span><strong>${esc(s.name)}</strong><small class="lineup-tag ${mark?'marked-'+mark:interviewed?'interviewed':''}">${esc(tag)}</small></button>`;
+}
+function suspectDossier(s,ac){
+ const interviewed=ac.interviewed.includes(s.id); const mark=ac.marks[s.id]||'';
+    return `<article id="suspect-${esc(s.id)}" class="suspect-card ${mark?`mark-${mark}`:''}">
+      <div class="suspect-head"><div class="suspect-name"><div class="suspect-avatar">${portrait(s)}</div><div><h3 tabindex="-1">${esc(s.name)}</h3><small>${esc(s.role)} · ${esc(s.personality)}</small></div></div><button class="btn ghost mark-btn" data-action="cycle-mark" data-id="${s.id}" title="Toca para alternar entre vigilar, descartar y sin clasificar">${markLabel(mark)}</button></div>
       <div class="suspect-facts"><div><small>Objeto que llevaba</small><span>${esc(s.item)}</span></div><div><small>Llave o credencial disponible</small><span>${esc(s.access)}</span></div><div><small>Rastro asociado</small><span>${esc(s.trace)}</span></div><div><small>Entrevista</small><span>${interviewed?'Hecha':'Pendiente'}</span></div></div>
-      ${interviewed?`<div class="statement"><strong>Vínculo con el asunto:</strong> ${esc(s.relation)}.<br><strong>Interés aparente:</strong> ${motiveLabel(s.motiveStrength)} — ${esc(motiveExplanation(s.motiveStrength))}<br><strong>${esc(interviewPresentation(ac,s.id)?.label||'Registro')}:</strong> ${esc(interviewPresentation(ac,s.id)?.text||'')}<p class="small interview-scope">El interés aparente no equivale al motivo reconstruido.</p></div>`:`<div class="btn-row"><button class="btn secondary" data-action="interview" data-id="${s.id}">Entrevistar y ver su contexto</button></div>`}
+      ${interviewed?`<div class="statement"><strong>Vínculo con el asunto:</strong> ${esc(s.relation)}.<br><strong>Interés aparente:</strong> ${motiveLabel(s.motiveStrength)} — ${esc(motiveExplanation(s.motiveStrength))}<br><strong>${esc(interviewPresentation(ac,s.id)?.label||'Registro')}:</strong> ${esc(interviewPresentation(ac,s.id)?.text||'')}<p class="small interview-scope">El interés aparente no equivale al motivo reconstruido.</p></div>`:ac.solved?'<p class="small interview-scope">No se entrevistó antes de cerrar el expediente.</p>':`<div class="btn-row"><button class="btn secondary" data-action="interview" data-id="${s.id}">Entrevistar y ver su contexto</button></div>`}
     </article>`;
-  }).join('')}</div>`;
+
+}
+function renderSuspects(ac){
+ const c=ac.caseData,st=lineupState(ac,lineupCase,lineupPerson,lineupAll);lineupCase=st.id;lineupPerson=st.selected;lineupAll=st.all;
+ const visible=st.all?c.suspects:c.suspects.filter(p=>p.id===st.selected);
+ return `<section class="suspect-lineup" aria-label="Elenco del expediente" id="suspect-lineup"><header class="lineup-heading"><div><small>FICHERO DEL DETECTIVE</small><h3>Personas del expediente</h3></div><span>${ac.interviewed.length}/${c.suspects.length} <small>entrevistadas</small></span></header><div class="lineup-strip" role="group" aria-label="Elige una ficha">${c.suspects.map(s=>lineupFigure(s,ac,st.selected,st.all)).join('')}</div><div class="lineup-controls"><button class="text-action" data-action="lineup-all" aria-pressed="${st.all}">${st.all?'Ver una ficha':'Ver todas las fichas'}</button><button class="text-action" data-case-tab="compare">Comparar dos fichas</button></div></section><section id="lineup-detail" aria-label="${st.all?'Todas las fichas':'Ficha seleccionada'}"><div class="suspect-grid ${st.all?'':'single-dossier'}">${visible.map(s=>suspectDossier(s,ac)).join('')}</div>${st.all?'':'<button class="text-action lineup-return" data-action="lineup-return">↑ Volver al elenco</button>'}</section>`;
 }
 function clueIllustration(cl){
   const k=cl.predicateKey||'',category=k.startsWith('route-')||k==='scene'?'location':k==='access'?'key':k==='trace'?'sample':k==='item-kind'||k.startsWith('fallback')?'object':cl.theoryType==='motive'||k==='motive'?'letter':cl.theoryType==='method'?'technical':'document';
@@ -2438,7 +2451,7 @@ document.addEventListener('click',e=>{
   if(e.target?.classList?.contains('modal-backdrop')){closeModal();return;}
   const btn=e.target.closest?.('[data-route],[data-action],[data-case-tab]');if(!btn)return;
   if(btn.dataset.route){setRoute(btn.dataset.route);return;}
-  if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();return;}
+  if(btn.dataset.caseTab){caseTab=btn.dataset.caseTab;renderCase();if(caseTab==='suspects'){$('#suspect-lineup')?.scrollIntoView?.({block:'start'});}return;}
   const a=btn.dataset.action;
   if(a==='audio-toggle'){if(audioArmed&&save.settings.sound)silenceAudio();else enableAudio();}
   else if(a==='office-hear'){if(officeWelcomeHear(save,btn.dataset.id)){effect('note');persist();renderOffice();}}
@@ -2521,8 +2534,11 @@ document.addEventListener('click',e=>{
   else if(a==='board-jump'){const card=$$('.board-slip').find(x=>x.dataset.boardClue===btn.dataset.id);if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:'instant'});}}
   else if(a==='board-person'){const ac=activeCase();if(ac?.caseData.suspects.some(s=>s.id===btn.dataset.id)){boardPerson=btn.dataset.id;refreshBoard();$$('[data-action=board-person]').find(x=>x.dataset.id===boardPerson)?.focus({preventScroll:true});}}
   else if(a==='board-link'){const clue=btn.dataset.id,person=btn.dataset.person,kind=['fits','conflicts','unsure'].find(k=>btn.classList.contains(k));if(setBoardLink(activeCase(),person,clue,btn.dataset.stance)){effect('note');persist();refreshBoard();$$('[data-action=board-link]').find(x=>x.dataset.id===clue&&x.dataset.person===person&&x.classList.contains(kind))?.focus({preventScroll:true});}}
-  else if(a==='interview')interview(btn.dataset.id);
-  else if(a==='cycle-mark')cycleMark(btn.dataset.id);
+  else if(a==='lineup-select'){const ac=activeCase();if(ac?.caseData.suspects.some(p=>p.id===btn.dataset.id)){lineupCase=ac.caseData.id;lineupPerson=btn.dataset.id;lineupAll=false;refreshBoard();const detail=$('#lineup-detail'),head=detail?.querySelector('h3');head?.focus({preventScroll:true});if(detail&&(detail.getBoundingClientRect().top>120||detail.getBoundingClientRect().top<60))detail.scrollIntoView?.({block:'start'});}}
+  else if(a==='lineup-all'){const ac=activeCase();if(ac){lineupAll=!lineupAll;refreshBoard();$('[data-action="lineup-all"]')?.focus({preventScroll:true});}}
+  else if(a==='lineup-return'){$('#suspect-lineup')?.scrollIntoView?.({block:'start'});$$('[data-action="lineup-select"]').find(e=>e.dataset.id===lineupPerson)?.focus({preventScroll:true});}
+  else if(a==='interview'){interview(btn.dataset.id);if(caseTab==='suspects')$$('.suspect-card').find(el=>el.id==='suspect-'+btn.dataset.id)?.querySelector('h3')?.focus({preventScroll:true});}
+  else if(a==='cycle-mark'){cycleMark(btn.dataset.id);if(caseTab==='suspects')$$('[data-action="cycle-mark"]').find(el=>el.dataset.id===btn.dataset.id)?.focus({preventScroll:true});}
   else if(a==='open-resolution')openResolution();
   else if(a==='resolution-field'){if(RESOLUTION_FIELDS.some(([key])=>key===btn.dataset.id)){resolutionField=btn.dataset.id;openResolution(true);modalRoot.querySelector?.('.verdict-slot.active')?.focus({preventScroll:true});}}
   else if(a==='resolution-pick')chooseResolution(btn.dataset.field,btn.dataset.id);

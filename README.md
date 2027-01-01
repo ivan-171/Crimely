@@ -351,3 +351,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Doce figuras originales de cuerpo completo producidas en Blender, más residentes existentes. Cada figura comparte la identidad visual del retrato y se toca entera para abrir la conversación o ficha. El registro conserva exactamente la hora y los ocupantes: no afirma posiciones físicas ni indica soluciones.
 - Tres testigos caben a 320 px, botones de 83×144 px, imágenes mayores a 393 y escritorio, acciones alineadas y estado de entrevista persistente. Las fichas de casos cerrados no cuentan nuevas entrevistas.
 - 54 suites, 2.690 identidades comprobadas; Chrome 320/393/1280, diario resuelto 7/7 +85, recarga 185 y apertura de expediente largo y dos grupos distintos. No iPhone físico.
+
+### 3.6.8 — El fichero de personajes
+- El apartado Personas muestra el elenco completo de miniaturas 3D y una ficha seleccionada. Cambia de personaje con un toque, vuelve al elenco, usa la lista completa opcional o compara dos fichas directamente. Seleccionar una figura no entrevista ni modifica el expediente. Las marcas son propias del jugador; las fichas cerradas no ofrecen entrevistas imposibles.
+- Chrome 320×568, siete personajes visibles en dos filas en el primer vistazo a Personas. Objetivos 69×104 px; botón de entrevista del séptimo personaje tras un toque en y347 (antes y2646 sin desplazamiento). En 393 y escritorio se mantiene el reparto sin desbordamientos. Foco en la ficha, retorno y cambio de lista, cotejo, marca y entrevista conservada tras recarga.
+- 55 suites, 505 elencos y 2.690 identidades; diario 7/7 correcto +85 a185, cierre preservado. Datos del caso, economía y guardado intactos. No iPhone físico.
