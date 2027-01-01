@@ -433,3 +433,7 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 ### 3.8.4 — Objetos del misterio
 - 50 elementos del expediente tienen una ilustración neutra: 24 nuevos objetos originales en Blender más ilustraciones originales anteriores. Se elige únicamente con la etiqueta pública del objeto, nunca con el responsable, método, móvil, escenario o pruebas; se indica que el dibujo no añade pistas.
 - 71 suites y 2.005 expedientes generados/historias comprobados. Chrome 320/393/1280: mapa antiguo, gato, tarta y libreta; el primer informe del caso de hoy queda completamente accesible en 320 (y403–503, navegación y506). Caso diario completo 7/7, Jasper, +85 a185, una medalla y un caso guardados tras recarga. No iPhone físico.
+
+### 3.8.5 — Archivo de investigaciones
+- Expedientes diarios ilustrados, con selección de todos, pendientes o resueltos, contadores del periodo, estado en curso y acción directa Continuar/Repetir. Los periodos de 30, 90 y 365 días cargan primero 30 expedientes y ofrecen ver los siguientes, manteniendo el foco; cualquier fecha anterior sigue disponible.
+- 72 suites, 567 estados de filtro, Chrome 320/393/1280: primera fila A desbordaba a x350; B ajustada a x295 con botón completo de 48×44px. Caso diario abierto desde archivo, 1/7 reanudado, 7/7 cierre y +85 a185, filtro pasa 29 pendientes/1 resuelto, repetición sin doble premio, 90/365 y 60 resultados con botones dentro, fecha 30 dic y saldo185 tras recarga. No iPhone físico.

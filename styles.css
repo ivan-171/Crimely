@@ -1121,6 +1121,17 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
  .briefing-object-384 img{width:53px;height:53px}
  .briefing-object-384 figcaption{font-size:9px;max-width:64px}
 }
+
+/* 3.8.5 · Personal daily archive */
+.archive-date-385{margin:0 0 7px;padding:8px 0!important}.archive-date-385 h3{margin:0 0 4px;font-size:17px}.archive-date-385 input{min-height:44px;background:transparent;border:1px solid #9a9da0;padding:6px;min-width:0;color:#25354a;font:13px Arial,sans-serif}.archive-date-385 .btn-row{margin:0;gap:6px;flex-wrap:nowrap}.archive-controls{margin-bottom:5px}.archive-controls p{margin:0}.archive-controls select{min-height:44px;background:#f0ede6;border:1px solid #aeb1b6;border-radius:2px;color:#25354a}.archive-filters-385{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0 8px;border-bottom:1px solid #aeb1b6}.archive-filters-385 button{min-height:44px;padding:3px 4px;background:none;border:0;border-bottom:3px solid transparent;color:#25354a;font:600 12px Arial,sans-serif}.archive-filters-385 button strong{display:block;font:700 12px Georgia,serif}.archive-filters-385 button[aria-pressed=true]{border-bottom-color:#963e4b;color:#963e4b}.archive-dossier-385{gap:7px;padding:7px 3px!important;align-items:center}.archive-object-385{flex:0 0 42px;width:42px;height:42px;object-fit:contain}.archive-dossier-385 .left{min-width:0}.archive-dossier-385 .left strong{font:700 14px/1.2 Georgia,serif;overflow-wrap:anywhere;display:block}.archive-dossier-385 .left small{font-size:11px;display:block;line-height:1.2}.archive-state-385{font:600 10px/1.3 Arial,sans-serif;color:#53616e;display:block}.archive-state-385.done{color:#386c52}.archive-state-385.open{color:#963e4b}.archive-dossier-385 .btn{min-height:44px;padding:4px 8px;min-width:48px;font-size:12px}.archive-empty-385{color:#53616e;padding:12px 0;font:14px/1.45 Georgia,serif}@media(min-width:700px){.archive-object-385{flex-basis:54px;width:54px;height:54px}.archive-dossier-385 .left strong{font-size:16px}}
 /* Maintain all of the first investigation control on 320px. */
 @media(max-width:350px){.case-lead-384.has-object h1{font-size:22px;line-height:1.04}.case-lead-384.has-object .case-intro{margin:2px 0 4px!important}.briefing-object-384 img{width:50px;height:50px}}
 @media(min-width:700px){.case-lead-384.has-object{grid-template-columns:minmax(0,1fr) 110px;gap:14px}.briefing-object-384 img{width:84px;height:84px}}
+
+.archive-more-385{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 0;color:#53616e;font:12px Arial,sans-serif}.archive-more-385 .btn{min-height:44px}
+/* Prevent the archive grid's intrinsic minimum from widening a narrow phone. */
+.archive-list:has(.archive-dossier-385){grid-template-columns:minmax(0,1fr)}
+.archive-dossier-385{min-width:0;width:100%;box-sizing:border-box}
+.archive-dossier-385 .left{flex:1 1 0;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.archive-dossier-385 .left strong,.archive-dossier-385 .left small{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:880px){.archive-list:has(.archive-dossier-385){grid-template-columns:repeat(2,minmax(0,1fr))}}
