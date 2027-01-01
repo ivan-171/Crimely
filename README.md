@@ -459,3 +459,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.6 — El caso diario, primero
 - Al abrir el juego aparece el expediente diario con fecha, pistas, recompensa y botón directo. Los casos en curso y resueltos se distinguen, las fechas anteriores siguen accesibles desde Archivo diario y las historias son opcionales. No existen castigos por saltarse días.
+
+### 3.9.7 — Expedientes en pausa
+- Cambia de una historia al diario sin perder pistas, notas ni reconstrucción. Hasta doce borradores inacabados se conservan; el caso diario indica si puede retomarse y el archivo muestra los expedientes en pausa. No se descarta ninguno al alcanzar el límite.

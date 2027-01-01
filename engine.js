@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.9.6';
+export const GAME_VERSION = '3.9.7';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -690,6 +690,7 @@ export function defaultSave() {
     equippedDecor: [],
     achievements: {},
     activeCase: null,
+    pausedCases: [],
     officeIntro: 'new',
     villageMemories: [],
     settings: { reducedMotion: false, sound: false, music: true, effects: true, volume: .45 },
@@ -731,6 +732,34 @@ function normalizeActiveCase(raw){
     return ac;
   }catch{return null;}
 }
+// An unfinished case can be put on the shelf and resumed without losing notes.
+export const PAUSED_CASE_LIMIT_397=12;
+export function normalizePausedCases397(raw,activeId=null){
+ const out=[],seen=new Set(activeId?[activeId]:[]);
+ if(!Array.isArray(raw))return out;
+ for(const entry of raw){
+  const ac=normalizeActiveCase(entry);
+  if(!ac||ac.solved||seen.has(ac.caseData.id))continue;
+  seen.add(ac.caseData.id);out.push(ac);
+ }
+ return out;
+}
+export function switchCase397(save,target){
+ const next=normalizeActiveCase(target);if(!next||next.solved)return 'invalid';
+ const active=save.activeCase,activeId=active?.caseData?.id;
+ if(activeId===next.caseData.id&&!active.solved)return 'same';
+ const parked=normalizePausedCases397(save.pausedCases,activeId),index=parked.findIndex(x=>x.caseData.id===next.caseData.id);
+ const chosen=index>=0?parked[index]:next;
+ if(index>=0)parked.splice(index,1);
+ if(active&&!active.solved&&activeId){
+  if(parked.length>=PAUSED_CASE_LIMIT_397&&index<0)return 'full';
+  const previous=normalizeActiveCase(active);if(!previous)return 'invalid';
+  parked.unshift(previous);
+ }
+ save.pausedCases=parked;save.activeCase=chosen;
+ return index>=0?'resumed':'new';
+}
+export function pausedCaseList397(save){return normalizePausedCases397(save.pausedCases,save.activeCase?.caseData?.id).map(x=>({id:x.caseData.id,title:x.caseData.title,read:x.revealed.length,total:x.caseData.clues.length,isDaily:!!x.caseData.isDaily,date:x.caseData.dateKey||null}));}
 export function normalizeSave(save) {
   const base = defaultSave();
   if (!isRecord(save)) return base;
@@ -761,6 +790,7 @@ export function normalizeSave(save) {
   merged.paperSequences=normalizeSequences(save.paperSequences);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
   merged.activeCase=normalizeActiveCase(save.activeCase);
+  merged.pausedCases=normalizePausedCases397(save.pausedCases,merged.activeCase?.caseData?.id);
   merged.officeIntro=['new','skip','done'].includes(save.officeIntro)?save.officeIntro:'skip';
   if(merged.errands.seeds?.done)merged.officeIntro='done';
   else if(merged.activeCase||merged.solved>0)merged.officeIntro='skip';
@@ -1178,11 +1208,12 @@ export function dailyDesk396(save,today=dateKeyLocal()){
  const safe=validPaperDate(today)?today:dateKeyLocal();
  const active=save.activeCase,record=save.dailySolved?.[safe]||null;
  const same=!!(active?.caseData?.isDaily&&active.caseData.dateKey===safe);
- const ongoing=!!(active&&!active.solved&&active.caseData),resume=ongoing&&same&&!record;
+ const ongoing=!!(active&&!active.solved&&active.caseData),activeToday=ongoing&&same&&!record;
+ const paused=(save.pausedCases||[]).find(x=>x?.caseData?.isDaily&&x.caseData.dateKey===safe&&!x.solved),resume=activeToday||!!(!record&&paused);
  const state=record?'done':resume?'active':'pending';
  const days=dailyArchiveKeys(7,new Date(safe+'T12:00:00')).reverse().map(date=>({date,today:date===safe,done:!!save.dailySolved?.[date]}));
- return {today:safe,state,record:record?{reward:natural(record.reward)}:null,ongoingOther:ongoing&&!resume?{title:active.caseData.title,isToday:same}:null,
-   canReview:!!(same&&active?.solved),progress:resume?{read:(active.revealed||[]).length,total:active.caseData.clues.length}:null,
+ return {today:safe,state,record:record?{reward:natural(record.reward)}:null,ongoingOther:ongoing&&!activeToday?{title:active.caseData.title,isToday:same}:null,
+   canReview:!!(same&&active?.solved),resumeFromPause:resume&&!activeToday,progress:resume?{read:((activeToday?active:paused).revealed||[]).length,total:(activeToday?active:paused).caseData.clues.length}:null,
    days,total:Object.keys(save.dailySolved||{}).filter(validPaperDate).length};
 }
 

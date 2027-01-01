@@ -3,7 +3,8 @@ import {
   defaultSave, normalizeSave, dateKeyLocal, rewardForResult, levelFromReputation,
   getDecorCatalog, checkAchievements, achievementDefinitions, dailyArchiveKeys, residentRoster, recordResidentCase, meetResident, dailyVisitor, residentLine, residentKey, normalizeBoard, setBoardLink, setBoardNote, emptyBoard, storyCatalog, storyUnlocked, generateStoryCase, completeStory, railFinished, festivalUnlocked, festivalCardForDay, claimFestivalCard, FESTIVAL_CARDS, dayPhase, ERRANDS, errandState, hearErrand, chooseErrand, resetErrandDraft, completeErrand, villageState, VILLAGE_PLACES, normalizeComparison, comparisonView, selectComparisonPerson, selectComparisonClue, VILLAGE_DISCOVERIES, normalizeDiscoveries, discoveryList, collectDiscovery, contextualResidentLine, CARILLON_SYMBOLS, CARILLON_CLUES, normalizeCarillon, startCarillon, readCarillonClue, rotateCarillon, resetCarillon, solveCarillon, MOSAIC_TARGETS, MOSAIC_OBJECTS, normalizeMosaic, beginMosaic, findMosaic, swapMosaic, solveMosaic, observationFields, normalizeObservations, observeField, observationReady, normalizeRouteBoard, routeBoardView, routeBoardPerson, routeBoardTime, toggleRoutePin, routePinNote, generateNewspaper, newspaperState, validPaperDate, readPaperClue, choosePaperCard, excludePaperCard, solveNewspaper, generateSequence, sequenceState, readSequenceClue, swapSequence, resetSequence, solveSequence, collectionSummary, collectionMonth, collectionMemories, officeWelcomeStep, officeWelcomeHear, officeWelcomeChoose, officeWelcomeFinish, VILLAGE_FOOT, villageWalkPath, VILLAGE_FOOT_390, villageWalkPath390, villageScene, recordVillageScene, villageSceneMemories, investigationDesk, resolutionDraftState, pickResolution, evaluateResolution, interviewPresentation, caseNarrativeBrief, caseNarrativeResolution, reportPurpose, deductionNotebook, closureReview, CAREER_STAGES, careerGoals,
   MUSEUM_LABEL_DONORS_392,MUSEUM_LABEL_OBJECTS_392,MUSEUM_LABEL_CLUES_392,museumLabelsOpen392,normalizeMuseumLabels392,setMuseumLabel392,solveMuseumLabels392,
- dailyDesk396
+ dailyDesk396,
+ switchCase397,pausedCaseList397
 } from './engine.js';
 
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -123,13 +124,19 @@ function makeCaseState(caseData, replay=false) {
   return { caseData, board:emptyBoard(), observations:{}, routeBoard:{}, revealed:[], interviewed:[], marks:{}, wrongCount:0, focus:caseData.focusMax, solved:false, reward:0, replay, resolutionDraft:{culpritId:'',method:'',motive:''}, startedAt:Date.now(), finishedAt:null };
 }
 function startCase(caseData, replay=false) {
-  if (save.activeCase && !save.activeCase.solved) {
-    if (save.activeCase.caseData.id===caseData.id) { caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case'); return false; }
-    if (!confirm('Tienes un caso sin terminar. Si empiezas este perderás el borrador anterior. ¿Seguro?')) return false;
-  }
-  if(save.officeIntro==='new')save.officeIntro='skip';
-  save.activeCase=makeCaseState(caseData,replay);
-  persist(); caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case'); return true;
+ const result=switchCase397(save,makeCaseState(caseData,replay));
+ if(result==='full'){showToast('Tienes 12 expedientes en pausa. Termina uno antes de abrir otro.');return false;}
+ if(result==='invalid'){showToast('No se pudo abrir el expediente. Tu investigación anterior sigue a salvo.');return false;}
+ if(save.officeIntro==='new')save.officeIntro='skip';
+ if(result!=='same')persist();caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case');return result==='new';
+}
+function resumePaused397(id){
+ const target=(save.pausedCases||[]).find(x=>x.caseData?.id===id);if(!target)return;
+ startCase(target.caseData,target.replay);
+}
+function pausedCasesPanel397(){
+ const items=pausedCaseList397(save);if(!items.length)return '';
+ return `<details class="paused-cases397"><summary>Expedientes en pausa <strong>${items.length}</strong></summary><p>Tu investigación está guardada. Puedes retomarla cuando quieras.</p>${items.map(x=>`<article><div><strong>${esc(x.title)}</strong><small>${x.isDaily?'Diario · '+esc(dateLabel(x.date)):'Caso'} · ${x.read}/${x.total} informes</small></div><button class="btn secondary" data-action="resume-paused397" data-id="${esc(x.id)}">Continuar</button></article>`).join('')}</details>`;
 }
 function startDaily(key) {
   const solved=!!save.dailySolved[key];
@@ -601,7 +608,7 @@ function refreshDailyDesk396(){if(route==='home'&&!modalRoot.innerHTML&&shownDai
 function dailyFront396(daily,desk){
  const d=desk,done=d.state==='done',going=d.state==='active',art=caseObjectArt384(daily.object),date=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d.today+'T12:00:00'));
  const label=done?(d.canReview?'Ver resolución':'Repetir caso de hoy'):going?'Continuar caso diario':'Investigar el caso de hoy';
- const action=(going||done&&d.canReview)?'data-route="case"':'data-action="start-daily" data-date="'+d.today+'"';
+ const action=(going&&!d.resumeFromPause||done&&d.canReview)?'data-route="case"':'data-action="start-daily" data-date="'+d.today+'"';
  return `<section class="daily-front396" aria-label="Caso diario de hoy">
  <header class="daily-front-line"><strong>CASO DE HOY</strong><time datetime="${d.today}">${esc(date)}</time></header>
  <div class="daily-front-main"><div><span class="daily-front-status ${done?'done':''}">${done?'✓ Resuelto':going?'En investigación':'Nuevo expediente'}</span><h1>${esc(daily.title)}</h1><p>${done?'Buen trabajo. Mañana te espera otro misterio.':going?esc(d.progress.read+'/'+d.progress.total+' informes examinados'):'Descubre quién, cómo y por qué.'}</p></div>${art?`<figure class="daily-front-art"><img src="${art}" alt=""></figure>`:''}</div>
@@ -614,11 +621,11 @@ function dailyFront396(daily,desk){
 function renderHome() {
  const today=dateKeyLocal(),daily=generateCase(dailySeed(today),'standard',{isDaily:true,dateKey:today}),desk=dailyDesk396(save,today);
  shownDaily396=today;const open=save.activeCase&&!save.activeCase.solved;
- view.innerHTML=`${dailyFront396(daily,desk)}
+ view.innerHTML=`${dailyFront396(daily,desk)}${pausedCasesPanel397()}
     <section class="intake-desk"><div class="intake-heading"><div><div class="eyebrow">JUEGA MÁS SI TE APETECE</div><h2>Casos libres</h2></div><button class="text-action" data-route="archive">Archivo ›</button></div>
 
       <div class="intake-modes">${[['quick','Rápido','6 informes','4 sospechosos'],['standard','Normal','7 informes','5 sospechosos'],['long','Largo','9 informes','7 sospechosos']].map(([m,t,time,count])=>`<button data-action="start-endless" data-mode="${m}"><span class="intake-file" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 9h9l3-3h10v20H5zM9 14h14M9 19h14"/></svg></span><strong>${t}</strong><small>${time}</small><small>${count}</small></button>`).join('')}</div>
-      <p class="intake-note">${open?'Al empezar otro caso se te pedirá confirmación.':'Más informes y personas. El archivo diario no caduca.'}</p>
+      <p class="intake-note">${open?'Si empiezas otro caso, este quedará guardado en pausa.':'Más informes y personas. El archivo diario no caduca.'}</p>
     </section>
     ${detectiveCareer(true)}
     <div class="section-title"><h2>Historias del pueblo</h2><p>Los grandes cambios</p></div><div class="home-stories">${storyCover()}${railCover()}${museumCover386()}${eveningCover394()}</div>
@@ -945,8 +952,8 @@ function renderArchive() {
  const keys=dailyArchiveKeys(archiveDays), today=dateKeyLocal(),result=archiveSelection385(keys,save.dailySolved,archiveFilter385,save.activeCase);
  const criteria=[['all','Todos'],['pending','Pendientes'],['done','Resueltos']];
  view.innerHTML=`<div class="section-title"><h2>Archivo diario</h2><p>Ningún caso caduca</p></div><div class="archive-quick-links"><button data-route="newspaper">La Gaceta</button><button data-route="collection">Colección</button><button data-route="residents">Vecinos</button></div><article class="card archive-date-385"><h3>Ir a una fecha</h3><div class="btn-row"><input id="archive-date" aria-label="Fecha del expediente" type="date" max="${today}" value="${today}"><button class="btn secondary" data-action="open-archive-date">Abrir fecha</button></div></article><div class="archive-controls"><p class="small"><strong>${result.counts.done}/${result.counts.all}</strong> resueltos en este periodo</p><select id="archive-range" aria-label="Periodo del archivo"><option value="30" ${archiveDays===30?'selected':''}>30 días</option><option value="90" ${archiveDays===90?'selected':''}>90 días</option><option value="365" ${archiveDays===365?'selected':''}>365 días</option></select></div><div class="archive-filters-385" role="group" aria-label="Filtrar expedientes">${criteria.map(([id,label])=>`<button data-action="archive-filter" data-filter="${id}" aria-pressed="${archiveFilter385===id}">${label}<strong>${result.counts[id]}</strong></button>`).join('')}</div><div class="archive-list" aria-label="Expedientes ${criteria.find(x=>x[0]===archiveFilter385)?.[1]?.toLowerCase()||'todos'}">${result.items.slice(0,archiveVisible385).map(key=>{
- const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key}),done=!!save.dailySolved[key],open=result.active===key,art=caseObjectArt384(c.object);
- return `<article class="archive-item archive-dossier-385">${art?`<img loading="lazy" decoding="async" class="archive-object-385" src="${art}" alt="" width="42" height="42">`:''}<div class="left"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)}</small><span class="archive-state-385 ${done?'done':open?'open':''}">${open?'En curso':done?'Resuelto':'Por investigar'}</span></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}" aria-label="${open?'Continuar':done?'Repetir':'Abrir'} ${esc(c.title)} · ${esc(dateLabel(key))}">${open?'Continuar':done?'Repetir':'Abrir'}</button></article>`;
+ const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key}),done=!!save.dailySolved[key],open=result.active===key,paused=(save.pausedCases||[]).some(x=>x.caseData?.isDaily&&x.caseData.dateKey===key&&!x.solved),art=caseObjectArt384(c.object);
+ return `<article class="archive-item archive-dossier-385">${art?`<img loading="lazy" decoding="async" class="archive-object-385" src="${art}" alt="" width="42" height="42">`:''}<div class="left"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)}</small><span class="archive-state-385 ${done?'done':open||paused?'open':''}">${open?'En curso':paused?'En pausa':done?'Resuelto':'Por investigar'}</span></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}" aria-label="${open||paused?'Continuar':done?'Repetir':'Abrir'} ${esc(c.title)} · ${esc(dateLabel(key))}" >${open||paused?'Continuar':done?'Repetir':'Abrir'}</button></article>`;
  }).join('')||'<p class="archive-empty-385">No hay expedientes en este grupo. Puedes cambiar el filtro o la fecha.</p>'}</div>${result.items.length>archiveVisible385?`<div class="archive-more-385"><span>${archiveVisible385} de ${result.items.length} expedientes</span><button class="btn secondary" data-action="archive-more">Ver más expedientes</button></div>`:''}`;
 }
 
@@ -1137,6 +1144,7 @@ document.addEventListener('click',e=>{
   else if(a==='errand-reset'){if(resetErrandDraft(save,btn.dataset.id)){persist();renderErrands();view.querySelector('.errand-options button')?.focus();}}
   else if(a==='errand-submit'){const result=completeErrand(save,btn.dataset.id);if(result==='success'){effect('closed');persist();renderErrands();window.scrollTo({top:0,behavior:'instant'});view.querySelector('.errand-return')?.focus({preventScroll:true});showToast('Encargo resuelto. Has recibido un sello.');}else if(result==='incorrect')showToast('No coincide con las dos indicaciones. Revisa las notas.');else if(result==='incomplete')showToast('Faltan indicaciones o elecciones.');}
   else if(a==='start-daily')startDaily(btn.dataset.date);
+  else if(a==='resume-paused397')resumePaused397(btn.dataset.id);
   else if(a==='start-endless')startEndless(btn.dataset.mode);
   else if(a==='start-story')startStory(btn.dataset.id);
   else if(a==='claim-postcard')claimPostcard();
