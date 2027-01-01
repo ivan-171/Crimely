@@ -338,3 +338,6 @@ El cierre sustituye el sello plano por un sello de lacre modelado en Blender y p
 
 ### 3.6.4 — Dentro de los lugares
 Cuatro escenas interiores originales en Blender (Ayuntamiento, Hotel Mirlo, Mercado Cubierto y Museo Local), más cinco escenarios existentes conectados a los lugares de los registros. Cada imagen es decorativa y depende únicamente del nombre visible. Las personas, horas, entrevistas y pruebas siguen siendo las del expediente. En escritorio la escena y las fichas van en paralelo; en móvil se mantienen objetivos de 44px. 51 suites; 3.629 conjuntos de lugares, 1.688 ilustrados; Chrome320/393/1280, los cuatro escenarios nuevos, diario resuelto +85 y expediente largo en el museo comprobado.
+
+### 3.6.5 — Teatro, galería, biblioteca y casa del lago
+Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte abstracto de la galería, biblioteca con librerías y lámparas, salón del lago con ventana panorámica. Se conservan las imágenes anteriores; 13 de los 20 lugares tienen escena. En 2.000 casos muestreados, las escenas de incidente ilustradas pasan de 1.139 a 1.568 (78,4%). Sin inferencias sobre pistas, personas ni posiciones. 52 suites, 949 nuevos lugares ilustrados en 4.693 conjuntos de rutas. Chrome 320/393/1280: cuatro lugares y entrevistas, diario 7/7 +85, recarga y cambio de expediente sin perder saldo.
