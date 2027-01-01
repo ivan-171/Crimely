@@ -662,3 +662,29 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
  .location-visitor-ledger{min-width:0}
  .location-visitor-ledger .map-visitor:first-child{margin-top:0}
 }
+
+/* The verified visitor register is a touchable cast, not a row of tiny links. */
+.map-cast{min-width:0;padding:4px 0 8px}
+.map-cast-label{font-size:10px;font-weight:700;letter-spacing:.07em;color:#665849;border-bottom:1px solid #c8bbaa;padding:0 0 7px;margin-bottom:8px}
+.map-cast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.map-cast-member{min-width:0;min-height:44px;display:grid;grid-template-rows:66px auto auto 24px;align-content:start;justify-items:center;gap:3px;padding:2px 3px 4px;line-height:1.15;background:#f5f0e5;color:#2c2930;border:1px solid #d5c9b8;border-bottom:2px solid #967450;border-radius:4px;cursor:pointer;font:inherit;text-align:center}
+.map-cast-member:hover,.map-cast-member:focus-visible{background:#e8dfcd;outline:2px solid #886d43;outline-offset:1px}
+.map-cast-figure{position:relative;width:100%;height:66px;display:grid;place-items:center;isolation:isolate}
+.map-cast-figure img{height:65px;width:auto;max-width:100%;object-fit:contain;position:relative;z-index:1}
+.map-cast-shadow{position:absolute;width:60%;height:6px;bottom:1px;border-radius:50%;background:#cbbca5;z-index:0}
+.map-cast-member strong{width:100%;font-size:12px;line-height:1.16;overflow-wrap:anywhere;align-self:start}
+.map-cast-member small{font-size:10px;color:#62584b;line-height:1.17;overflow-wrap:anywhere}
+.map-cast-state{font-size:10px;font-weight:700;color:#713d48;align-self:end;white-space:nowrap;line-height:1.1}
+.map-cast-state.interviewed{color:#315744;white-space:normal}
+.map-cast-grid.single{grid-template-columns:1fr}
+.map-cast-grid.single .map-cast-member{grid-template-columns:72px 1fr;grid-template-rows:auto auto 22px;justify-items:start;text-align:left;gap:3px 9px;padding:3px 7px;min-height:78px}
+.map-cast-grid.single .map-cast-figure{grid-row:1/4;align-self:center}
+.map-cast-grid.single .map-cast-member strong{align-self:end;font-size:14px}
+@media(min-width:700px){.map-cast-member{grid-template-rows:94px auto auto 24px;gap:5px;padding:5px 5px 7px}.map-cast-figure,.map-cast-figure img{height:94px}.map-cast-member strong{font-size:14px}.map-cast-member small,.map-cast-state{font-size:12px}.map-cast-grid.single .map-cast-figure,.map-cast-grid.single .map-cast-figure img{height:80px}}
+@media(max-width:350px){.map-cast-grid{gap:4px}.map-cast-member{padding-inline:1px}.map-cast-member strong{font-size:11px}.map-cast-state{font-size:9px}}
+/* Keep the action aligned even with two-line occupations, and let 393px phones use their space. */
+.map-cast-member{grid-template-rows:66px max-content 1fr 24px;align-content:stretch}
+.map-cast-member small{align-self:start}
+.map-cast-state{align-self:end}
+@media(min-width:351px) and (max-width:699px){.map-cast-grid:not(.single) .map-cast-member{grid-template-rows:78px max-content 1fr 24px}.map-cast-grid:not(.single) .map-cast-figure,.map-cast-grid:not(.single) .map-cast-figure img{height:78px}.map-cast-member small{font-size:11px}}
+@media(min-width:700px){.map-cast-grid:not(.single) .map-cast-member{grid-template-rows:105px max-content 1fr 24px}.map-cast-grid:not(.single) .map-cast-figure,.map-cast-grid:not(.single) .map-cast-figure img{height:105px}}

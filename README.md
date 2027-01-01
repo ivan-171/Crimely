@@ -346,3 +346,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Siete nuevos escenarios originales modelados y renderizados en Blender: Tienda de Antigüedades, Jardín de Invierno, Panadería, Parque de los Sauces, Plaza del Reloj, Puente Viejo y Salón de Té. Los 20 lugares de los registros de investigación tienen ilustración; la ambientación no añade pistas ni afirma ubicaciones físicas.
 - Exteriores con fondo transparente sobre el papel del expediente, puente de piedra continuo y encuadres revisados. No cambia la lógica, el guardado ni la progresión.
 - 53 suites aprobadas; 1.005 escenas y 7.233 combinaciones de lugares/horarios, además de pruebas en Chrome a 320/393/1280 px, cierre diario y persistencia de entrevista. No sustituye una prueba en iPhone físico.
+
+### 3.6.7 — Testigos en miniatura
+- Doce figuras originales de cuerpo completo producidas en Blender, más residentes existentes. Cada figura comparte la identidad visual del retrato y se toca entera para abrir la conversación o ficha. El registro conserva exactamente la hora y los ocupantes: no afirma posiciones físicas ni indica soluciones.
+- Tres testigos caben a 320 px, botones de 83×144 px, imágenes mayores a 393 y escritorio, acciones alineadas y estado de entrevista persistente. Las fichas de casos cerrados no cuentan nuevas entrevistas.
+- 54 suites, 2.690 identidades comprobadas; Chrome 320/393/1280, diario resuelto 7/7 +85, recarga 185 y apertura de expediente largo y dos grupos distintos. No iPhone físico.
