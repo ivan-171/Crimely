@@ -129,3 +129,6 @@ Las pruebas ya examinadas abren la cronología pertinente o las fichas para cont
 
 ### 4.1.0 · Expediente especial semanal
 Un caso largo opcional cada lunes con 9 informes y 7 sospechosos, 135 monedas de recompensa base una única vez, semanas recuperables desde el archivo, sin racha o penalización. El diario sigue independiente y no cambia su cadencia.
+
+### 4.1.1 · Resoluciones archivadas
+Abre resolución de expedientes diarios y semanales ya cerrados sin activar repetición ni perder el caso actual. Repetir explícito y sin premio. Los pendientes nunca muestran solución.

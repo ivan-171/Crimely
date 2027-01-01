@@ -1,4 +1,4 @@
-export const GAME_VERSION = '4.1.0';
+export const GAME_VERSION = '4.1.1';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -840,6 +840,11 @@ export function recordWeekly410(save,ac){
  save.weeklySolved=save.weeklySolved||{};save.weeklySolved[c.weeklyKey]={solvedAt:validDate(ac.finishedAt)||Date.now(),reward:natural(ac.reward),title:c.title};return true;
 }
 export function weeklyArchive410(today=dateKeyLocal(),count=8){const key=weekKey410(today);if(!key)return [];const out=[];const d=new Date(key+'T12:00:00Z');for(let i=0;i<Math.max(1,Math.min(52,count));i++){const k=d.toISOString().slice(0,10);if(k<FIRST_WEEK_410)break;out.push(k);d.setUTCDate(d.getUTCDate()-7);}return out;}
+export function archivedResolution411(save,key,type='daily'){
+ const weekly=type==='weekly',record=weekly?save.weeklySolved?.[key]:save.dailySolved?.[key];if(!record||!validDate(record.solvedAt)||(weekly?!validWeek410(key):!validPaperDate(key)))return null;
+ const c=weekly?weeklyCase410(save,key):dailyCaseForDate400(save,key);if(!c?.solution)return null;
+ return {key,type,title:record.title||c.title,kind:c.kind,scene:c.scene,person:c.solution.culpritName,method:c.solution.method,motive:c.solution.motive,reward:natural(record.reward),solvedAt:record.solvedAt};
+}
 export function dailySeed(dateKey) { return hashString(`bramblewick|daily|${CASE_SEED_VERSION}|${dateKey}`); }
 export function endlessSeed(counter, mode='standard') { return hashString(`bramblewick|endless|${CASE_SEED_VERSION}|${mode}|${counter}`); }
 
