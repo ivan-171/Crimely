@@ -489,3 +489,6 @@ La ayuda móvil comprueba el caché de la versión y los recursos imprescindible
 
 ### 4.0.6 · Portada del expediente
 Pequeña postal del lugar real y objeto del caso, categoría y ubicación visibles, sin añadir pistas ni cambiar la solución. CTA diario conservado.
+
+### 4.0.7 · Copia portátil y restauración revisada
+Código JSON local y descarga opcional, revisión de monedas/casos/pausas antes de sustituir la partida, importación de archivo pasa por la misma revisión. No se envían datos externamente.

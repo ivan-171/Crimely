@@ -1,4 +1,4 @@
-export const GAME_VERSION = '4.0.6';
+export const GAME_VERSION = '4.0.7';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -809,6 +809,15 @@ export function dateKeyLocal(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+export function portableSave407(save){return JSON.stringify({game:'bramblewick',kind:'save',format:1,save});}
+export function inspectPortableSave407(text){
+ if(typeof text!=='string'||text.length>3000000)throw new Error('Copia demasiado grande o inválida');
+ const value=JSON.parse(text),wrapped=value?.kind==='save'&&value?.game==='bramblewick'&&value?.format===1,raw=wrapped?value.save:value;
+ if(!isRecord(raw)||typeof raw.version!=='string'||!/^\d+\.\d+\.\d+$/.test(raw.version)||!Number.isSafeInteger(raw.coins)||raw.coins<0||!Number.isSafeInteger(raw.solved)||raw.solved<0||!Array.isArray(raw.ownedDecor)||!isRecord(raw.dailySolved))throw new Error('Partida inválida');
+ const parsed=normalizeSave(raw);if(raw.activeCase&&!parsed.activeCase)throw new Error('Caso activo inválido');
+ if(Array.isArray(raw.pausedCases)&&parsed.pausedCases.length!==raw.pausedCases.length)throw new Error('Expedientes en pausa inválidos');
+ return {save:parsed,summary:{coins:parsed.coins,solved:parsed.solved,daily:Object.keys(parsed.dailySolved).length,paused:parsed.pausedCases.length,active:parsed.activeCase?.caseData?.title||null}};
+}
 export function dailySeed(dateKey) { return hashString(`bramblewick|daily|${CASE_SEED_VERSION}|${dateKey}`); }
 export function endlessSeed(counter, mode='standard') { return hashString(`bramblewick|endless|${CASE_SEED_VERSION}|${mode}|${counter}`); }
 
