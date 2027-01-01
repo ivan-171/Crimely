@@ -314,3 +314,6 @@ Cabecera compacta de una fila en teléfonos estrechos (58 px frente a 95 px a 32
 
 ### 3.5.6 — Veinte lugares reconocibles
 Quince nuevas miniaturas originales en Blender completan las cinco ya reutilizadas del pueblo: cada uno de los veinte lugares del expediente tiene su representación diferente y consistente en las fichas, el mapa, el reloj de rutas y la lupa. El mapa continúa siendo un esquema, no un plano a escala. 17.954 registros de rutas auditados, pruebas de contraste y movimientos. Sin cambios en casos, semillas, recompensas ni guardado.
+
+### 3.5.7
+Animación original del detective: atlas Blender de 16 poses, orientación en cada tramo y duración según distancia. Acciones y partidas intactas; opción de menos movimiento. QA Chrome 393 y 320: ida a estación, dos destinos rápidos (último gana), llegada directa con movimiento reducido y recuerdo de tetera guardado.

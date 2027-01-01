@@ -529,3 +529,14 @@ body:has(.resolution-modal) #toast{opacity:0;pointer-events:none}
 .rail-hero .eyebrow,.rail-hero .story-progress-line{color:#e3d6bc!important;opacity:1}
 .chapter-art>span{background:#e2d5b6!important;color:#423628!important}
 .clue-artwork{background:#e8dfcc;border:1px solid #c5b7a0;border-radius:4px}
+
+/* 3.5.7: four-direction hand-crafted walking frames, used only while travelling. */
+.walker-animated{display:none;position:absolute;inset:0;background-size:400% 400%;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 2px 2px #4f45385c)}
+.village-walker[data-walking=true] .walker-animated{display:block;animation:walker-frames-357 .48s steps(1,end) infinite}
+.village-walker[data-walking=true]>svg{visibility:hidden}
+.village-walker[data-direction=left] .walker-animated{background-position-y:33.333%}
+.village-walker[data-direction=up] .walker-animated{background-position-y:66.667%}
+.village-walker[data-direction=right] .walker-animated{background-position-y:100%}
+@keyframes walker-frames-357{0%{background-position-x:0%}25%{background-position-x:33.333%}50%{background-position-x:66.667%}75%{background-position-x:100%}100%{background-position-x:0%}}
+@media(prefers-reduced-motion:reduce){.village-walker[data-walking=true] .walker-animated{animation:none}}
+[data-quiet-motion=true] .village-walker[data-walking=true] .walker-animated{animation:none}
