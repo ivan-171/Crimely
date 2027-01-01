@@ -320,3 +320,6 @@ Animación original del detective: atlas Blender de 16 poses, orientación en ca
 
 ### 3.5.8
 Diez recuerdos originales modelados en Blender, integrados en escenas y cuaderno; nuevas poses de objetos con respuesta visual y menos movimiento. Revisados todos los escenarios; anclas ajustadas, dos objetos separados en correos y archivo a 320px. Jugados ambos casos del tren (5/5 cada uno, +220 a 320, nivel 2), mapa, campana y programa recogidos, cinco recuerdos persistentes al recargar. 44 suites aprobadas.
+
+### 3.5.9
+Panorama original de las calles, de día y de noche, y mercado de invierno construido en Blender. Agenda con título y acción reales: diario nuevo, reanudar, siguiente capítulo o paseo. Los modos libres y el archivo siguen disponibles. En 320px la acción diaria aparece 34.6px antes y los tres modos se ven sin bajar. Corrección contraste historia 8.55:1 y encuadre escritorio. QA diario completo +85, recarga, tres capítulos feria +330 a 515 y siguiente estación, 46 suites.

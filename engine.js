@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.5.8';
+export const GAME_VERSION = '3.5.9';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -947,6 +947,18 @@ export function careerGoals(save){
  const decor=item?{id:item.id,name:item.name,price:item.price,missing:Math.max(0,item.price-coins)}:null;
  const stories=['festival','rail'].map(campaign=>{const chapters=storyCatalog(campaign),done=chapters.filter(x=>save.storySolved?.[x.id]).length;return {campaign,done,total:chapters.length,next:chapters.find(x=>!save.storySolved?.[x.id]&&storyUnlocked(save,x.id))||null};});
  return {next,last,segment:{value:next?solved-from:100,max:next?span:100,percent:next?100*(solved-from)/span:100},remaining:next?next.n-solved:0,level:lv.level,reputationNeeded:lv.nextFloor-natural(save.reputation),decor,stories};
+}
+
+// A single optional next action for returning players. It never advances or modifies the save.
+export function agendaFocus(save,today,daily){
+ const active=save.activeCase;
+ if(active&&!active.solved&&active.caseData)return {kind:'resume',title:active.caseData.title,route:'case',detail:`${(active.revealed||[]).length}/${active.caseData.clues.length} informes examinados`};
+ if(!save.dailySolved?.[today])return {kind:'daily',title:daily.title,date:today,detail:'5 sospechosos · 7 informes'};
+ const stories=careerGoals(save).stories;
+ const lastCampaign=active?.caseData?.storyId?(active.caseData.storyCampaign==='rail'?'rail':'festival'):null;
+ const next=stories.find(x=>x.campaign===lastCampaign&&x.next)||stories.find(x=>x.done>0&&x.next)||stories.find(x=>x.next);
+ if(next)return {kind:'story',title:next.next.title,route:next.campaign==='rail'?'rail':'story',detail:`Capítulo ${next.next.number}/${next.total}`};
+ return {kind:'walk',title:'Un paseo por Bramblewick',route:'village',detail:'El caso de hoy ya está resuelto.'};
 }
 
 export function achievementDefinitions() {

@@ -45,7 +45,7 @@ assert.match(node('view').innerHTML,/Tu despacho/,'office renders first');
 assert.match(node('view').innerHTML,/Hablar con Mabel/,'welcome is playable');
 handlers.click({target:{closest(){return {dataset:{action:'office-skip'}};}}});
 handlers.click({target:{closest(){return {dataset:{route:'home'}};}}});
-assert.match(node('view').innerHTML,/Un pequeño misterio nunca viene solo/,'agenda renders');
+assert.match(node('view').innerHTML,/CASO DE HOY/,'agenda renders');
 assert.match(node('hud').innerHTML,/Nv\. 1/,'HUD renders');
 
 function click(dataset){ handlers.click({target:{closest(){return {dataset};}}}); }
