@@ -317,3 +317,6 @@ Quince nuevas miniaturas originales en Blender completan las cinco ya reutilizad
 
 ### 3.5.7
 Animación original del detective: atlas Blender de 16 poses, orientación en cada tramo y duración según distancia. Acciones y partidas intactas; opción de menos movimiento. QA Chrome 393 y 320: ida a estación, dos destinos rápidos (último gana), llegada directa con movimiento reducido y recuerdo de tetera guardado.
+
+### 3.5.8
+Diez recuerdos originales modelados en Blender, integrados en escenas y cuaderno; nuevas poses de objetos con respuesta visual y menos movimiento. Revisados todos los escenarios; anclas ajustadas, dos objetos separados en correos y archivo a 320px. Jugados ambos casos del tren (5/5 cada uno, +220 a 320, nivel 2), mapa, campana y programa recogidos, cinco recuerdos persistentes al recargar. 44 suites aprobadas.

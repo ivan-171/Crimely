@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {defaultSave,discoveryList,collectDiscovery} from './engine.js';
+const src=readFileSync('game.js','utf8'),code=src.slice(src.indexOf('function discoveryArt('),src.indexOf('function discoveryCover()'));
+const {discoveryArt,models}=new Function(code+';return {discoveryArt,models:DISCOVERY_MODELS_358}')();
+assert.equal(Object.keys(models).length,10);assert.equal(new Set(Object.values(models)).size,10);
+let s=defaultSave(),list=discoveryList(s),coins=s.coins;for(const d of list){let off=discoveryArt(d),on=discoveryArt(d,true);assert(off.includes(models[d.art]));assert(on.includes(models[d.art]));assert(!off.includes(' acted'));assert(on.includes(' acted'));assert.equal(Buffer.from(models[d.art].split(',')[1],'base64').subarray(8,12).toString(),'WEBP');assert.equal(collectDiscovery(s,d.id,d.place),d.available);}assert.equal(s.coins,coins);assert.equal(s.discoveries.length,6);assert.equal(discoveryArt({art:'bad'}),'');console.log('PASS 10 original keepsake assets, same active model, all gates and no currency change');

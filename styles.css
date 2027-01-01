@@ -540,3 +540,15 @@ body:has(.resolution-modal) #toast{opacity:0;pointer-events:none}
 @keyframes walker-frames-357{0%{background-position-x:0%}25%{background-position-x:33.333%}50%{background-position-x:66.667%}75%{background-position-x:100%}100%{background-position-x:0%}}
 @media(prefers-reduced-motion:reduce){.village-walker[data-walking=true] .walker-animated{animation:none}}
 [data-quiet-motion=true] .village-walker[data-walking=true] .walker-animated{animation:none}
+
+/* 3.5.8: tactile miniature props and quieter integrated labels */
+.village-object .discovery-3d{filter:drop-shadow(0 2px 2px #30261588);max-height:58px;width:86%}
+.discovery-art.acted .station-bell{transform-box:view-box}
+.village-object span{background:#453726eF;color:#fff4da;border-color:#d6bf94;padding:2px 4px}
+.village-object.collected span{background:#e2d5b6;color:#423628}
+.discovery-3d.acted image:not(.station-bell){transform-origin:50% 65%;animation:keepsake-response .6s cubic-bezier(.2,.8,.25,1) both}
+@keyframes keepsake-response{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px) scale(1.035)}}
+@media(prefers-reduced-motion:reduce){.discovery-3d.acted image{animation:none!important}}
+html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion="true"] .discovery-3d.acted image,.quiet-motion .discovery-3d.acted image{animation:none!important}
+
+.village-object[data-id="stationbell"] .discovery-3d{width:63%;filter:drop-shadow(0 1px 2px #30261588)}
