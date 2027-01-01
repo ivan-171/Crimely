@@ -444,3 +444,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.1 — Un paseo con memoria
 - El Museo Local vuelve al punto de entrada: calles, archivo o capítulos. El foco de teclado regresa al edificio correspondiente cuando sales de un local. El icono del jugador y la ubicación del mapa reflejan el último lugar visitado; ir al despacho devuelve la posición a casa.
+
+### 3.9.2 — La vitrina sin etiquetas
+- Encargo corto tras abrir el museo: cuatro donaciones 3D originales, tres notas de Elara y cuatro etiquetas seleccionables. La solución es única, todas las pistas son necesarias, el borrador se guarda y el premio de 35 monedas se recibe una sola vez. No toca los casos normales ni sus recompensas.

@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.9.1';
+export const GAME_VERSION = '3.9.2';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -578,6 +578,31 @@ export function claimFestivalCard(save,date=dateKeyLocal()){
   save.festivalCards.push(card.id);return true;
 }
 
+// The museum's four accession labels are independent from case evidence.
+export const MUSEUM_LABEL_DONORS_392=['Jasper Rooke','Briar Huxley','Mabel Kettle','Nora Vale'];
+export const MUSEUM_LABEL_OBJECTS_392=[{id:'compass',name:'Brújula de latón'},{id:'cup',name:'Taza de porcelana'},{id:'musicbox',name:'Caja de música'},{id:'lantern',name:'Farol de viaje'}];
+export const MUSEUM_LABEL_CLUES_392=['Jasper entregó su recuerdo antes que Briar.','Nora llegó justo después de Mabel.','La caja de música llegó después del recuerdo de Briar.'];
+export function museumLabelsOpen392(profile){return storyCatalog('museum').every(c=>!!profile.storySolved?.[c.id]);}
+export function museumLabelsMatch392(order){
+ if(!Array.isArray(order)||order.length!==4||new Set(order).size!==4||order.some(n=>!MUSEUM_LABEL_DONORS_392.includes(n)))return false;
+ const [j,b,m,n]=MUSEUM_LABEL_DONORS_392.map(id=>order.indexOf(id));
+ return j<b&&n===m+1&&b<MUSEUM_LABEL_OBJECTS_392.findIndex(o=>o.id==='musicbox');
+}
+export function normalizeMuseumLabels392(raw,open=true){
+ const order=['','','',''];if(open&&Array.isArray(raw?.order)){for(let i=0;i<4;i++){const n=raw.order[i];if(MUSEUM_LABEL_DONORS_392.includes(n)&&!order.includes(n))order[i]=n;}}
+ return {order,solved:open&&raw?.solved===true&&museumLabelsMatch392(order)};
+}
+export function setMuseumLabel392(profile,index,donor){
+ if(!museumLabelsOpen392(profile)||!Number.isInteger(index)||index<0||index>=4||(donor!==''&&!MUSEUM_LABEL_DONORS_392.includes(donor)))return false;
+ const state=normalizeMuseumLabels392(profile.museumLabels);if(state.solved||state.order[index]===donor||(donor&&state.order.includes(donor)))return false;
+ state.order[index]=donor;profile.museumLabels=state;return true;
+}
+export function solveMuseumLabels392(profile){
+ if(!museumLabelsOpen392(profile))return 'locked';
+ const state=normalizeMuseumLabels392(profile.museumLabels);if(state.solved)return 'done';if(state.order.some(n=>!n))return 'incomplete';if(!museumLabelsMatch392(state.order))return 'incorrect';
+ state.solved=true;profile.museumLabels=state;profile.coins+=35;return 'success';
+}
+
 export function defaultSave() {
   return {
     version: GAME_VERSION,
@@ -604,6 +629,7 @@ export function defaultSave() {
     discoveries: [],
     carillon: normalizeCarillon(null),
     mosaic: normalizeMosaic(null),
+    museumLabels: normalizeMuseumLabels392(null),
     newspaper: {},
     paperSequences: {}
   };
@@ -658,6 +684,7 @@ export function normalizeSave(save) {
   merged.discoveries=normalizeDiscoveries(merged,save.discoveries);
   merged.carillon=normalizeCarillon(save.carillon);
   merged.mosaic=normalizeMosaic(save.mosaic);
+  merged.museumLabels=normalizeMuseumLabels392(save.museumLabels,museumLabelsOpen392(merged));
   merged.newspaper=normalizeNewspapers(save.newspaper);
   merged.paperSequences=normalizeSequences(save.paperSequences);
   merged.festivalCards = festivalUnlocked(merged)&&Array.isArray(save.festivalCards)?[...new Set(save.festivalCards.filter(id=>FESTIVAL_CARDS.some(c=>c.id===id)))]:[];
