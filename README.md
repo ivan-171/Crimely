@@ -291,3 +291,8 @@ Pruebas: suite completa, 6.736 casos comparados con la versión publicada 3.3.0 
 
 ## v3.4.1 — Expediente de investigación
 Rediseño visual: papel claro, tinta azul, sello burdeos, jerarquía tipográfica editorial, menos contenedores y una navegación con pestañas planas. Se conservan las ilustraciones del pueblo y los casos, el juego y los guardados. Aplicado también a pruebas, reconstrucción, despacho, agenda, archivo y progreso. QA: [informe](QA-341.md).
+
+## v3.5.0 — Un Bramblewick en miniatura
+Siete edificios originales modelados y renderizados en Blender (café, archivo, correos, estación, vivero, relojería y despacho). Materiales de madera, ladrillo, estuco y pizarra; detalles propios de cada oficio, césped con textura, calles adoquinadas, árboles y fuente de la plaza. Los nombres se integran en el mapa sin cajas oscuras. El mapa conserva las posiciones, recorridos y controles de 3.4.1.
+Arte integrado en WebP, sin descargas de terceros: funciona en el bundle y sigue incluido en la caché PWA. La versión B aumenta la escala de las miniaturas y ajusta la luz nocturna para lectura en el móvil.
+Prueba: 35 líneas PASS de `npm test` con nuevos controles de siete WebP y geometría; en Chrome 320×568, 393×852, 844×390 y 1280×900, seis locales y vuelta al despacho, encargo inicial +15, caso rápido resuelto por indicios reales (6/6) +55, recarga conserva 170 monedas y caso resuelto. Sin iPhone físico; la prueba aislada no ejecuta service worker de producción. Siguiente: despacho 3D y habitantes del pueblo.

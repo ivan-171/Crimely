@@ -435,3 +435,12 @@ body:has(.resolution-modal) #toast{opacity:0;pointer-events:none}
 .case-earnings>div{background:none;border:0;border-bottom:1px solid #b7b9bd}
 .case-earnings strong{color:#25354a}.case-earnings small,.case-earnings span{color:#53616e;letter-spacing:0}
 .result .solution-grid>div{background:transparent;border:0;border-bottom:1px solid #b7b9bd;border-radius:0}
+
+/* 3.5.0: miniature village art — labels sit over the map rather than in dark boxes. */
+.village-map{border-color:#806a49;box-shadow:0 6px 15px #4d42333b}
+.village-building .village-facade{width:111%;max-height:calc(100% - 14px);overflow:visible;flex-shrink:0;filter:drop-shadow(0 2px 2px #40513940)}
+.village-building strong{background:none;border:0;box-shadow:none;padding:2px 2px;color:#fff4d8;text-shadow:0 1px 3px #28382b,1px 0 #28382b,-1px 0 #28382b,0 -1px #28382b;font-weight:800;letter-spacing:0}
+.village-building:hover strong,.village-building:focus-visible strong{text-decoration:underline;text-underline-offset:2px}
+.village-occupants{background:#e8d6a7;color:#423720;border-color:#ab8c50;box-shadow:0 1px 3px #4b3b3250}
+[data-day-phase=night] .village-facade{filter:brightness(1.02) drop-shadow(0 2px 2px #30443650)}
+[data-day-phase=night] .village-ground{filter:brightness(.76) saturate(.83)}
