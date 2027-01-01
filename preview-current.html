@@ -635,6 +635,12 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
  .verdict-sheet .verdict-board{margin:5px 0}
  .verdict-sheet .verdict-active{margin:5px 0}
 }
+/* Preserve a full-size confirmation action on a short phone viewport. */
+@media(max-width:480px){
+ .resolution-backdrop{padding:8px}
+ .resolution-modal{max-height:calc(100dvh - 16px)}
+ .resolution-modal .modal-close{width:44px;height:44px;flex-basis:44px}
+}
 </style>
 </head>
 <body>
