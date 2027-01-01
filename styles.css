@@ -1211,3 +1211,6 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 
 /* 3.9.4 — fourth story, two handcrafted evening scenes. */
 .evening-season-art{display:block;width:100%;height:auto;object-fit:cover}.evening-cover .cover-stamp{background:#324c68;color:#fff4da}.evening-hero .museum-primary{background:#263b55;color:#fffaf0}.evening-cover h2{color:#273b54}
+
+/* 3.9.5 — small 3D environmental reward, not a clickable object or route blocker. */
+.welcome-map-decor395{position:absolute;left:19%;top:50%;width:17%;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:1;filter:drop-shadow(0 1px 2px #293e3450)}

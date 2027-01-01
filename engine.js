@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.9.4';
+export const GAME_VERSION = '3.9.5';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1287,10 +1287,15 @@ export function villageState(save,hour=new Date().getHours()){
  const phase=dayPhase(hour),i=phase==='morning'?0:phase==='afternoon'?1:2;
  const stage=railFinished(save)?2:save.storySolved?.railmap?1:0;
  const people=TOWN_RESIDENTS.map(r=>{const [place,activity,x]=VILLAGE_ROUTINES[r.name][i];return {...r,key:residentKey(r),place,activity:r.name==='Nora Vale'&&place==='station'&&stage===2?(i===0?'Revisa los billetes de la reapertura.':'Enciende los faroles del andén restaurado.'):activity,x};});
+ const welcomeReady=storyCatalog('evening').every(c=>!!save.storySolved?.[c.id]);
+ if(welcomeReady&&phase==='night'){
+  const notes={'Nora Vale':'Comprueba los faroles de bienvenida junto al andén.','Tobias Reed':'Anota recuerdos de la bienvenida en su cuaderno.','Mabel Kettle':'Prepara las tazas para los visitantes de la tarde.'};
+  for(const r of people)if(notes[r.name])r.activity=notes[r.name];
+ }
  const museumOpen=storyCatalog('museum').every(c=>!!save.storySolved?.[c.id]);
  if(museumOpen){const visitor=i===0?'Elara Wick':i===1?'Tobias Reed':null,r=people.find(q=>q.name===visitor&&q.place==='archive');if(r){r.room='museum';r.activity=i===0?'Revisa las cartelas de la exposición.':'Comprueba que las fundas de conservación siguen en buen estado.';r.x=i===0?36:68;}}
  const museumPeople=people.filter(r=>r.room==='museum');
- return {phase,people,...(museumOpen?{museumPeople}:{}),places:VILLAGE_PLACES.map(p=>({...p,stationStage:p.id==='station'?stage:undefined,restored:p.errand?errandState(save,p.errand).done:false,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id&&r.room!=='museum')}))};
+ return {phase,people,...(museumOpen?{museumPeople}:{}),...(welcomeReady?{welcomeReady:true}:{}),places:VILLAGE_PLACES.map(p=>({...p,stationStage:p.id==='station'?stage:undefined,restored:p.errand?errandState(save,p.errand).done:false,railRestored:(p.id==='archive'&&!!save.storySolved?.railmap)||(p.id==='post'&&railFinished(save)),people:people.filter(r=>r.place===p.id&&r.room!=='museum')}))};
 }
 
 // Short, authored slices of the town's ordinary life. Never clues or currency.
@@ -1304,7 +1309,8 @@ const SCENE_CATALOG=[
  SCENE('station-night','station','night',['Nora Vale','Tobias Reed'],'La última luz',[
   [['Tobias Reed','Voy a guardar las herramientas. La estación está tan tranquila cuando cae la noche.'],['Nora Vale','Dejaré una luz encendida junto al reloj.']],
   [['Nora Vale','El plano vuelve a estar en el pueblo. Mañana seguiremos arreglando el andén.'],['Tobias Reed','He preparado un cuaderno para el día de la reapertura.']],
-  [['Nora Vale','El último viajero ya se ha marchado. Apagaré los faroles uno a uno.'],['Tobias Reed','Mañana habrá más historias que encuadernar.']]
+  [['Nora Vale','El último viajero ya se ha marchado. Apagaré los faroles uno a uno.'],['Tobias Reed','Mañana habrá más historias que encuadernar.']],
+  [['Nora Vale','La calle de bienvenida ya está iluminada. Dejaremos el banco libre para quien llegue con maleta.'],['Tobias Reed','He anotado la primera visita en el cuaderno. Me gusta que el pueblo sea un lugar donde alguien espera por ti.']]
  ],'Ofrecer cerrar la puerta al salir.','Nora asiente. «Gracias, detective. Nos vemos mañana.»','Se escucha el roce del último farol al apagarse.'),
  SCENE('cafe-afternoon','cafe','afternoon',['Mabel Kettle','Arlo Tern','Nora Vale'],'Una taza entre amigos',[
   [['Mabel Kettle','He guardado los bollos de miel para el descanso.'],['Arlo Tern','Hoy he repartido tantas cartas que casi olvido comer.'],['Nora Vale','Entonces nos sentamos un momento. El andén puede esperar.']],
@@ -1320,6 +1326,7 @@ const SCENE_CATALOG=[
  ],'Recordarles que mañana hay otro día.','Jasper ríe. «Nunca está de más que un detective nos recuerde eso.»','Arlo escucha el tic-tac y se guarda el reloj.')
 ];
 function sceneVariant(save,scene,date){
+ if(scene.id==='station-night'&&storyCatalog('evening').every(c=>!!save.storySolved?.[c.id]))return 3;
  if(scene.id.startsWith('station-'))return railFinished(save)?2:save.storySolved?.railmap?1:0;
  if(scene.id==='garden-afternoon')return errandState(save,'seeds').done?1:0;
  if(scene.id==='clock-night')return errandState(save,'clock').done?1:0;
@@ -1330,7 +1337,8 @@ function sceneByKey(key){
  const [id,index,...rest]=key.split(':');if(rest.length||!/^\d+$/.test(index||''))return null;
  const scene=SCENE_CATALOG.find(x=>x.id===id),v=Number(index);
  if(!scene||!scene.variants[v])return null;
- return {key:id+':'+v,id,variant:v,place:scene.place,phase:scene.phase,people:[...scene.people],title:scene.title,lines:scene.variants[v].map(([speaker,text])=>({speaker,text})),invitation:scene.invitation,reply:scene.reply,listen:scene.listen};
+ const welcome=id==='station-night'&&v===3;
+ return {key:id+':'+v,id,variant:v,place:scene.place,phase:scene.phase,people:[...scene.people],title:welcome?'Las luces de bienvenida':scene.title,lines:scene.variants[v].map(([speaker,text])=>({speaker,text})),invitation:welcome?'Ofrecer sentarte un momento con ellos.':scene.invitation,reply:welcome?'Nora sonríe. «Esta noche hay un lugar para todos.»':scene.reply,listen:welcome?'Tobias cierra el cuaderno y contempla las luces.':scene.listen};
 }
 export function normalizeVillageMemories(raw){
  if(!Array.isArray(raw))return [];
@@ -1515,13 +1523,13 @@ export function collectDiscovery(save,id,place){
  save.discoveries=[...owned,id];return true;
 }
 const TOWN_REACTIONS={
- 'Mabel Kettle':[{story:'recipe',text:'La libreta volvió seca y a salvo. Hoy he preparado los bollos que pudimos recuperar.'},{story:'railticket',text:'Arlo me explicó cómo organizar las dos visitas. Ahora puedo invitar a nuestras vecinas sin quitar sitio a nadie.'},{errand:'seeds',text:'Las semillas que encontraste crecen junto a mi ventana. Gracias por ayudarme a elegir el paquete.'}],
- 'Arlo Tern':[{story:'railticket',text:'El cartel de la reapertura ya está colgado. Las antiguas trabajadoras tienen su segunda visita.'},{story:'railmap',text:'El plano recuperado está a salvo en el archivo. La exposición puede continuar.'},{errand:'post',text:'La ruta de los sobres ya no se me mezcla. He colocado las etiquetas en su orden correcto.'}],
+ 'Mabel Kettle':[{story:'evening-board',text:'El cartel del caballete ya se ve desde la calle. Y tengo una taza extra para los visitantes.'},{story:'recipe',text:'La libreta volvió seca y a salvo. Hoy he preparado los bollos que pudimos recuperar.'},{story:'railticket',text:'Arlo me explicó cómo organizar las dos visitas. Ahora puedo invitar a nuestras vecinas sin quitar sitio a nadie.'},{errand:'seeds',text:'Las semillas que encontraste crecen junto a mi ventana. Gracias por ayudarme a elegir el paquete.'}],
+ 'Arlo Tern':[{story:'evening-board',text:'Los nombres de las dos reservas están comprobados. Ahora nadie espera a la persona equivocada.'},{story:'railticket',text:'El cartel de la reapertura ya está colgado. Las antiguas trabajadoras tienen su segunda visita.'},{story:'railmap',text:'El plano recuperado está a salvo en el archivo. La exposición puede continuar.'},{errand:'post',text:'La ruta de los sobres ya no se me mezcla. He colocado las etiquetas en su orden correcto.'}],
  'Elara Wick':[{story:'railmap',text:'He enmarcado el plano del andén. Esta vez no tendrá que salir del archivo para consultarlo.'},{story:'ribbon',text:'El acta corregida de la feria está archivada. Fue bueno que esperaras a comprobar las papeletas.'},{errand:'clock',text:'Gracias por recordar la hora del reloj. La sala de lectura vuelve a tener su tic-tac.'}],
  'Briar Huxley':[{story:'railmap',text:'Con la copia del plano puedo comparar las lindes sin retirar el original. He aprendido la lección.'},{errand:'seeds',text:'He separado un brote para Mabel. Las flores de sombra necesitaban precisamente ese paquete.'}],
- 'Nora Vale':[{story:'railticket',text:'La reapertura está confirmada. He dejado la campana y los billetes listos para recibir al pueblo.'},{story:'railmap',text:'Con el plano recuperado ya sabemos dónde colocar los carteles del andén.'}],
+ 'Nora Vale':[{story:'evening-board',text:'Los faroles de bienvenida están listos. Gracias por ayudar a que nadie llegue sin un lugar al que ir.'},{story:'railticket',text:'La reapertura está confirmada. He dejado la campana y los billetes listos para recibir al pueblo.'},{story:'railmap',text:'Con el plano recuperado ya sabemos dónde colocar los carteles del andén.'}],
  'Tobias Reed':[{story:'railticket',text:'Preparé cuadernos para los visitantes de la estación. Qué bien ver el andén con vida de nuevo.'},{story:'railmap',text:'El plano vuelve a estar en el archivo. Elara me ha permitido consultar una copia.'}],
- 'Jasper Rooke':[{story:'ribbon',text:'La cinta no valía estropear la feria. Me alegro de que terminara bien para todos.'},{errand:'clock',text:'Ya tengo el mecanismo revisado. El reloj de la biblioteca marcha de nuevo.'}]
+ 'Jasper Rooke':[{story:'evening-board',text:'El cristal del farol está firme. Lo reviso cada tarde antes de que caiga la noche.'},{story:'ribbon',text:'La cinta no valía estropear la feria. Me alegro de que terminara bien para todos.'},{errand:'clock',text:'Ya tengo el mecanismo revisado. El reloj de la biblioteca marcha de nuevo.'}]
 };
 export function contextualResidentLine(save,r,date=dateKeyLocal()){
  const available=(r.fixed?TOWN_REACTIONS[r.name]||[]:[]).filter(x=>x.story?!!save.storySolved?.[x.story]:errandState(save,x.errand).done);

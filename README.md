@@ -453,3 +453,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.4 — Una noche de bienvenida
 - Cuarta temporada independiente con tres expedientes escritos y conectados: El farol de bienvenida, La lista que no llegó y El cartel del punto de encuentro. Nora coordina la historia, Jasper, Arlo y Mabel participan. 11 capítulos en total, progreso de historias y Gaceta actualizado. Dos nuevas escenas originales Blender muestran preparación y bienvenida completada.
+
+### 3.9.5 — Un pueblo que recuerda la bienvenida
+- La guirnalda de la plaza aparece solo tras concluir la cuarta temporada, con versión diurna/nocturna original de Blender. Nora, Tobias y Mabel cambian sus rutinas nocturnas; la conversación de la estación tiene una variante nueva que recuerda la bienvenida, sin duplicar encuentros o recompensas.
