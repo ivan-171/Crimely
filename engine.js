@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.7.1';
+export const GAME_VERSION = '3.7.2';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -1060,15 +1060,33 @@ export const VILLAGE_PLACES=[
  {id:'station',name:'Estación de Bramblewick',short:'Estación',owner:'Nora Vale',description:'Un andén de piedra, maletas y un reloj que espera nuevas historias.'}
 ];
 // Street-level coordinates in the village's 100×100 map space; paths avoid the fountain.
-export const VILLAGE_FOOT={cafe:[13,39],archive:[37,39],post:[63,39],station:[87,39],garden:[19,60],office:[50,60],clock:[81,60]};
+export const VILLAGE_FOOT={cafe:[13,39],archive:[37,39],post:[63,39],station:[87,39],garden:[19,87],office:[50,87],clock:[81,87]};
+// Street junctions use the same normalized positions as the rendered terrain.
+export const VILLAGE_STREETS_372=[
+ [[13,39],[37,39],[63,39],[87,39]],
+ [[6,60],[36,60],[37,60],[63,60],[94,60]],
+ [[6,87],[19,87],[36,87],[50,87],[81,87],[94,87]],
+ [[37,39],[37,60]],[[63,39],[63,60]],[[6,60],[6,87]],[[36,60],[36,87]],[[94,60],[94,87]]
+];
 export function villageWalkPath(from,to){
  const start=VILLAGE_FOOT[from],end=VILLAGE_FOOT[to];if(!start||!end)return [];
- if(from===to)return [[...start]];
- const north=start[1]<50, endNorth=end[1]<50;
- if(north===endNorth)return [[...start],[...end]];
- const crossing=start[0]+end[0]<100?37:63;
- const raw=[[...start],[crossing,start[1]],[crossing,end[1]],[...end]];
- return raw.filter((v,i)=>!i||v[0]!==raw[i-1][0]||v[1]!==raw[i-1][1]);
+ const key=p=>p.join(','),id=key(start),dest=key(end);if(id===dest)return [[...start]];
+ const nodes=new Map();
+ function add(p){const k=key(p);if(!nodes.has(k))nodes.set(k,{p,edges:[]});return nodes.get(k);}
+ for(const line of VILLAGE_STREETS_372)for(let i=1;i<line.length;i++){
+  const a=add(line[i-1]),b=add(line[i]),cost=Math.abs(a.p[0]-b.p[0])+Math.abs(a.p[1]-b.p[1]);
+  a.edges.push({k:key(b.p),cost});b.edges.push({k:key(a.p),cost});
+ }
+ const distance=new Map([[id,0]]),prior=new Map(),remaining=new Set(nodes.keys());
+ while(remaining.size){
+  let next=null,best=Infinity;for(const k of remaining){const d=distance.get(k)??Infinity;if(d<best){best=d;next=k;}}
+  if(next===null)break;if(next===dest)break;remaining.delete(next);
+  for(const {k,cost} of nodes.get(next).edges)if(remaining.has(k)&&best+cost<(distance.get(k)??Infinity)){distance.set(k,best+cost);prior.set(k,next);}
+ }
+ if(!distance.has(dest))return [];
+ const path=[nodes.get(dest).p];for(let k=dest;k!==id;){k=prior.get(k);path.unshift(nodes.get(k).p);}
+ // Merge only collinear intermediate intersections; preserve every actual corner.
+ return path.filter((p,i)=>!i||i===path.length-1||!((path[i-1][0]===p[0]&&p[0]===path[i+1][0])||(path[i-1][1]===p[1]&&p[1]===path[i+1][1]))).map(p=>[...p]);
 }
 const VILLAGE_ROUTINES={
  'Mabel Kettle':[['cafe','Prepara la primera tetera.',27],['cafe','Sirve bollos junto a la ventana.',66],['cafe','Limpia el mostrador.',42]],

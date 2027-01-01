@@ -370,3 +370,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 ### 3.7.1 — Adoquines de Bramblewick
 - Dos paisajes originales de Blender para el paseo, mañana y noche; calles conectadas de 951 adoquines, fuente central, árboles y flores. Coinciden con las rutas del detective; se mantienen edificios, destino, acciones y guardado.
 - 58 suites; 8.626 muestras de recorrido, 49 parejas de destinos. Chrome 320/393/1280: visita a los seis locales y vuelta a despacho, recorrido animado sobre el camino, recuerdo de tetera guardado y expediente diario 7/7 correcto +85 a185 tras recarga. Ambas imágenes se inspeccionaron; el navegador se probó de mañana.
+
+### 3.7.2 — Caminos hasta las puertas
+- El paseo del pueblo ahora conecta las fachadas inferiores por su acceso frontal. Tres calles, cruces, bancos y jardines, 1.505 adoquines renderizados en Blender. El personaje sigue el recorrido de calles más corto por la red de intersecciones, sin atravesar edificios ni la fuente.
+- En móvil estrecho, los nombres no quedan tapados por el detective y la posición y «Volver a casa» caben antes de la navegación. Los nombres permiten entrar igual que los edificios.
+- 59 suites; 12.192 muestras de ruta, 49 pares y huellas de edificio. Chrome 320/393/844/1280, movimiento reducido, seis locales y despacho, tetera guardada y diario 7/7 correcto +85 a185 tras recarga. Misma economía, expediente y clave de guardado; sólo cambia la geometría del paseo. 
