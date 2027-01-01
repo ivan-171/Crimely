@@ -1025,3 +1025,44 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .award-row small{color:#654a39;font-weight:700;font-size:11px}
 .award-row.earned small{color:#356047}
 @media(max-width:600px){.awards-grid{grid-template-columns:1fr}.award-image{flex-basis:54px}.award-row{padding:9px 0}}
+
+/* 3.8.1 — individually illustrated postcards with a gentle next-visit cue. */
+.original-postcard{padding:3px;aspect-ratio:1.75;background:#f8f2e3;box-shadow:none}
+.original-postcard svg{display:block;width:100%;height:100%}
+.festival-today{transform:none}
+.festival-today .postcard-next{font:600 12px/1.35 system-ui,sans-serif;color:#46564b;margin:8px 0 0}
+.postcard.owned{background:#fbf6ed}
+
+.story-hero.story-finished-header{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:11px;background:transparent;color:#25354a;box-shadow:none;border:0;border-bottom:1px solid #b7b9bd;border-radius:0;padding:4px 0 11px;margin:6px 0}
+.story-finished-header .festival-art{width:92px;height:76px;border-radius:3px;object-fit:cover}
+.story-hero.story-finished-header>div{background:transparent;padding:0}
+.story-finished-header h1{font-size:clamp(22px,4vw,31px);color:#25354a;line-height:1.04;margin:2px 0}
+.story-finished-header .eyebrow{font-size:10px;color:#62594d}
+.story-finished-header .story-progress-line{font-size:12px;color:#46564b;margin:4px 0 0}
+.festival-panel{padding:10px 0;margin:6px 0 14px;border:0;box-shadow:none;background:transparent}
+.festival-panel h2{font-size:23px;margin:2px 0}
+.festival-panel>p{font-size:13px;margin:4px 0 9px}
+.festival-today{padding:7px;max-width:480px}
+.festival-today h3{margin:5px 0 2px;font-size:19px}
+.festival-today p{font-size:13px;margin-bottom:6px}
+.festival-today .postcard-next:focus{outline:2px solid #963e4b;outline-offset:2px}
+@media(min-width:700px){.story-hero.story-finished-header{grid-template-columns:160px minmax(0,1fr)}.story-finished-header .festival-art{width:160px;height:92px}}
+@media(max-width:350px){
+ .story-hero.story-finished-header{grid-template-columns:62px minmax(0,1fr);gap:8px;padding:1px 0 7px;margin:3px 0}
+ .story-finished-header .festival-art{width:62px;height:58px}
+ .story-finished-header .eyebrow{display:none}
+ .story-finished-header h1{font-size:20px;line-height:1.04;margin:1px 0}
+ .story-finished-header .story-progress-line{font-size:11px;margin:2px 0}
+ .festival-panel>.eyebrow{display:none}
+ .festival-panel h2{font-size:21px}
+ .festival-panel>p{font-size:12px;line-height:1.27;margin:2px 0 5px}
+ .festival-today .original-postcard{width:222px;max-width:100%;margin:0 auto}
+ .festival-today h3{margin:4px 0 1px}
+}
+@media(min-width:900px){
+ .festival-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+ .festival-panel>.eyebrow,.festival-panel>h2,.festival-panel>p{grid-column:1/-1}
+ .festival-panel>.festival-today{grid-column:1;grid-row:4/6;width:100%;max-width:none;margin:0}
+ .festival-panel>.section-title{grid-column:2;grid-row:4;margin-top:0}
+ .festival-panel>.festival-album{grid-column:2;grid-row:5;grid-template-columns:repeat(2,minmax(0,1fr))}
+}

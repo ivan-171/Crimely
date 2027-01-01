@@ -415,3 +415,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Ocho insignias originales de metal y esmalte modeladas en Blender: lupa, estrella, triple estrella, laurel, ojo, calendario, libro y casa. Los cuatro hitos de carrera muestran el reconocimiento correspondiente y las medallas pendientes no reducen la legibilidad del texto.
 - El próximo objetivo muestra su propia insignia; la ya ganada queda a color. Las ocho fichas de progresión tienen estado explícito y aparecen antes de los ajustes de audio.
 - 67 suites y nueve umbrales comprobados. Chrome 320/393/1280: caso diario completado con siete informes, +85 monedas/reputación, primera insignia y objetivo siguiente; recarga mantiene 185, 1/8, ningún desplazamiento horizontal en las ocho fichas. No iPhone físico.
+
+### 3.8.1 — Postales de Bramblewick
+- Siete dioramas originales de Blender para coleccionar: faroles, bollos de miel, flores, correspondencia, reloj, acta y merienda. La feria completada abre directamente el álbum; indica cuándo habrá una postal nueva, sin perder nada por faltar.
+- El botón de guardar a 320 px ahora queda en y389–433, por encima de navegación y509 (primera propuesta y889–933). En escritorio la postal de hoy y el álbum aparecen juntos.
+- 68 suites, 896 estados semanales, tres capítulos completos de Chrome, 15 informes, tres premios de 110 monedas; álbum 1/7, saldo430 y sin doble premio al recargar en 320/393/1280. No iPhone físico.
