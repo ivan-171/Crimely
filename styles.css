@@ -912,3 +912,62 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .collection-edition>button{background:#faf4e9}
 @media(max-width:420px){.collection-heading{grid-template-columns:84px 1fr;gap:7px;margin:2px 0 7px}.collection-heading h1{font-size:25px}.collection-heading p{font-size:13px}.collection-today{margin:7px 0;padding:5px}.collection-today button{grid-template-columns:38px minmax(0,1fr) 10px;min-height:56px;gap:6px}.collection-today button strong{font-size:14px}.collection-stats strong{font-size:20px}.collection-milestones small{font-size:10px}}
 @media(min-width:700px){.collection-heading{grid-template-columns:144px 1fr}.collection-today{display:grid;grid-template-columns:1fr 1fr;gap:6px}.collection-today h2{grid-column:1/-1}.collection-today button{min-height:72px}}
+
+/* 3.7.7: physical props and legible compact village commissions. */
+.commission-paper .errand-art,.errand-option .errand-art{width:100%;height:auto;max-height:92px}
+.commission-paper .errand-art{max-width:76px}
+.errand-brief{background:#f4eee2;color:#263545;border:0;border-bottom:1px solid #c1ae90;box-shadow:none;padding:7px;gap:8px}
+.errand-brief h1{margin:4px 0}
+.errand-witness,.errand-option{background:#faf4e9;border-color:#c1ae90;box-shadow:none}
+.errand-option.picked{outline:2px solid #843f4e;outline-offset:-2px;background:#efe5d2}
+.errand-work{background:#f7f2e7;border:1px solid #c1ae90;padding:9px}
+.errand-witness .btn{min-height:44px}
+@media(max-width:420px){.commission-back{margin-bottom:3px;min-height:44px}.errand-brief>.errand-art{width:65px;flex-basis:65px}.errand-brief h1{font-size:22px;line-height:1.04}.errand-brief p{font-size:13px;line-height:1.25;margin:3px 0}.errand-witness{padding:5px;gap:6px}.errand-witness h3{margin:2px 0;font-size:16px}.errand-work h2{font-size:20px;line-height:1.1}.errand-option .errand-art{max-height:65px}.errand-option strong{font-size:13px}.errand-portrait{max-width:48px}}
+/* A compact handheld noticeboard; three commissions fit before navigation. */
+.commission-board{background:#d7c6a9;border:4px solid #8a6743;padding:9px;border-radius:2px;box-shadow:0 2px 6px #49372124}
+.commission-heading{padding:1px 2px 7px}
+.commission-heading h1{color:#263545;margin:2px 0 3px}
+.commission-heading p{margin:2px 0 4px;color:#5a4936}
+.commission-progress{background:transparent;padding:2px 0;font:700 12px system-ui}
+.commission-papers{gap:9px}
+.commission-paper{background:#fbf4e5;box-shadow:0 2px 3px #58402935;border:1px solid #ac9068;transform:none}
+.commission-paper:nth-child(2){transform:none}
+.commission-paper.complete{background:#f2eadc;border-left:3px solid #8a4651}
+.commission-paper:focus-visible,.errand-option:focus-visible,.errand-order button:focus-visible,.errand-witness button:focus-visible{outline:3px solid #843f4e;outline-offset:-2px}
+.errand-return{width:100%;margin:0 0 5px}
+.errand-reward{background:#eee3cd;border:1px solid #a68a63;margin:6px 0;padding:7px;box-shadow:none}
+.errand-reward h3{margin:0;font-size:19px}
+.errand-reward strong{font-size:13px;color:#263545}
+.errand-work h2:focus-visible,.errand-brief h1:focus-visible{outline:2px solid #843f4e;outline-offset:3px}
+@media(max-width:420px){
+ .commission-board{margin:4px 0 8px;padding:7px}
+ .commission-heading h1{font-size:24px;line-height:1.04}
+ .commission-heading p{font:13px/1.2 Georgia}
+ .commission-paper{min-height:77px;grid-template-columns:48px minmax(0,1fr) 12px;gap:6px;padding:5px 6px}
+ .commission-paper .errand-art{max-height:53px}
+ .commission-copy small{font-size:10px}
+ .commission-copy strong{font-size:16px;margin:2px 0;line-height:1.06}
+ .commission-copy em{font-size:11px}
+ .commission-pin{width:7px;height:7px;top:-4px}
+ .commission-papers{gap:6px}
+ .errand-brief>.errand-art{width:54px;flex-basis:54px}
+ .errand-brief{padding:5px;gap:6px}
+ .errand-brief h1{font-size:21px}
+ .errand-brief p{font:13px/1.22 Georgia}
+ .errand-witnesses{gap:5px}
+ .errand-witness blockquote{font-size:13px;line-height:1.22}
+ .errand-witness{padding:4px 5px}
+ .errand-portrait{max-width:38px;border-width:2px}
+ .errand-witness h3{font-size:15px;margin:0 0 2px}
+ .errand-work{margin:8px 0;padding:7px}
+ .errand-work h2{margin:2px 0 7px;font-size:18px}
+ .errand-order{gap:3px;margin-bottom:6px}
+ .errand-order button{min-height:48px;padding:3px 1px}
+ .errand-order button strong{font-size:10px}
+ .errand-options{gap:5px}
+ .errand-option{min-height:89px;padding:4px}
+ .errand-option .errand-art{max-height:61px}
+ .errand-reward>span{width:48px}
+ .errand-reward h3{font-size:17px}
+ .errand-reward p{font-size:13px}
+}

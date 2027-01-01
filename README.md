@@ -395,3 +395,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Cinco estados de un mueble original de Blender desde vacío hasta cuatro volúmenes encuadernados. Se actualiza a partir del número de fechas diferentes con algún reto resuelto; los hitos de 1, 3, 7 y 15 ediciones no cambian.
 - Acceso directo a los dos retos de hoy desde el archivador, con recortes/notas y estado real de resolución. El histórico, filtros, colección y recompensas se mantienen. En 320 px la primera acción aparece a y218–274, antes y804–858; navegación y509.
 - 63 suites y 17 recuentos de hitos. Chrome 320/393/1280: dos retos actuales +27, fecha anterior +12 (sin segundo volumen), tercera fecha +12 (segundo volumen visible); saldo151 tras recargar, revisión sin premio duplicado, filtros y mes anterior. No iPhone físico.
+
+### 3.7.7 — Los encargos del pueblo
+- Tres nuevos modelos de Blender: sobres lacrados y dos bolsitas de semillas con cordón rojo y verde. Se reutilizan las cuatro fachadas auténticas del paseo y el reloj con agujas calculadas exactamente; las etiquetas y criterios de deducción no cambian.
+- Tablón completo visible a 320 px: tercer encargo y349–426 (antes y597–709); navegación y509. Las declaraciones tienen nombre accesible, foco en siguiente testigo o mesa, selección persistente y sello/premio con regreso al local o tablón sin bajar la página.
+- 64 suites. Chrome 320/393/1280: tres encargos reales, errores sin coste, borrador parcial recargado, tutorial desde el despacho sin doble pago, devolución al relojero, 3/3 sellos y saldo145 tras recarga. No iPhone físico.
