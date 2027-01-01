@@ -390,3 +390,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Catorce modelos originales de Blender: paquetes, maletas y mesas de café con cuatro colores reales de cada tema, periódico y recorte. Cada símbolo conserva su dibujo y etiqueta exactos; el arte no utiliza los datos de solución. Las fichas de secuencia reutilizan las miniaturas del pueblo, vecinos y vitrina.
 - Gaceta más compacta, calendario plegable, pestañas de edición, foco en siguiente nota o ficha y regreso a hoy sin perder progreso. A 320 px los recortes empiezan en y404 y terminan en y488 (antes y645–758), navegación y509.
 - 62 suites, 5.848 fichas en 731 ediciones. Chrome 320/393/1280: tres recortes, tachar y recuperar, error sin coste y respuesta correcta +12; cuatro notas, orden incorrecto y resolución real +15. Dos marcas en colección y saldo127 tras recarga; fechas anteriores, los tres temas y retorno a hoy. Índice y precaché PWA apuntan a los mismos recursos versionados. No iPhone físico.
+
+### 3.7.6 — Mi archivador
+- Cinco estados de un mueble original de Blender desde vacío hasta cuatro volúmenes encuadernados. Se actualiza a partir del número de fechas diferentes con algún reto resuelto; los hitos de 1, 3, 7 y 15 ediciones no cambian.
+- Acceso directo a los dos retos de hoy desde el archivador, con recortes/notas y estado real de resolución. El histórico, filtros, colección y recompensas se mantienen. En 320 px la primera acción aparece a y218–274, antes y804–858; navegación y509.
+- 63 suites y 17 recuentos de hitos. Chrome 320/393/1280: dos retos actuales +27, fecha anterior +12 (sin segundo volumen), tercera fecha +12 (segundo volumen visible); saldo151 tras recargar, revisión sin premio duplicado, filtros y mes anterior. No iPhone físico.

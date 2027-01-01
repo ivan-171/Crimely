@@ -879,3 +879,36 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
  .sequence-ticket strong{font-size:14px}
 }
 @media(min-width:700px){.gazette-mast h1{font-size:clamp(44px,6vw,58px)}}
+
+/* 3.7.6: a cabinet that grows with the player, and a direct daily edition. */
+.collection-heading{grid-template-columns:104px 1fr;background:#f4eee2;border:0;border-bottom:1px solid #c1ae90;box-shadow:none;padding:7px 4px;gap:12px}
+.collection-heading>span,.collection-cover>span{background:transparent;border:0;padding:0}
+.collection-heading h1{color:#263545;margin:3px 0}
+.collection-heading p{margin:2px 0;color:#685844}
+.collection-today{background:#f6eee0;border:1px solid #c1ae90;padding:8px;margin:9px 0 12px}
+.collection-today h2{display:flex;align-items:center;justify-content:space-between;font:bold 20px Georgia;color:#263545;margin:0 0 6px}
+.collection-today h2 small{font:bold 12px system-ui;color:#675846}
+.collection-today button{display:grid;grid-template-columns:46px minmax(0,1fr) 12px;gap:8px;align-items:center;text-align:left;width:100%;min-height:58px;background:#faf4e9;color:#263545;border:0;border-top:1px solid #cebea3;padding:4px 6px;cursor:pointer}
+.collection-today button span svg{width:100%;height:auto;max-height:40px}
+.collection-today button strong{font:bold 15px/1.15 Georgia;display:block}
+.collection-today button small{display:block;color:#695a49;font:11px/1.2 system-ui;margin-top:3px}
+.collection-today button b{font:bold 24px Georgia}
+.collection-today button:focus-visible,.collection-filters button:focus-visible{outline:3px solid #843f4e;outline-offset:-2px}
+.collection-progress{background:#f4eee2;border:0;padding:7px}
+.collection-stats{gap:0;border-block:1px solid #c1ae90}
+.collection-stats>div{border:0;border-right:1px solid #c1ae90;background:transparent;padding:5px 3px}
+.collection-stats>div:last-child{border-right:0}
+.collection-milestones{background:transparent;border:0;padding:0;gap:2px;margin:8px 0}
+.collection-milestones div{background:transparent;padding:1px}
+.collection-milestones div.unlocked{background:transparent}
+.collection-milestones div:not(.unlocked) span{opacity:.42;filter:grayscale(.7)}
+.collection-milestones strong{font-size:17px}
+.collection-milestones small{font:11px/1.1 Georgia}
+.collection-filters button[aria-pressed=true]{background:#e8ddc8;color:#263545;border-bottom:3px solid #843f4e}
+.collection-editions,.collection-memory{background:#f7f2e7;border:1px solid #c1ae90}
+.collection-edition{box-shadow:none;border:0;border-bottom:1px solid #c1ae90;background:#f2e8d6}
+.collection-edition.complete{background:#eae5d7;border-color:#c1ae90}
+.collection-edition.partial{border-top:2px solid #b89263}
+.collection-edition>button{background:#faf4e9}
+@media(max-width:420px){.collection-heading{grid-template-columns:84px 1fr;gap:7px;margin:2px 0 7px}.collection-heading h1{font-size:25px}.collection-heading p{font-size:13px}.collection-today{margin:7px 0;padding:5px}.collection-today button{grid-template-columns:38px minmax(0,1fr) 10px;min-height:56px;gap:6px}.collection-today button strong{font-size:14px}.collection-stats strong{font-size:20px}.collection-milestones small{font-size:10px}}
+@media(min-width:700px){.collection-heading{grid-template-columns:144px 1fr}.collection-today{display:grid;grid-template-columns:1fr 1fr;gap:6px}.collection-today h2{grid-column:1/-1}.collection-today button{min-height:72px}}
