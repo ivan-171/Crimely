@@ -1273,6 +1273,8 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .weekly410{border-block:1px solid #bfb299;margin:13px 0 17px;padding:12px 0;color:#26394c}.weekly410-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.weekly410-head small{font:700 10px/1.2 Arial,sans-serif;letter-spacing:.04em;color:#83505e}.weekly410 h2{margin:5px 0;font:700 21px/1.15 Georgia,serif}.weekly410-head p{margin:4px 0;font-size:12px;color:#5d645e}.weekly410-head img{width:72px;height:68px;object-fit:contain;filter:drop-shadow(0 2px 3px #442e2426)}.weekly410-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0}.weekly410-foot span{font-size:12px;color:#6b5540;font-weight:700}.weekly410 button{min-height:44px}.weekly410 summary{cursor:pointer;min-height:44px;padding:12px 0;color:#723c50;font-weight:700}.weekly410 details p,.weekly410 details label{font-size:12px;color:#5d645e}.weekly410-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ddd0bc;padding:7px 0}.weekly410-row>div{display:grid;gap:4px}.weekly410-row small{color:#5d645e;font-size:11px}.weekly410 input{min-height:44px;max-width:100%;font-size:13px;border:1px solid #c9bba3;background:#faf5eb;color:#26394c;padding:5px}
 
 .archived-modal411 dl{margin:12px 0}.archived-modal411 dl div{display:grid;grid-template-columns:55px 1fr;gap:8px;padding:12px 0;border-top:1px solid #d5c6ad}.archived-modal411 dt{font:700 12px/1.3 Arial,sans-serif;color:#83505e}.archived-modal411 dd{margin:0;font:700 17px/1.3 Georgia,serif;color:#26394c}.archived-modal411 .btn-row{flex-wrap:wrap;gap:8px}.archived-modal411 button{min-height:44px}
+
+.interview-next412{display:block;min-height:44px;width:100%;margin-top:9px;text-align:left;color:#713d50;line-height:1.3}.interview-modal .interview-next412{color:#26394c;border-left:3px solid #a68b55;text-align:center}
 @media(max-width:360px){.archived-modal411{padding:14px}.archived-modal411 .modal-title-row h2{font-size:21px;line-height:1.12}.archived-modal411 p{font-size:13px;line-height:1.35;margin:8px 0}.archived-modal411 dl{margin:8px 0}.archived-modal411 dl div{grid-template-columns:48px 1fr;padding:9px 0;gap:7px}.archived-modal411 dd{font-size:15px;line-height:1.25}.archived-modal411 .btn-row{gap:5px}}
 </style>
 </head>
@@ -1303,8 +1305,8 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
   <script>// QA-only clock: never included in the production bundle, never used with its save key.
 (()=>{const v=new URLSearchParams(location.search).get('qaHour');if(!['9','15','21'].includes(v))return;const R=Date,anchor=new R();anchor.setHours(+v,0,0,0);const start=R.now();globalThis.Date=class extends R{constructor(...a){super(...(a.length?a:[anchor.getTime()+R.now()-start]));}static now(){return anchor.getTime()+R.now()-start;}};})();
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '4.1.1';
-const SAVE_KEY = 'bramblewick_qa_411';
+const GAME_VERSION = '4.1.2';
+const SAVE_KEY = 'bramblewick_qa_412';
 const CASE_SEED_VERSION = '1.0.0';
 
 function hashString(str) {
@@ -2591,6 +2593,12 @@ function checkAchievements(save) {
 
 // The daily desk is always about today's case, even if another story is open.
 // Read-only guidance for the daily case: no solution data, no mandatory tutorial.
+function nextInterview412(ac,currentId=null){
+ if(ac?.solved||!Array.isArray(ac?.caseData?.suspects))return null;
+ const people=ac.caseData.suspects,seen=new Set(ac.interviewed||[]),start=people.findIndex(x=>x.id===currentId);
+ for(let k=1;k<=people.length;k++){const p=people[(start+k)%people.length];if(p.id!==currentId&&!seen.has(p.id))return {id:p.id,name:p.name};}
+ return null;
+}
 function reportNavigation408(ac,currentId){
  if(!Array.isArray(ac?.caseData?.clues))return [];
  const seen=new Set(ac.revealed||[]);
@@ -4002,11 +4010,12 @@ function lineupFigure(s,ac,selected,all){
  return `<button type="button" class="lineup-person ${!all&&s.id===selected?'chosen':''}" aria-label="Ver ficha de ${esc(s.name)} · ${esc(tag)}${mark&&interviewed?' · Entrevista hecha':''}" aria-pressed="${!all&&s.id===selected}" aria-controls="lineup-detail" data-action="lineup-select" data-id="${esc(s.id)}"><span class="lineup-figure"><img src="${img}" alt="" decoding="async"/>${mark&&interviewed?'<span class="lineup-interview-tick" aria-hidden="true">✓</span>':''}</span><strong>${esc(s.name)}</strong><small class="lineup-tag ${mark?'marked-'+mark:interviewed?'interviewed':''}">${esc(tag)}</small></button>`;
 }
 function suspectDossier(s,ac){
- const interviewed=ac.interviewed.includes(s.id); const mark=ac.marks[s.id]||'';
+ const interviewed=ac.interviewed.includes(s.id); const mark=ac.marks[s.id]||'',next=nextInterview412(ac,s.id);
     return `<article id="suspect-${esc(s.id)}" class="suspect-card ${mark?`mark-${mark}`:''}">
       <div class="suspect-head"><div class="suspect-name"><div class="suspect-avatar">${portrait(s)}</div><div><h3 tabindex="-1">${esc(s.name)}</h3><small>${esc(s.role)} · ${esc(s.personality)}</small></div></div><button class="btn ghost mark-btn" data-action="cycle-mark" data-id="${s.id}" title="Toca para alternar entre vigilar, descartar y sin clasificar">${markLabel(mark)}</button></div>
       <div class="suspect-facts"><div><small>Objeto que llevaba</small><span>${esc(s.item)}</span></div><div><small>Llave o credencial disponible</small><span>${esc(s.access)}</span></div><div><small>Rastro asociado</small><span>${esc(s.trace)}</span></div><div><small>Entrevista</small><span>${interviewed?'Hecha':'Pendiente'}</span></div></div>
       ${interviewed?`<div class="statement"><strong>Vínculo con el asunto:</strong> ${esc(s.relation)}.<br><strong>Interés aparente:</strong> ${motiveLabel(s.motiveStrength)} — ${esc(motiveExplanation(s.motiveStrength))}<br><strong>${esc(interviewPresentation(ac,s.id)?.label||'Registro')}:</strong> ${esc(interviewPresentation(ac,s.id)?.text||'')}<p class="small interview-scope">El interés aparente no equivale al motivo reconstruido.</p></div>`:ac.solved?'<p class="small interview-scope">No se entrevistó antes de cerrar el expediente.</p>':`<div class="btn-row"><button class="btn secondary" data-action="interview" data-id="${s.id}">Entrevistar y ver su contexto</button></div>`}
+      ${interviewed&&next?`<button class="text-action interview-next412" data-action="lineup-select" data-id="${esc(next.id)}">Siguiente ficha pendiente: ${esc(next.name)} ›</button>`:''}
     </article>`;
 
 }
@@ -4128,8 +4137,8 @@ function mapInterview(id){
   const ac=activeCase();if(!ac)return;
   const s=ac.caseData.suspects.find(x=>x.id===id);if(!s)return;
   if(!ac.solved&&!ac.interviewed.includes(id)){ac.interviewed.push(id);effect('note');persist();renderCase();showToast(`Declaración anotada · ${ac.interviewed.length}/${ac.caseData.suspects.length}`);}
-  const interviewed=ac.interviewed.includes(id);
-  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal interview-modal" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(s.name)}"><div class="modal-title-row"><div><div class="eyebrow">${interviewed?'Declaración registrada':'Ficha archivada'}</div><h2>${esc(s.name)}</h2><small>${esc(s.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${interviewVignette(s,ac)}${interviewed?`<blockquote class="dialogue"><strong>${esc(interviewPresentation(ac,id)?.label||'Registro')}</strong><br>${esc(interviewPresentation(ac,id)?.text||'')}</blockquote>`:''}<div class="suspect-facts"><div><small>Objeto</small><span>${esc(s.item)}</span></div><div><small>Acceso</small><span>${esc(s.access)}</span></div><div><small>Rastro</small><span>${esc(s.trace)}</span></div><div><small>Interés</small><span>${interviewed?motiveLabel(s.motiveStrength):'No entrevistado'}</span></div></div>${interviewed?`<p><b>Vínculo:</b> ${esc(s.relation)}.</p><p>${esc(motiveExplanation(s.motiveStrength))}</p>`:'<p class="small interview-scope">No se entrevistó antes de cerrar el expediente.</p>'}<button class="btn" data-action="close-modal">Volver al mapa</button></div></div>`;
+  const interviewed=ac.interviewed.includes(id),next=nextInterview412(ac,id);
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal interview-modal" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(s.name)}"><div class="modal-title-row"><div><div class="eyebrow">${interviewed?'Declaración registrada':'Ficha archivada'}</div><h2>${esc(s.name)}</h2><small>${esc(s.role)}</small></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${interviewVignette(s,ac)}${interviewed?`<blockquote class="dialogue"><strong>${esc(interviewPresentation(ac,id)?.label||'Registro')}</strong><br>${esc(interviewPresentation(ac,id)?.text||'')}</blockquote>`:''}<div class="suspect-facts"><div><small>Objeto</small><span>${esc(s.item)}</span></div><div><small>Acceso</small><span>${esc(s.access)}</span></div><div><small>Rastro</small><span>${esc(s.trace)}</span></div><div><small>Interés</small><span>${interviewed?motiveLabel(s.motiveStrength):'No entrevistado'}</span></div></div>${interviewed?`<p><b>Vínculo:</b> ${esc(s.relation)}.</p><p>${esc(motiveExplanation(s.motiveStrength))}</p>`:'<p class="small interview-scope">No se entrevistó antes de cerrar el expediente.</p>'}<button class="btn" data-action="close-modal">Volver al mapa</button>${interviewed&&next?`<button class="btn secondary interview-next412" data-action="map-interview" data-id="${esc(next.id)}">Entrevistar a ${esc(next.name)} ›</button>`:''}</div></div>`;
 }
 
 function renderTimelineTable(ac) {
@@ -4375,7 +4384,7 @@ async function checkOfflineReady405(){
  const label=$('#offline-ready405');if(!label)return;
  let ready=false;
  try{const name='bramblewick-v'+GAME_VERSION;if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&'caches' in globalThis&&(await caches.keys()).includes(name)){
- const cache=await caches.open(name),paths=['./index.html','./app.js?v=411','./styles.css?v=411','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
+ const cache=await caches.open(name),paths=['./index.html','./app.js?v=412','./styles.css?v=412','./manifest.webmanifest?v=404','./icon-192.png?v=404','./icon-512.png?v=404'];const hits=await Promise.all(paths.map(p=>cache.match(p)));ready=hits.every(x=>!!x&&x.ok);
  }}catch{}
  if(label.isConnected){label.textContent=ready?'✓ Archivos del juego preparados para abrir sin conexión.':'Aún no se ha podido confirmar la copia sin conexión. Abre el juego con internet primero.';label.classList.toggle('ready',ready);}
 }
