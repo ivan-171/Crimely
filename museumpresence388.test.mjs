@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {defaultSave,normalizeSave,storyCatalog,villageState,residentRoster,dayPhase} from './engine.js';
+const g=readFileSync('game.js','utf8'),code=g.slice(g.indexOf('function museumVisitorLine388'),g.indexOf('function residentVisitScene'));const helpers=new Function('villageState',code+';return {model:residentVisitModel,line:museumVisitorLine388}')(villageState);
+let n=0;
+for(let mask=0;mask<8;mask++){let s=defaultSave();for(const [i,e] of storyCatalog('museum').entries())if(mask&(1<<i))s.storySolved[e.id]={solvedAt:i+1,reward:110};s=normalizeSave(s);const before=JSON.stringify(s);for(let hour=0;hour<24;hour++){const town=villageState(s,hour),visitors=town.museumPeople||[],phase=dayPhase(hour),expected=mask===7&&phase!=='night'?phase==='morning'?'Elara Wick':'Tobias Reed':null;
+ assert.deepEqual(visitors.map(x=>x.name),expected?[expected]:[]);const present=town.places.flatMap(p=>p.people).concat(visitors);assert.equal(present.length,7);assert.equal(new Set(present.map(x=>x.key)).size,7);
+ for(const r of residentRoster(s)){if(!r.fixed)continue;const atMuseum=helpers.model(s,r,'museum-visit','archive',hour),atArchive=helpers.model(s,r,'village','archive',hour);assert.equal(atMuseum.context,r.name===expected?'live':'memory');assert.equal(!!helpers.line(s,r,'museum-visit',hour),r.name===expected);if(r.name===expected){assert.equal(atMuseum.label,'Museo Local');assert.equal(atArchive.context,'memory');}n++;}
+ assert.equal(JSON.stringify(s),before);
+}}
+assert(g.includes("r.room==='museum'?'museum-walk':'village-enter'"));assert(g.includes("r.room==='museum'?'Museo Local'"));console.log('PASS '+n+' museum presence entries across 8 progress masks and all hours; no duplicate, no false address, no save mutation');
