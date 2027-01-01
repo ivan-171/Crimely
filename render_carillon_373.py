@@ -28,6 +28,7 @@ for fixed in (False,True):
  flange('Clock center',0,-.69,1.88,.055,.05,metal)
  cube('Bell niche shadow',(0,-.50,.86),(1.22,.11,.73),wood,.035)
  # Lathed bell via tapered rings; open lower lip in silhouette.
+ cube("Bell support",(0,-.52,1.14),(.16,.33,.13),wood,.035);cyl("Suspension pin",(0,-.65,1.09),.055,.16,metal,24)
  coords=[(.10,.67),(.20,.64),(.26,.49),(.28,.39),(.40,.28),(.44,.22)]
  vs=[];fs=[]
  for r,z in coords:
