@@ -420,3 +420,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Siete dioramas originales de Blender para coleccionar: faroles, bollos de miel, flores, correspondencia, reloj, acta y merienda. La feria completada abre directamente el álbum; indica cuándo habrá una postal nueva, sin perder nada por faltar.
 - El botón de guardar a 320 px ahora queda en y389–433, por encima de navegación y509 (primera propuesta y889–933). En escritorio la postal de hoy y el álbum aparecen juntos.
 - 68 suites, 896 estados semanales, tres capítulos completos de Chrome, 15 informes, tres premios de 110 monedas; álbum 1/7, saldo430 y sin doble premio al recargar en 320/393/1280. No iPhone físico.
+
+### 3.8.2 — Encuentros con los vecinos
+- Tres nuevos escenarios originales de Blender: oficina de correos, archivo y una escena neutra del cuaderno. Los personajes de cuerpo entero aparecen en el local donde realmente están según la rutina; los contactos del cuaderno no se presentan como presentes en un local.
+- Las visitas muestran qué hace el vecino en ese momento, sin añadir pistas. Cabecera y diálogo compactos, despedida accesible antes de los recuerdos y retorno del foco incluso si la visita actualiza la agenda.
+- 69 suites; 2.016 contextos de presencia. Chrome 320/393/1280: agenda Elara, Arlo en correos, Elara en archivo y vivero según hora, contacto Briar fuera del local y Nora nocturna; saldo100 y cada encuentro contado una sola vez. No iPhone físico.

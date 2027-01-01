@@ -1066,3 +1066,28 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
  .festival-panel>.section-title{grid-column:2;grid-row:4;margin-top:0}
  .festival-panel>.festival-album{grid-column:2;grid-row:5;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* 3.8.2 — encounter stage with the character in their actual current setting. */
+.resident-modal .modal-title-row{position:sticky;top:-12px;z-index:2;background:var(--card);padding:3px 0;margin-bottom:6px}
+.resident-visit-scene{margin:0 0 6px}
+.visit-stage{position:relative;display:grid;place-items:end center;overflow:hidden;background:#d7c6ae var(--visit-art) center center/cover no-repeat;aspect-ratio:760/320;max-height:172px;border:1px solid #aa9274}
+.visit-character.fullbody{width:85px;height:120px;display:grid;place-items:end center}
+.visit-character.fullbody svg{width:100%;height:100%;display:block}
+.visit-character.portrait-only{width:80px;height:94px;margin:auto;border:3px solid #f4e5cf;box-shadow:0 2px 6px #4737276b}
+.visit-character.portrait-only svg{width:100%;height:100%;display:block}
+.resident-visit-scene figcaption{display:flex;align-items:baseline;gap:4px 9px;flex-wrap:wrap;font-size:11px;color:#62594d;padding:4px 0}
+.resident-visit-scene figcaption strong{font-weight:700;color:#25354a}
+.resident-visit-scene figcaption span{color:#425348}
+.resident-modal .dialogue{margin:4px 0 5px;padding:8px 10px;background:#ece5d7;border:0;border-left:3px solid #987150;font:400 15px/1.35 Georgia,serif;color:#283747}
+.resident-modal .resident-bond{padding:5px 0}
+@media(max-width:350px){.resident-modal{padding:12px 13px 10px}.visit-character.fullbody{width:64px;height:92px}.visit-character.portrait-only{width:63px;height:72px}.resident-modal .dialogue{font-size:14px}.resident-modal .modal-title-row h2{font-size:20px}}
+
+.resident-modal{overflow-x:hidden}
+.resident-modal .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;top:-12px}
+.resident-modal .modal-title-row>div{flex:1;min-width:0}
+.resident-modal .modal-title-row h2{margin:2px 0;line-height:1.08;overflow-wrap:anywhere}
+.resident-modal .modal-title-row small{font-size:12px;line-height:1.15}
+.resident-modal .visit-finish{width:100%;margin:7px 0 2px}
+.resident-modal .related-residents{max-width:100%;min-width:0;flex-wrap:wrap}
+.resident-modal .related-residents button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:350px){.resident-modal .modal-title-row>div{min-width:0}.resident-modal .modal-title-row h2{font-size:23px}.resident-modal .modal-title-row .eyebrow{font-size:10px}}
