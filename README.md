@@ -332,3 +332,6 @@ El tablero muestra únicamente tus conexiones con pruebas examinadas, un resumen
 
 ### 3.6.2 — Reconstrucción ilustrada
 Diez categorías de hipótesis con miniaturas físicas: seis modelos Blender originales (monedas, trofeo, colgante corazón, campanilla, bombilla, candado), cuatro objetos ya existentes. Sólo dependen del texto visible de cada opción, no de la solución. Etiquetas completas encima/debajo en móvil, botón de comprobar visible en pantalla corta. 49 suites, 2.920 opciones de casos comprobadas y las diez categorías; Chrome 320/393/1280, borrador 3/3 guardado, diario resuelto +85 y una sola anotación tras recarga.
+
+### 3.6.3 — El sello de la agencia
+El cierre sustituye el sello plano por un sello de lacre modelado en Blender y presenta monedas, medalla de reputación y expediente físico. No cambia ninguna recompensa ni se reduce el tamaño de las cifras en móvil. 50 suites; Chrome 320/393/1280: imágenes cargadas, cifras 21px en móvil y 24px en escritorio, acción siguiente visible, diario +85 a185, repetición completa sin otro premio ni incremento de casos.
