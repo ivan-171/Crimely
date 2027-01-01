@@ -1123,6 +1123,16 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 
 /* 3.8.4 · Public briefing illustration, not evidence. */
 .case-lead-384.has-object{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px;align-items:center}.briefing-object-384{margin:0;text-align:center;align-self:start;padding:2px 0;color:#53616e}.briefing-object-384 img{width:90px;height:90px;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 3px 4px #69543a22)}.briefing-object-384 figcaption{font-size:10px;font-weight:600;line-height:1.15;max-width:100px;margin:auto}.case-lead-384>div{min-width:0}.case-lead-384 h1{overflow-wrap:anywhere}@media(min-width:700px){.case-lead-384.has-object{grid-template-columns:minmax(0,1fr) 135px;gap:20px}.briefing-object-384 img{width:110px;height:110px}.briefing-object-384 figcaption{max-width:130px}}@media(max-width:620px){.case-lead-384.has-object{grid-template-columns:minmax(0,1fr) 68px;gap:6px}.briefing-object-384 img{width:63px;height:63px}.briefing-object-384 figcaption{font-size:9px;max-width:68px}.case-lead-384.has-object h1{font-size:23px;line-height:1.1}}
+/* Compact mobile briefing: only the title shares the illustration row. */
+@media(max-width:620px){
+ .case-lead-384.has-object{grid-template-columns:minmax(0,1fr) 64px;gap:0 6px;align-items:center}
+ .case-lead-384.has-object>div{display:contents}
+ .case-lead-384.has-object h1{grid-area:1/1;line-height:1.08;font-size:23px;margin:2px 0!important}
+ .case-lead-384.has-object .case-intro{grid-area:2/1/3/3}
+ .briefing-object-384{grid-area:1/2;align-self:center;padding:0}
+ .briefing-object-384 img{width:53px;height:53px}
+ .briefing-object-384 figcaption{font-size:9px;max-width:64px}
+}
 </style>
 </head>
 <body>
