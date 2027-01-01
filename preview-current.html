@@ -1016,6 +1016,10 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .errand-seal-art{display:block;width:100%;height:auto;max-height:100%}
 .commission-stamp:has(.errand-seal-art){width:34px;height:34px;display:grid;place-items:center}
 .errand-reward>span:has(.errand-seal-art){align-self:center}
+.commission-paper .commission-stamp:has(.errand-seal-art){width:30px;height:30px;justify-self:center}
+.commission-paper .commission-stamp .errand-seal-art{width:30px;height:30px;max-width:100%}
+@media(max-width:699px){.commission-paper{grid-template-columns:72px minmax(0,1fr) 30px}.commission-copy{min-width:0}}
+@media(max-width:390px){.commission-paper{grid-template-columns:48px minmax(0,1fr) 30px}}
 </style>
 </head>
 <body>
