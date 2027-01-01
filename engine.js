@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.9.9';
+export const GAME_VERSION = '4.0.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -984,6 +984,45 @@ function clueSource(rng, scene) {
   ]);
 }
 
+// The next daily calendar uses all 45 mysteries once before a repeat.
+export const DAILY_ROTATION_START_400='2027-01-02';
+let dailyRotationCache400=null;
+export function dailyRotationOrder400(){
+ if(dailyRotationCache400)return [...dailyRotationCache400];
+ const random=mulberry32(hashString('bramblewick|daily-rotation|v1'));
+ const groups=new Map();
+ for(const t of shuffle(random,CASE_TEMPLATES)){if(!groups.has(t.kind))groups.set(t.kind,[]);groups.get(t.kind).push(t.id);}
+ const kinds=[...groups.keys()],counts=kinds.map(k=>groups.get(k).length),left=counts.reduce((a,b)=>a+b,0);
+ const prior=generateCase(dailySeed('2027-01-01'),'standard',{isDaily:true,dateKey:'2027-01-01'}).kind;
+ const tried=new Set();
+ function find(rest,last,first,remain){
+  if(!remain)return [];
+  const key=rest.join(',')+'|'+last+'|'+first;if(tried.has(key))return null;
+  const candidates=kinds.map((k,i)=>({k,i,n:rest[i]})).filter(x=>x.n&&x.k!==last&&(remain!==1||x.k!==first)).sort((a,b)=>b.n-a.n||a.i-b.i);
+  for(const {k,i} of candidates){const next=[...rest];next[i]--;const tail=find(next,k,first||k,remain-1);if(tail)return [k,...tail];}
+  tried.add(key);return null;
+ }
+ const sequence=find(counts,prior,null,left);
+ if(!sequence)throw new Error('No valid daily rotation');
+ const recent=dailyArchiveKeys(6,new Date('2027-01-01T12:00:00')).map(date=>generateCase(dailySeed(date),'standard',{isDaily:true,dateKey:date}).templateId);
+ dailyRotationCache400=sequence.map((k,i)=>{const a=groups.get(k),avoid=i<6?recent.slice(0,6-i):[];const j=a.findIndex(id=>!avoid.includes(id));return a.splice(j<0?0:j,1)[0];});return [...dailyRotationCache400];
+}
+export function dailyRotationTemplate400(date){
+ if(!validPaperDate(date)||date<DAILY_ROTATION_START_400)return null;
+ const offset=Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(DAILY_ROTATION_START_400+'T00:00:00Z'))/86400000);
+ const order=dailyRotationOrder400();return CASE_TEMPLATES.find(x=>x.id===order[offset%order.length])||null;
+}
+export function dailyCaseForDate400(save,date){
+ const active=save.activeCase?.caseData;
+ if(active?.isDaily&&active.dateKey===date)return active;
+ const paused=(save.pausedCases||[]).find(x=>x.caseData?.isDaily&&x.caseData.dateKey===date);
+ if(paused)return paused.caseData;
+ const recorded=save.dailySolved?.[date];
+ // Preserve pre-upgrade recorded dates even if a user's device clock was ahead.
+ const rotation=date>=DAILY_ROTATION_START_400&&(!recorded||recorded.dailyRotation===1);
+ return generateCase(dailySeed(date),'standard',{isDaily:true,dateKey:date,rotation});
+}
+
 export function generateCase(seed, mode='standard', meta={}) {
   const rng = mulberry32(seed >>> 0);
   const modeCfg = {
@@ -992,7 +1031,8 @@ export function generateCase(seed, mode='standard', meta={}) {
     long:{suspects:7, clues:7, times:5, reward:135, focus:3}
   }[mode] || {suspects:5, clues:5, times:4, reward:85, focus:3};
 
-  const template = pick(rng, CASE_TEMPLATES);
+  const legacyTemplate = pick(rng,CASE_TEMPLATES),rotated=meta.isDaily&&meta.rotation?dailyRotationTemplate400(meta.dateKey):null;
+  const template=rotated||legacyTemplate;
   const scene = pick(rng, template.scenePool);
   const timeStart = int(rng, 16, 19);
   const minutes = shuffle(rng,['00','15','30','45']);
@@ -1014,6 +1054,7 @@ export function generateCase(seed, mode='standard', meta={}) {
     mode,
     isDaily:!!meta.isDaily,
     dateKey:meta.dateKey || null,
+    ...(rotated?{dailyRotation:1}:{}),
     templateId:template.id,
     kind:template.kind,
     title:template.title,

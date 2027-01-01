@@ -6,7 +6,8 @@ import {
  dailyDesk396,
  switchCase397,pausedCaseList397,
  dailyCaseStep398,
- dailyMilestone399
+ dailyMilestone399,
+ dailyCaseForDate400
 } from './engine.js';
 
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -142,7 +143,7 @@ function pausedCasesPanel397(){
 }
 function startDaily(key) {
   const solved=!!save.dailySolved[key];
-  const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key});
+  const c=dailyCaseForDate400(save,key);
   startCase(c,solved);
 }
 function startEndless(mode) {
@@ -631,7 +632,7 @@ function dailyFront396(daily,desk){
  <section class="daily-front-week"><div class="daily-week-title"><h2>Tu cuaderno de casos</h2><span>${d.total} resuelto${d.total===1?'':'s'}</span></div><div class="daily-week-days" role="group" aria-label="Últimos siete días, sin obligación de jugar">${d.days.map(x=>`<div class="daily-week-day ${x.done?'solved':''} ${x.today?'today':''}" role="img" aria-label="${esc(dateLabel(x.date))} · ${x.done?'resuelto':x.today?'hoy, pendiente':'disponible'}" ${x.today?'aria-current="date"':''}><span>${esc(new Intl.DateTimeFormat('es-ES',{weekday:'short'}).format(new Date(x.date+'T12:00:00')).replace('.',''))}</span><i aria-hidden="true">${x.done?'✓':x.today?'•':''}</i><small>${Number(x.date.slice(-2))}</small></div>`).join('')}</div><p>Los casos anteriores siguen disponibles. A tu ritmo.</p>${dailyProgress399()}</section>`;
 }
 function renderHome() {
- const today=dateKeyLocal(),daily=generateCase(dailySeed(today),'standard',{isDaily:true,dateKey:today}),desk=dailyDesk396(save,today);
+ const today=dateKeyLocal(),daily=dailyCaseForDate400(save,today),desk=dailyDesk396(save,today);
  shownDaily396=today;const open=save.activeCase&&!save.activeCase.solved;
  view.innerHTML=`${dailyFront396(daily,desk)}${pausedCasesPanel397()}
     <section class="intake-desk"><div class="intake-heading"><div><div class="eyebrow">JUEGA MÁS SI TE APETECE</div><h2>Casos libres</h2></div><button class="text-action" data-route="archive">Archivo ›</button></div>
@@ -975,7 +976,7 @@ function renderArchive() {
  const keys=dailyArchiveKeys(archiveDays), today=dateKeyLocal(),result=archiveSelection385(keys,save.dailySolved,archiveFilter385,save.activeCase);
  const criteria=[['all','Todos'],['pending','Pendientes'],['done','Resueltos']];
  view.innerHTML=`<div class="section-title"><h2>Archivo diario</h2><p>Ningún caso caduca</p></div><div class="archive-quick-links"><button data-route="newspaper">La Gaceta</button><button data-route="collection">Colección</button><button data-route="residents">Vecinos</button></div><article class="card archive-date-385"><h3>Ir a una fecha</h3><div class="btn-row"><input id="archive-date" aria-label="Fecha del expediente" type="date" max="${today}" value="${today}"><button class="btn secondary" data-action="open-archive-date">Abrir fecha</button></div></article><div class="archive-controls"><p class="small"><strong>${result.counts.done}/${result.counts.all}</strong> resueltos en este periodo</p><select id="archive-range" aria-label="Periodo del archivo"><option value="30" ${archiveDays===30?'selected':''}>30 días</option><option value="90" ${archiveDays===90?'selected':''}>90 días</option><option value="365" ${archiveDays===365?'selected':''}>365 días</option></select></div><div class="archive-filters-385" role="group" aria-label="Filtrar expedientes">${criteria.map(([id,label])=>`<button data-action="archive-filter" data-filter="${id}" aria-pressed="${archiveFilter385===id}">${label}<strong>${result.counts[id]}</strong></button>`).join('')}</div><div class="archive-list" aria-label="Expedientes ${criteria.find(x=>x[0]===archiveFilter385)?.[1]?.toLowerCase()||'todos'}">${result.items.slice(0,archiveVisible385).map(key=>{
- const c=generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key}),done=!!save.dailySolved[key],open=result.active===key,paused=(save.pausedCases||[]).some(x=>x.caseData?.isDaily&&x.caseData.dateKey===key&&!x.solved),art=caseObjectArt384(c.object);
+ const c=dailyCaseForDate400(save,key),done=!!save.dailySolved[key],open=result.active===key,paused=(save.pausedCases||[]).some(x=>x.caseData?.isDaily&&x.caseData.dateKey===key&&!x.solved),art=caseObjectArt384(c.object);
  return `<article class="archive-item archive-dossier-385">${art?`<img loading="lazy" decoding="async" class="archive-object-385" src="${art}" alt="" width="42" height="42">`:''}<div class="left"><strong>${esc(c.title)}</strong><small>${esc(dateLabel(key))} · ${esc(c.kind)}</small><span class="archive-state-385 ${done?'done':open||paused?'open':''}">${open?'En curso':paused?'En pausa':done?'Resuelto':'Por investigar'}</span></div><button class="btn ${done?'ghost':'secondary'}" data-action="start-daily" data-date="${key}" aria-label="${open||paused?'Continuar':done?'Repetir':'Abrir'} ${esc(c.title)} · ${esc(dateLabel(key))}" >${open||paused?'Continuar':done?'Repetir':'Abrir'}</button></article>`;
  }).join('')||'<p class="archive-empty-385">No hay expedientes en este grupo. Puedes cambiar el filtro o la fecha.</p>'}</div>${result.items.length>archiveVisible385?`<div class="archive-more-385"><span>${archiveVisible385} de ${result.items.length} expedientes</span><button class="btn secondary" data-action="archive-more">Ver más expedientes</button></div>`:''}`;
 }
@@ -1034,7 +1035,7 @@ function officeWelcomePanel(step){
 }
 function officeReturnPanel(){
  const active=save.activeCase&&!save.activeCase.solved?save.activeCase:null,done=!!save.dailySolved[dateKeyLocal()],reward=officeJustFinished;
- const daily=done?null:generateCase(dailySeed(dateKeyLocal()),'standard',{isDaily:true,dateKey:dateKeyLocal()});
+ const daily=done?null:dailyCaseForDate400(save,dateKeyLocal());
  return `<section class="office-dialogue office-return"><div class="office-step">${reward?'ENCARGO COMPLETADO':active?'EXPEDIENTE ABIERTO':done?'LA JORNADA CONTINÚA':'CORRESPONDENCIA DE HOY'}</div><h2>${reward?'Las semillas han vuelto al café.':active?esc(active.caseData.title):daily?esc(daily.title):'El caso de hoy está cerrado.'}</h2><p>${reward?'Mabel te lo agradece. +15 monedas y un sello. Tu agencia ya tiene su primer encargo resuelto.':active?`${active.revealed.length}/${active.caseData.clues.length} pruebas · ${active.interviewed.length}/${active.caseData.suspects.length} testimonios`:daily?`${esc(daily.intro)}`:'Puedes abrir otro expediente o salir a ver a los vecinos.'}</p><div class="office-next"><button class="btn office-action" data-action="office-case">${active?'Continuar investigación':done?'Nuevo caso rápido':'Abrir expediente'}</button><button class="btn secondary" data-route="village">Salir al pueblo</button><button class="office-other" data-route="home">Otros casos y actividades</button></div></section>`;
 }
 let officeJustFinished=false;
@@ -1081,7 +1082,7 @@ function solveCase(ac){
     recordResidentCase(save,ac);
     save.coins+=reward; save.reputation+=reward; save.solved++; if(ac.wrongCount===0){save.perfect++;}
     save.statsByKind[c.kind]=(save.statsByKind[c.kind]||0)+1;
-    if(c.isDaily) save.dailySolved[c.dateKey]={solvedAt:Date.now(),reward,title:c.title};
+    if(c.isDaily) save.dailySolved[c.dateKey]={solvedAt:Date.now(),reward,title:c.title,...(c.dailyRotation===1?{dailyRotation:1}:{})};
     const unlocked=checkAchievements(save); if(unlocked.length) setTimeout(()=>showToast(`🏅 Medalla: ${unlocked[0].name}`),250);
   }
   justClosedCaseId=c.id;persist();renderCase();justClosedCaseId=null;window.scrollTo({top:0,behavior:'instant'});

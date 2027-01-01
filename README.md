@@ -468,3 +468,6 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 
 ### 3.9.9 — Sellos del diario
 - Seis hitos acumulados (1, 3, 7, 14, 30 y 100 casos diarios) con sellos originales de Blender. El diario enseña el sello ganado y el siguiente objetivo. Los casos no tienen que ser consecutivos, no hay pérdida de progreso y no se modifica la economía.
+
+### 4.0.0 — Un misterio distinto cada día
+- A partir del 2 de enero de 2027, los 45 expedientes base se distribuyen en un calendario determinista con todos los títulos antes de repetir y sin repetir categoría consecutiva. Cada día conserva sus propios sospechosos, pistas y horarios. Se respetan los expedientes históricos, e incluso las fechas ya resueltas o en curso con reglas anteriores.
