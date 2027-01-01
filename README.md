@@ -400,3 +400,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Tres nuevos modelos de Blender: sobres lacrados y dos bolsitas de semillas con cordón rojo y verde. Se reutilizan las cuatro fachadas auténticas del paseo y el reloj con agujas calculadas exactamente; las etiquetas y criterios de deducción no cambian.
 - Tablón completo visible a 320 px: tercer encargo y349–426 (antes y597–709); navegación y509. Las declaraciones tienen nombre accesible, foco en siguiente testigo o mesa, selección persistente y sello/premio con regreso al local o tablón sin bajar la página.
 - 64 suites. Chrome 320/393/1280: tres encargos reales, errores sin coste, borrador parcial recargado, tutorial desde el despacho sin doble pago, devolución al relojero, 3/3 sellos y saldo145 tras recarga. No iPhone físico.
+
+### 3.7.8 — Conversaciones ilustradas
+- Cinco nuevos escenarios originales de Blender (estación de día y noche, café, vivero y relojería) con los personajes reales del pueblo; se ilumina el interlocutor activo.
+- Los recuerdos muestran la fecha de la conversación y conservan la decisión original. Se puede cerrar con Escape y volver al botón de origen.
+- 65 suites, 126 instantáneas y 273 intervenciones verificadas. Chrome 320/393/1280, mañana, tarde y noche con reloj de pruebas aislado: conversación, elección, recuerdo y saldo intacto. No iPhone físico.

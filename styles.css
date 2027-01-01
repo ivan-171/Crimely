@@ -971,3 +971,31 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
  .errand-reward h3{font-size:17px}
  .errand-reward p{font-size:13px}
 }
+
+/* 3.7.8: a little theatrical set for the real participants of each conversation. */
+.chat-stage-378{background:#d7c6ae var(--chat-art) center center/cover no-repeat;position:relative;display:grid;align-items:end;aspect-ratio:760/320;max-height:190px;overflow:hidden;border:1px solid #aa9274;box-shadow:inset 0 0 12px #59432c20}
+.chat-stage-378 .chat-cast{position:relative;gap:8px;align-items:end;justify-content:center;height:100%;padding:0 6px 5px}
+.chat-stage-378 .chat-cast>div{flex:0 1 88px;gap:0;opacity:1;align-self:end}
+.chat-stage-378 .chat-cast span{width:78px;height:118px;overflow:visible;background:transparent;border:0;border-radius:0}
+.chat-stage-378 .chat-cast .speaking span{outline:0;filter:drop-shadow(0 1px 5px #ffd6a990)}
+.chat-stage-378 .chat-cast svg{width:100%;height:100%;display:block}
+.chat-stage-378 .chat-cast small{display:block;color:#f8efdf;background:#3c3128e8;font:bold 12px system-ui;padding:3px 7px;border-radius:2px;box-shadow:0 1px 2px #4e322e40}
+.chat-stage-378 .chat-cast .speaking small{background:#843f4e;color:#fff4e8}
+.town-chat-modal .chat-line{border-left:3px solid #843f4e;background:#f4ead9;padding:9px;margin:6px 0;min-height:0}
+.town-chat-modal .chat-line p{color:#4d4033;font:15px/1.35 Georgia;margin:3px 0}
+.town-chat-modal .chat-line strong{color:#843f4e}
+.town-chat-modal .modal-close{min-width:44px;min-height:44px}
+.town-chat-modal .chat-dots{margin:5px 0}
+.town-chat-modal .chat-choices .btn,.town-chat-modal .chat-next{min-height:44px}
+.town-chat-modal .chat-disclaimer{margin:5px 0 0}
+@media(max-width:420px){
+ .town-chat-modal{padding:9px!important}
+ .town-chat-modal .modal-title-row{margin-bottom:5px}
+ .town-chat-modal .modal-title-row h2{font-size:21px;line-height:1.04;margin:2px 0}
+ .chat-stage-378 .chat-cast{padding:0 2px 3px;gap:3px}
+ .chat-stage-378 .chat-cast>div{flex-basis:69px}
+ .chat-stage-378 .chat-cast span{width:58px;height:84px}
+ .chat-stage-378 .chat-cast small{font-size:11px;padding:2px 5px}
+ .town-chat-modal .chat-line p{font-size:14px;line-height:1.23}
+ .town-chat-modal .chat-line{padding:7px;min-height:0}
+}
