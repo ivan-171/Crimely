@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {defaultSave,dailyDesk396,generateCase,dailySeed,generateStoryCase,normalizeSave} from './engine.js';
+const date='2027-01-01',yesterday='2026-12-31',tomorrow='2027-01-02';
+function c(key){return generateCase(dailySeed(key),'standard',{isDaily:true,dateKey:key})}
+const s=defaultSave(),before=JSON.stringify(s);let d=dailyDesk396(s,date);assert.equal(d.state,'pending');assert.equal(d.days.length,7);assert.equal(d.days[6].date,date);assert.equal(d.days[0].date,'2026-12-26');assert.equal(d.total,0);assert.equal(JSON.stringify(s),before);
+s.activeCase={caseData:c(date),solved:false,revealed:['a','b']};d=dailyDesk396(s,date);assert.equal(d.state,'active');assert.equal(d.progress.read,2);assert.equal(d.ongoingOther,null);d=dailyDesk396(s,tomorrow);assert.equal(d.state,'pending');assert.equal(d.ongoingOther.title,c(date).title);
+s.activeCase={caseData:generateStoryCase('museum-photo'),solved:false,revealed:[]};d=dailyDesk396(s,date);assert.equal(d.state,'pending');assert.equal(d.ongoingOther.title,'La fotografía sin nombre');
+s.dailySolved[date]={reward:61,solvedAt:1700000000000};s.dailySolved[yesterday]={reward:85,solvedAt:1700000000000};d=dailyDesk396(s,date);assert.equal(d.state,'done');assert.equal(d.record.reward,61);assert.equal(d.total,2);assert.equal(d.days.filter(x=>x.done).length,2);assert.equal(d.canReview,false);assert.equal(d.ongoingOther.title,'La fotografía sin nombre');
+s.activeCase={caseData:c(date),solved:true,revealed:[]};d=dailyDesk396(s,date);assert(d.canReview);assert.equal(d.ongoingOther,null);
+s.activeCase={caseData:c(date),solved:false,revealed:[]};d=dailyDesk396(s,date);assert.equal(d.state,'done');assert(d.ongoingOther.isToday);
+d=dailyDesk396(s,tomorrow);assert.equal(d.state,'pending');assert.equal(d.days.filter(x=>x.done).length,2);
+const g=readFileSync('game.js','utf8'),idx=readFileSync('index.html','utf8');assert(g.includes("let route = 'home';"));assert(g.includes('dailyFront396(daily,desk)'));assert(g.includes('Los casos anteriores siguen disponibles. A tu ritmo.'));assert(idx.includes('>Diario<'));console.log('PASS daily first, pending/resume/done, past and other active draft, local year rollover, 7-day collection, no penalty or mutation');

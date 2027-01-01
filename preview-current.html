@@ -1226,6 +1226,17 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 
 /* 3.9.5 — small 3D environmental reward, not a clickable object or route blocker. */
 .welcome-map-decor395{position:absolute;left:19%;top:50%;width:17%;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:1;filter:drop-shadow(0 1px 2px #293e3450)}
+/* 3.9.6 — a daily case docket, deliberately compact and visually separate from optional play. */
+.daily-front396{position:relative;margin:0 0 12px;color:#26394c;padding:14px 15px 10px;border:1px solid #b9a98e;border-top:4px solid #804354;background:linear-gradient(180deg,#f9f4e7,#eee8d8);box-shadow:0 2px 6px #665b4425;border-radius:2px}
+.daily-front-line{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-bottom:8px;border-bottom:1px solid #bcb098}.daily-front-line strong{font:800 11px/1.2 Arial,sans-serif;letter-spacing:.065em;color:#783b4d}.daily-front-line time{font:600 11px/1.2 Arial,sans-serif;text-transform:capitalize;color:#555a59;text-align:right}
+.daily-front-main{display:grid;grid-template-columns:minmax(0,1fr) 78px;align-items:center;gap:9px;padding:12px 0 9px}.daily-front-main:has(.daily-front-art) h1{overflow-wrap:normal}.daily-front-main h1{font:700 28px/1.07 Georgia,'Times New Roman',serif;color:#273d50;margin:3px 0 5px}.daily-front-main p{font-size:13px;line-height:1.35;color:#46535a;margin:0}.daily-front-status{display:inline-block;font:700 11px/1.2 Arial,sans-serif;color:#765d35}.daily-front-status.done{color:#315d4c}
+.daily-front-art{margin:0;width:78px;height:86px;display:grid;place-items:center}.daily-front-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #5e4d3430)}
+.daily-front-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 7px;font:700 12px/1.35 Arial,sans-serif;color:#4b5051;padding:6px 0 9px}.daily-front-meta span:last-child{color:#76571e}.daily-front-cta{display:block;width:100%;min-height:48px;color:#fff4d8;background:#283e53;border:1px solid #26384b;border-radius:2px;font:700 15px/1.2 Arial,sans-serif}.daily-front-cta:active{transform:translateY(1px)}.daily-front-links{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:3px}.daily-front-links .text-action{min-height:44px;font-size:12px;padding:4px 0}
+.daily-front-resume{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 0 11px;border-bottom:1px solid #c9c1b2;margin-bottom:10px}.daily-front-resume div{display:grid;gap:3px}.daily-front-resume small{font-weight:800;font-size:10px;color:#734554}.daily-front-resume strong{font:700 17px/1.12 Georgia,serif;color:#26394c}.daily-front-resume span{font-size:12px;color:#5a645f}.daily-front-resume .btn{min-height:44px}
+.daily-front-week{margin:4px 0 18px;padding:5px 0 7px;border-bottom:1px solid #c9c1b2}.daily-week-title{display:flex;align-items:center;justify-content:space-between;gap:7px}.daily-week-title h2{margin:0;font:700 18px/1.15 Georgia,serif;color:#26394c}.daily-week-title>span{font-size:12px;font-weight:700;color:#5b635b}.daily-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:9px 0 4px}.daily-week-day{display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;padding:1px;background:transparent;color:#545c60;border:0;border-bottom:2px solid transparent;font:600 10px/1.1 Arial,sans-serif}.daily-week-day i{display:grid;place-items:center;width:22px;height:22px;border:1px solid #9a8d75;border-radius:50%;font:800 13px/1 Arial,sans-serif;color:#765a31;background:#f3ebd8;font-style:normal}.daily-week-day.solved i{background:#386653;color:#fff;border-color:#386653}.daily-week-day.today{border-color:#83485a;color:#74374a}.daily-week-day.today i{border:2px solid #83485a}.daily-front-week p{font-size:11px;color:#5b635b;margin:5px 0 0}
+.daily-week-day:focus-visible,.daily-front-links button:focus-visible{outline:2px solid #703c50;outline-offset:2px}
+@media(min-width:700px){.daily-front396{padding:18px 22px 10px}.daily-front-main{grid-template-columns:minmax(0,1fr) 120px}.daily-front-main h1{font-size:37px}.daily-front-art{width:120px;height:104px}.daily-front-main p{font-size:15px}.daily-front-cta{max-width:380px}.daily-front-week{max-width:660px}.daily-week-day{min-height:60px}}
+@media(max-width:360px){.daily-front396{padding:10px 11px 6px}.daily-front-main{grid-template-columns:minmax(0,1fr) 65px;gap:4px;padding:9px 0 6px}.daily-front-main h1{font-size:24px}.daily-front-art{width:65px;height:73px}.daily-front-main p{font-size:12px}.daily-front-meta{font-size:11px}.daily-week-title h2{font-size:16px}.daily-week-days{gap:0}.daily-week-day{min-width:0}}
 </style>
 </head>
 <body>
@@ -1241,7 +1252,7 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
     <main id="view" class="view"></main>
 
     <nav class="bottom-nav" aria-label="Navegación principal">
-      <button data-route="home"><span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/></svg></span><small>Agenda</small></button>
+      <button data-route="home"><span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/></svg></span><small>Diario</small></button>
       <button data-route="case"><span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></span><small>Caso</small></button>
       <button data-route="village"><span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 7 6l5 4v10H2zM12 9l5-5 5 5v11H12zM5 14h4v6M15 13h4v7"/></svg></span><small>Pueblo</small></button>
       <button data-route="archive"><span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7l3-3h8v16H3zM3 10h18M7 15h8"/></svg></span><small>Archivo</small></button>
@@ -1255,8 +1266,8 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
   <script>// QA-only clock: never included in the production bundle, never used with its save key.
 (()=>{const v=new URLSearchParams(location.search).get('qaHour');if(!['9','15','21'].includes(v))return;const R=Date,anchor=new R();anchor.setHours(+v,0,0,0);const start=R.now();globalThis.Date=class extends R{constructor(...a){super(...(a.length?a:[anchor.getTime()+R.now()-start]));}static now(){return anchor.getTime()+R.now()-start;}};})();
 // Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '3.9.5';
-const SAVE_KEY = 'bramblewick_qa_395';
+const GAME_VERSION = '3.9.6';
+const SAVE_KEY = 'bramblewick_qa_396';
 const CASE_SEED_VERSION = '1.0.0';
 
 function hashString(str) {
@@ -2430,6 +2441,19 @@ function checkAchievements(save) {
   return unlocked;
 }
 
+// The daily desk is always about today's case, even if another story is open.
+function dailyDesk396(save,today=dateKeyLocal()){
+ const safe=validPaperDate(today)?today:dateKeyLocal();
+ const active=save.activeCase,record=save.dailySolved?.[safe]||null;
+ const same=!!(active?.caseData?.isDaily&&active.caseData.dateKey===safe);
+ const ongoing=!!(active&&!active.solved&&active.caseData),resume=ongoing&&same&&!record;
+ const state=record?'done':resume?'active':'pending';
+ const days=dailyArchiveKeys(7,new Date(safe+'T12:00:00')).reverse().map(date=>({date,today:date===safe,done:!!save.dailySolved?.[date]}));
+ return {today:safe,state,record:record?{reward:natural(record.reward)}:null,ongoingOther:ongoing&&!resume?{title:active.caseData.title,isToday:same}:null,
+   canReview:!!(same&&active?.solved),progress:resume?{read:(active.revealed||[]).length,total:active.caseData.clues.length}:null,
+   days,total:Object.keys(save.dailySolved||{}).filter(validPaperDate).length};
+}
+
 function dailyArchiveKeys(days=120, now=new Date()) {
   const out=[];
   const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -3040,7 +3064,7 @@ const hud = $('#hud');
 const toast = $('#toast');
 const modalRoot = $('#modal-root');
 const catalog = getDecorCatalog();
-let route = 'office';
+let route = 'home';
 let caseTab = 'map';
 let archiveDays = 30;
 let archiveFilter385 = "all";
@@ -3152,7 +3176,7 @@ function makeCaseState(caseData, replay=false) {
 function startCase(caseData, replay=false) {
   if (save.activeCase && !save.activeCase.solved) {
     if (save.activeCase.caseData.id===caseData.id) { caseTab='map'; mapTime=''; mapPlace=''; boardPerson=''; setRoute('case'); return false; }
-    if (!confirm('Tienes un caso sin terminar. ¿Quieres archivarlo sin resolver y empezar este?')) return false;
+    if (!confirm('Tienes un caso sin terminar. Si empiezas este perderás el borrador anterior. ¿Seguro?')) return false;
   }
   if(save.officeIntro==='new')save.officeIntro='skip';
   save.activeCase=makeCaseState(caseData,replay);
@@ -3623,21 +3647,27 @@ function detectiveCareer(compact=false){
   <div class="career-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${goal.segment.max}" aria-valuenow="${goal.segment.value}" aria-label="Progreso hasta el próximo reconocimiento"><i style="width:${goal.segment.percent}%"></i></div><div class="career-caption"><span>${next?goal.segment.value+'/'+goal.segment.max+' del siguiente hito':'Leyenda conseguida'}</span><span>${chapterCount}/${chapters.length} capítulos</span></div>
   ${compact?'<button class="text-action" data-route="stats">Ver toda mi trayectoria ›</button>':`<div class="career-sidegoals"><button data-route="story"><strong>${storyCatalog().filter(e=>save.storySolved?.[e.id]).length}/3</strong><span>Feria de invierno</span></button><button data-route="rail"><strong>${storyCatalog('rail').filter(e=>save.storySolved?.[e.id]).length}/2</strong><span>Reabrir la estación</span></button><button data-route="museum"><strong>${storyCatalog('museum').filter(e=>save.storySolved?.[e.id]).length}/3</strong><span>El museo</span></button><button data-route="evening"><strong>${storyCatalog('evening').filter(e=>save.storySolved?.[e.id]).length}/3</strong><span>La bienvenida</span></button><button data-route="office"><strong>${save.ownedDecor.length}/${catalog.length}</strong><span>Mi despacho</span></button><button data-route="collection"><strong>${collectionSummary(save).days}</strong><span>Archivo de la Gaceta</span></button></div>`}</section>`;
 }
+let shownDaily396='';
+function refreshDailyDesk396(){if(route==='home'&&!modalRoot.innerHTML&&shownDaily396!==dateKeyLocal())renderHome();}
+function dailyFront396(daily,desk){
+ const d=desk,done=d.state==='done',going=d.state==='active',art=caseObjectArt384(daily.object),date=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date(d.today+'T12:00:00'));
+ const label=done?(d.canReview?'Ver resolución':'Repetir caso de hoy'):going?'Continuar caso diario':'Investigar el caso de hoy';
+ const action=(going||done&&d.canReview)?'data-route="case"':'data-action="start-daily" data-date="'+d.today+'"';
+ return `<section class="daily-front396" aria-label="Caso diario de hoy">
+ <header class="daily-front-line"><strong>CASO DE HOY</strong><time datetime="${d.today}">${esc(date)}</time></header>
+ <div class="daily-front-main"><div><span class="daily-front-status ${done?'done':''}">${done?'✓ Resuelto':going?'En investigación':'Nuevo expediente'}</span><h1>${esc(daily.title)}</h1><p>${done?'Buen trabajo. Mañana te espera otro misterio.':going?esc(d.progress.read+'/'+d.progress.total+' informes examinados'):'Descubre quién, cómo y por qué.'}</p></div>${art?`<figure class="daily-front-art"><img src="${art}" alt=""></figure>`:''}</div>
+ <div class="daily-front-meta"><span>${done?'✓ '+d.record.reward+' monedas recibidas':esc(daily.clues.length+' informes · '+daily.suspects.length+' personas')}</span>${!done?`<span>Hasta ${daily.baseReward} monedas</span>`:''}</div>
+ <button class="btn daily-front-cta" ${action}>${label}</button>
+ <div class="daily-front-links"><button class="text-action" data-route="archive">Archivo diario</button><button class="text-action" data-action="help">Cómo se juega</button></div></section>
+ ${d.ongoingOther?`<section class="daily-front-resume"><div><small>${d.ongoingOther.isToday?'REPETICIÓN EN CURSO':'OTRO EXPEDIENTE EN CURSO'}</small><strong>${esc(d.ongoingOther.title)}</strong><span>Retómalo donde lo dejaste.</span></div><button class="btn secondary" data-route="case">Continuar</button></section>`:''}
+ <section class="daily-front-week"><div class="daily-week-title"><h2>Tu cuaderno de casos</h2><span>${d.total} resuelto${d.total===1?'':'s'}</span></div><div class="daily-week-days" role="group" aria-label="Últimos siete días, sin obligación de jugar">${d.days.map(x=>`<div class="daily-week-day ${x.done?'solved':''} ${x.today?'today':''}" role="img" aria-label="${esc(dateLabel(x.date))} · ${x.done?'resuelto':x.today?'hoy, pendiente':'disponible'}" ${x.today?'aria-current="date"':''}><span>${esc(new Intl.DateTimeFormat('es-ES',{weekday:'short'}).format(new Date(x.date+'T12:00:00')).replace('.',''))}</span><i aria-hidden="true">${x.done?'✓':x.today?'•':''}</i><small>${Number(x.date.slice(-2))}</small></div>`).join('')}</div><p>Los casos anteriores siguen disponibles. A tu ritmo.</p></section>`;
+}
 function renderHome() {
-  const today=dateKeyLocal(),dailyDone=!!save.dailySolved[today],daily=generateCase(dailySeed(today),'standard',{isDaily:true,dateKey:today});
-  const open=save.activeCase&&!save.activeCase.solved, focus=agendaFocus(save,today,daily);
-  const labels={resume:'Continuar investigación',daily:'Investigar el caso de hoy',story:'Investigar capítulo',walk:'Salir al pueblo'};
-  const headings={resume:'EXPEDIENTE EN CURSO',daily:'CASO DE HOY',story:'HOY RESUELTO · HISTORIA',walk:'HOY RESUELTO · PASEO'};
-  view.innerHTML=`
-    <section class="hero agency-hero">
-      ${townArt()}<div class="hero-copy">
-      <div class="eyebrow">${headings[focus.kind]}</div>
-      <h1>${esc(focus.title)}</h1>
-      <p>${esc(focus.detail)}</p>
-      <div class="btn-row"><button class="btn agency-primary" ${focus.kind==='daily'?`data-action="start-daily" data-date="${today}"`:focus.kind==='story'?`data-action="start-story" data-id="${esc(focus.storyId)}"`:`data-route="${focus.route}"`}>${labels[focus.kind]}</button><button class="btn secondary" data-action="help">Cómo jugar</button></div>
-      </div></section>
-    <section class="intake-desk"><div class="intake-heading"><div><div class="eyebrow">EXPEDIENTES</div><h2>${open?'Otros expedientes':'Casos a tu ritmo'}</h2></div><button class="text-action" data-route="archive">Archivo ›</button></div>
-      ${!open&&dailyDone?`<div class="intake-feature"><div><small>HOY · RESUELTO</small><strong>${esc(daily.title)}</strong><span>Disponible para volver a jugar.</span></div><button class="btn" data-action="start-daily" data-date="${today}">Repetir</button></div>`:''}
+ const today=dateKeyLocal(),daily=generateCase(dailySeed(today),'standard',{isDaily:true,dateKey:today}),desk=dailyDesk396(save,today);
+ shownDaily396=today;const open=save.activeCase&&!save.activeCase.solved;
+ view.innerHTML=`${dailyFront396(daily,desk)}
+    <section class="intake-desk"><div class="intake-heading"><div><div class="eyebrow">JUEGA MÁS SI TE APETECE</div><h2>Casos libres</h2></div><button class="text-action" data-route="archive">Archivo ›</button></div>
+
       <div class="intake-modes">${[['quick','Rápido','6 informes','4 sospechosos'],['standard','Normal','7 informes','5 sospechosos'],['long','Largo','9 informes','7 sospechosos']].map(([m,t,time,count])=>`<button data-action="start-endless" data-mode="${m}"><span class="intake-file" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 9h9l3-3h10v20H5zM9 14h14M9 19h14"/></svg></span><strong>${t}</strong><small>${time}</small><small>${count}</small></button>`).join('')}</div>
       <p class="intake-note">${open?'Al empezar otro caso se te pedirá confirmación.':'Más informes y personas. El archivo diario no caduca.'}</p>
     </section>
@@ -4210,8 +4240,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.dataset?.routeNote&&routePinNote(activeCase(),e.target.dataset.routeNote,e.target.dataset.time,e.target.value))persist();if(e.target.dataset?.compareNote&&setBoardNote(activeCase(),e.target.dataset.compareNote,e.target.value)){effect('note');persist();}if(e.target.id==='board-note'&&setBoardNote(activeCase(),e.target.dataset.person,e.target.value)){effect('note');persist();}if(e.target.id==='audio-volume'){save.settings.volume=Number(e.target.value)/100;const out=$('#audio-level');if(out)out.textContent=e.target.value+'%';persist();}});
 document.addEventListener('change',e=>{if(route==='museum-labels'&&e.target.dataset?.label392!==undefined){const i=Number(e.target.dataset.label392);if(setMuseumLabel392(save,i,e.target.value)){museumLabelsHint392='';persist();renderMuseumLabels392();$('[data-label392="'+i+'"]')?.focus({preventScroll:true});}return;}if(e.target.dataset?.routePerson!==undefined&&routeBoardPerson(activeCase(),Number(e.target.dataset.routePerson),e.target.value)){persist();refreshBoard();}if(e.target.dataset?.compareSlot!==undefined&&selectComparisonPerson(activeCase(),Number(e.target.dataset.compareSlot),e.target.value)){persist();refreshBoard();}if(e.target.id==='audio-music'||e.target.id==='audio-effects'||e.target.id==='quiet-motion'){const k={'audio-music':'music','audio-effects':'effects','quiet-motion':'reducedMotion'}[e.target.id];save.settings[k]=e.target.checked;persist();updateAmbience();}if(e.target.id==='archive-range'){archiveDays=[30,90,365].includes(Number(e.target.value))?Number(e.target.value):30;archiveVisible385=30;renderArchive();$('#archive-range')?.focus();}});
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){syncAudio();}else{updateAmbience();if(audioArmed&&save.settings.sound&&audioCtx)audioCtx.resume().then(syncAudio).catch(()=>{});}});
-if(document.documentElement)setInterval(()=>{updateAmbience();if(route==='museum-visit'&&!modalRoot.innerHTML&&shownVillagePhase!==dayPhase(new Date().getHours()))renderMuseumVisit387();if(route==='village'&&(!$('#village-walker')||!$('#village-walker').getAnimations?.().some(a=>a.playState==='running'))&&shownVillagePhase!==dayPhase(new Date().getHours())&&!modalRoot.innerHTML)renderVillage();},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){syncAudio();}else{updateAmbience();refreshDailyDesk396();if(audioArmed&&save.settings.sound&&audioCtx)audioCtx.resume().then(syncAudio).catch(()=>{});}});
+if(document.documentElement)setInterval(()=>{updateAmbience();refreshDailyDesk396();if(route==='museum-visit'&&!modalRoot.innerHTML&&shownVillagePhase!==dayPhase(new Date().getHours()))renderMuseumVisit387();if(route==='village'&&(!$('#village-walker')||!$('#village-walker').getAnimations?.().some(a=>a.playState==='running'))&&shownVillagePhase!==dayPhase(new Date().getHours())&&!modalRoot.innerHTML)renderVillage();},60000);
 let modalReturn=null,modalWasOpen=false;
 function modalFields(){return Array.from(modalRoot.querySelectorAll('button:not([disabled]),select:not([disabled]),input:not([disabled]),textarea:not([disabled]),a[href],[tabindex="0"]')).filter(el=>el.getClientRects().length>0);}
 function rememberModalReturn(el){
