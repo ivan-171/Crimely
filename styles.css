@@ -1135,3 +1135,18 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .archive-dossier-385 .left{flex:1 1 0;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 .archive-dossier-385 .left strong,.archive-dossier-385 .left small{white-space:normal;overflow-wrap:anywhere}
 @media(min-width:880px){.archive-list:has(.archive-dossier-385){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Museum season, same visual grammar and interaction patterns as the first two. */
+.museum-season-art{display:block;width:100%;height:auto;object-fit:cover}.museum-hero .museum-season-art{max-height:300px;object-fit:cover}.museum-cover .story-cover-art .museum-season-art{height:100%;object-fit:cover}.chapter-art .museum-season-art{height:100%;object-fit:cover}.ending-art .museum-season-art{max-height:260px;object-fit:cover}
+@media(max-width:620px){.museum-hero .museum-season-art{max-height:150px}.museum-cover .story-cover-art .museum-season-art{max-height:124px}}
+@media(min-width:880px){
+ .home-stories{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-stories .story-cover{max-height:none;min-width:0}
+ .home-stories .story-cover-art{height:132px}
+ .home-stories .story-cover-info{display:flex;flex-direction:column;flex:1;padding:12px}
+ .home-stories .story-cover-info h2{font-size:23px}
+ .home-stories .story-cover-info .btn{margin-top:auto;min-height:44px}
+ .career-sidegoals{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+.museum-primary{min-height:44px;background:#f2e7ce!important;color:#25354a!important;border:0!important;font-weight:700;width:100%;margin-top:7px}.museum-hero .story-progress-line{margin:6px 0!important}.museum-hero h1{margin:4px 0!important}@media(max-width:620px){.museum-hero .museum-season-art{height:108px;max-height:108px;object-fit:cover}.museum-hero>div{padding:10px 12px!important}.museum-hero h1{font-size:25px;line-height:1.04}.museum-hero p{font-size:13px!important;line-height:1.3;margin:5px 0!important}.museum-hero .eyebrow{font-size:10px!important}.museum-primary{font-size:13px;line-height:1.2;padding:8px 10px}}
