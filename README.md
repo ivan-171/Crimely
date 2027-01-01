@@ -311,3 +311,6 @@ Cabecera compacta de una fila en teléfonos estrechos (58 px frente a 95 px a 32
 
 ### 3.5.5 — Pruebas artesanales
 23 imágenes 3D originales en Blender para sobres, informes, llaves, credenciales, herramientas y muestras; las doce muestras de los expedientes procedurales conservan el nombre y color indicados. El reloj frontal se dibuja sin agujas y la interfaz superpone las agujas calculadas a partir de la hora escrita. Los informes sin abrir y las observaciones ocultas no muestran datos de la prueba. Cinco edificios reutilizan la miniatura exacta del paseo. Contraste mejorado en la portada ferroviaria. Pruebas de 1.440 horas y 5.165 campos; no cambia ninguna solución, semilla, economía ni guardado.
+
+### 3.5.6 — Veinte lugares reconocibles
+Quince nuevas miniaturas originales en Blender completan las cinco ya reutilizadas del pueblo: cada uno de los veinte lugares del expediente tiene su representación diferente y consistente en las fichas, el mapa, el reloj de rutas y la lupa. El mapa continúa siendo un esquema, no un plano a escala. 17.954 registros de rutas auditados, pruebas de contraste y movimientos. Sin cambios en casos, semillas, recompensas ni guardado.
