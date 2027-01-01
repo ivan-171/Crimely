@@ -375,3 +375,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - El paseo del pueblo ahora conecta las fachadas inferiores por su acceso frontal. Tres calles, cruces, bancos y jardines, 1.505 adoquines renderizados en Blender. El personaje sigue el recorrido de calles más corto por la red de intersecciones, sin atravesar edificios ni la fuente.
 - En móvil estrecho, los nombres no quedan tapados por el detective y la posición y «Volver a casa» caben antes de la navegación. Los nombres permiten entrar igual que los edificios.
 - 59 suites; 12.192 muestras de ruta, 49 pares y huellas de edificio. Chrome 320/393/844/1280, movimiento reducido, seis locales y despacho, tetera guardada y diario 7/7 correcto +85 a185 tras recarga. Misma economía, expediente y clave de guardado; sólo cambia la geometría del paseo. 
+
+### 3.7.3 — El banco del relojero
+- Carillón de madera y metal modelado en Blender, dos estados (antiguo y restaurado) y disco de latón frontal. El dial mantiene los cuatro símbolos y su orden real; el arte no revela la solución.
+- Ocho mandos de 44×44 px visibles en móvil estrecho, respuesta inmediata sin perder foco al girar, objetivo del próximo indicio y comprobación cuando ya están los tres. A 320 px la acción principal comienza en y450, antes y1027 en 3.7.2. Tras completar se muestran las cuatro placas y el premio, sin controles deshabilitados innecesarios.
+- 60 suites, 1.024 presentaciones de los 256 estados de los discos, 3 indicios y recompensa única. Chrome 320/393/1280: tres visitas, giro por teclado con foco, hipótesis incorrecta sin penalización, resolución real +40 monedas a140 y carillón en plaza después de recargar. No se modifican la lógica del enigma, su recompensa ni los guardados.

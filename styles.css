@@ -751,3 +751,44 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 /* Separate the street-side station name from the figure's front-door marker. */
 .village-building:is([data-id="garden"],[data-id="office"],[data-id="clock"]) strong{position:relative;top:22%;pointer-events:auto}
 @media(max-width:350px){.view:has(.village-map)>.village-title h1{font-size:21px}}
+/* A tactile watchmaker workbench: distinct brass dials, readable dark controls. */
+.carillon-board{background:#e2d5bf;border-color:#80694c;box-shadow:0 6px 12px #4033282b}
+.carillon-dials{background:#5b4835;border-color:#6f563c;padding:7px;gap:6px}
+.carillon-dial{background:#f1e7d4;border-color:#90774e;border-radius:2px;box-shadow:inset 0 0 7px #8f6e3d29}
+.carillon-dial small{font-weight:750;color:#504031;letter-spacing:0;text-transform:none}
+.carillon-turns button{background:#e3cda9;color:#292b29;border:1px solid #9a8060}
+.carillon-turns button:hover:not(:disabled){background:#f0dfc2}
+.carillon-turns button:focus-visible{outline:2px solid #263d52;outline-offset:1px}
+.carillon-heading>div,.carillon-cover>span{border:0;background:#e8ddd0}
+.carillon-glow-373{animation:carillon-shimmer-373 2s ease-in-out infinite alternate}
+@keyframes carillon-shimmer-373{0%{opacity:.42}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.carillon-glow-373{animation:none}}[data-quiet-motion=true] .carillon-glow-373{animation:none}
+@media(max-width:420px){.carillon-heading{grid-template-columns:86px 1fr;padding:8px;gap:8px;margin:6px 0 8px}.carillon-heading h1{font-size:23px}.carillon-heading p{font-size:12px;line-height:1.28}.carillon-board{padding:9px;margin:8px 0}.carillon-board h2{font-size:21px}.carillon-board p{font-size:12px;margin:3px 0 6px}.carillon-disc{max-width:92px;margin-top:1px}.carillon-dial{padding:4px 5px}.carillon-dial strong{font-size:15px;margin:2px 0 4px}}
+.carillon-note button{min-height:44px}
+@media(max-width:420px){
+ .carillon-heading.carillon-begun{grid-template-columns:52px 1fr;min-height:58px;padding:5px 8px;gap:8px;margin:6px 0}
+ .carillon-heading.carillon-begun h1{font-size:20px;margin:2px 0}
+ .carillon-heading.carillon-begun .eyebrow{font-size:9px}
+ .carillon-board{padding:7px;margin:6px 0}
+ .carillon-board h2{margin:2px 0}
+ .carillon-dials{padding:5px;gap:5px}
+ .carillon-dial{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:14px 65px 18px;gap:0 4px;padding:4px}
+ .carillon-dial small{grid-column:1;grid-row:1;font-size:10px}
+ .carillon-disc{grid-column:1;grid-row:2;width:65px;height:65px;max-width:100%;margin:0 auto}
+ .carillon-dial strong{grid-column:1;grid-row:3;font-size:14px;margin:0}
+ .carillon-turns{grid-column:2;grid-row:1/4;display:grid;grid-template-columns:1fr;gap:4px;align-content:center}
+ .carillon-turns button{width:44px;min-height:44px;padding:0}
+ .carillon-check{margin-top:7px;display:grid;grid-template-columns:auto 1fr;gap:6px}
+ .carillon-check .btn{min-height:44px;font-size:12px;padding:5px 7px}
+}
+.carillon-complete .carillon-turns{display:none}
+@media(max-width:420px){
+ .carillon-board>.eyebrow{display:none}
+ .carillon-board h2{margin:0 0 2px}
+ .carillon-board p{margin:2px 0 5px}
+ .carillon-complete .carillon-dials{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .carillon-complete .carillon-dial{display:block;padding:4px 2px}
+ .carillon-complete .carillon-disc{max-width:54px;height:54px}
+ .carillon-complete .carillon-dial strong{font-size:12px}
+ .carillon-complete .carillon-success{padding:9px}
+}
