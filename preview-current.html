@@ -1171,6 +1171,18 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 @media(max-width:620px){.museum-visit-layout{gap:4px}.museum-visit-scene img{height:124px;object-fit:cover}.museum-visit-status{padding:1px 0 4px}.museum-visit-detail h2{margin:6px 0 2px;font-size:17px}.museum-exhibit{min-height:77px}.museum-exhibit img{height:45px;width:45px}.museum-exhibit-caption p,.museum-visit-note{font-size:13px}}
 
 .village-travel-status .museum-map-shortcut{min-height:44px;min-width:44px;white-space:nowrap;color:#963e4b}.village-travel-status .text-action{min-height:44px}.village-travel-status{gap:4px}.village-travel-status #walking-status{min-width:0;flex:1}.museum-map-shortcut:focus-visible{outline:2px solid #963e4b}@media(max-width:350px){.village-travel-status .text-action{font-size:11px;white-space:nowrap;padding-inline:3px}.village-travel-status{padding:1px 3px 0}}
+/* fit the exhibition's three interactive objects above the bottom navigation on small screens */
+@media(max-width:350px){
+ .view:has(.museum-visit-layout)>.village-title{margin:0 0 4px!important}
+ .view:has(.museum-visit-layout)>.village-title h1{font-size:21px;line-height:1.04;margin:2px 0!important}
+ .view:has(.museum-visit-layout)>.village-title p{font-size:12px;line-height:1.2;margin:2px 0!important}
+ .view:has(.museum-visit-layout)>.village-crumb{margin-bottom:3px}
+ .museum-visit-scene img{height:80px}
+ .museum-visit-scene figcaption{font-size:10px;padding:3px 6px}
+ .museum-exhibit{min-height:70px;padding:2px;gap:3px}
+ .museum-exhibit img{width:37px;height:37px}
+ .museum-exhibit-caption{min-height:45px;padding-top:3px}
+}
 </style>
 </head>
 <body>
@@ -3917,7 +3929,7 @@ document.addEventListener('click',e=>{
   else if(a==='museum-walk'){if(route==='village')villageGo('archive','museum');}
   else if(a==='museum-visit'){openMuseumVisit387();}
   else if(a==='museum-return'){if(museumReturn387==='museum'){setRoute('museum');}else{cancelVillageWalk();route='village';villageLast=villagePlace='archive';render();window.scrollTo({top:0,behavior:'instant'});$('.museum-village-link')?.focus();}}
-  else if(a==='museum-exhibit'){if(route==='museum-visit'&&museumVisitState387(save).exhibits.some(e=>e.id===btn.dataset.id)){museumSelected387=btn.dataset.id;renderMuseumVisit387();$('[data-action=museum-exhibit][data-id='+museumSelected387+']')?.focus();}}
+  else if(a==='museum-exhibit'){if(route==='museum-visit'&&museumVisitState387(save).exhibits.some(e=>e.id===btn.dataset.id)){museumSelected387=btn.dataset.id;renderMuseumVisit387();$('[data-action=museum-exhibit][data-id='+museumSelected387+']')?.focus({preventScroll:true});const caption=$('.museum-exhibit-caption'),nav=$('.bottom-nav');if(caption&&nav&&caption.getBoundingClientRect().bottom>nav.getBoundingClientRect().top)caption.scrollIntoView({block:'center',behavior:'instant'});}}
   else if(a==='village-enter'){if(route!=='village'){route='village';villagePlace='';render();}villageGo(btn.dataset.id);}
   else if(a==='village-back'){cancelVillageWalk();if(villagePlace)villageLast=villagePlace;villagePlace='';renderVillage();window.scrollTo({top:0,behavior:'instant'});}
   else if(a==='village-errand'){if(ERRANDS.some(e=>e.id===btn.dataset.id)){villageErrandOrigin=villagePlace;route='errands';selectedErrand=btn.dataset.id;render();window.scrollTo({top:0,behavior:'instant'});}}
