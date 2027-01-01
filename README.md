@@ -429,3 +429,7 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 ### 3.8.3 — Navegación ilustrada
 - Seis miniaturas originales de Blender para Agenda, Caso, Pueblo, Archivo, Despacho y Progreso. Siluetas distintas y texto intacto, indicador activo y alternativa de alto contraste; áreas táctiles de al menos 44 px.
 - 70 suites. Comparación Chrome de 320/393/1280 px: todos los accesos y el indicador activo correctos; CTA de caso diario y285–329 idéntica antes/después, barra y512,5. Caso diario real con siete informes, Jasper y reconstrucción correcta, +85 a 185, medalla y saldo persistentes tras cambiar tamaño y recargar. No iPhone físico.
+
+### 3.8.4 — Objetos del misterio
+- 50 elementos del expediente tienen una ilustración neutra: 24 nuevos objetos originales en Blender más ilustraciones originales anteriores. Se elige únicamente con la etiqueta pública del objeto, nunca con el responsable, método, móvil, escenario o pruebas; se indica que el dibujo no añade pistas.
+- 71 suites y 2.005 expedientes generados/historias comprobados. Chrome 320/393/1280: mapa antiguo, gato, tarta y libreta; el primer informe del caso de hoy queda completamente accesible en 320 (y403–503, navegación y506). Caso diario completo 7/7, Jasper, +85 a185, una medalla y un caso guardados tras recarga. No iPhone físico.
