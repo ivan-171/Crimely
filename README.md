@@ -329,3 +329,6 @@ Mesa de detective modelada en Blender, informes, reloj exacto y fichas táctiles
 
 ### 3.6.1 — Hilos personales
 El tablero muestra únicamente tus conexiones con pruebas examinadas, un resumen por sospechoso y acceso directo a cada ficha. Cambia o retira cualquier marca; se conserva el foco, las notas y el contraste de selección (6.54:1 o superior en la prueba). No se calcula un sospechoso ni se revelan pruebas. 48 suites; 360 tableros, 6480 conexiones, Chrome 320/393/1280, expediente diario 7/7 y largo 9/9, saldo tras resolución y recarga intacto.
+
+### 3.6.2 — Reconstrucción ilustrada
+Diez categorías de hipótesis con miniaturas físicas: seis modelos Blender originales (monedas, trofeo, colgante corazón, campanilla, bombilla, candado), cuatro objetos ya existentes. Sólo dependen del texto visible de cada opción, no de la solución. Etiquetas completas encima/debajo en móvil, botón de comprobar visible en pantalla corta. 49 suites, 2.920 opciones de casos comprobadas y las diez categorías; Chrome 320/393/1280, borrador 3/3 guardado, diario resuelto +85 y una sola anotación tras recarga.
