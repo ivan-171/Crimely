@@ -700,6 +700,26 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 .map-cast-state{align-self:end}
 @media(min-width:351px) and (max-width:699px){.map-cast-grid:not(.single) .map-cast-member{grid-template-rows:78px max-content 1fr 24px}.map-cast-grid:not(.single) .map-cast-figure,.map-cast-grid:not(.single) .map-cast-figure img{height:78px}.map-cast-member small{font-size:11px}}
 @media(min-width:700px){.map-cast-grid:not(.single) .map-cast-member{grid-template-rows:105px max-content 1fr 24px}.map-cast-grid:not(.single) .map-cast-figure,.map-cast-grid:not(.single) .map-cast-figure img{height:105px}}
+
+/* A cast shelf with selectable case files instead of seven vertically repeated dossiers. */
+.suspect-lineup{margin:0 0 14px;padding:4px 0 8px;scroll-margin-top:68px;border-bottom:1px solid #c8bbaa}
+.lineup-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:8px;color:#21374a}
+.lineup-heading h3{font-family:Georgia,serif;font-size:21px;line-height:1.15;margin:3px 0 0}
+.lineup-heading>div>small{font-size:10px;font-weight:700;letter-spacing:.06em;color:#665849}
+.lineup-heading>span{font-size:15px;font-weight:700;white-space:nowrap;line-height:1.1;text-align:right}.lineup-heading>span small{display:block;font-size:10px;font-weight:400;color:#574f47}
+.lineup-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px 0 6px;border-bottom:2px solid #ab8f6e;background:linear-gradient(to bottom,#f0eadc99,#dbd0b72c);}
+.lineup-person{min-width:0;min-height:44px;display:grid;grid-template-rows:56px max-content 1fr;align-items:start;gap:3px;padding:5px 2px;background:transparent;border:0;border-bottom:3px solid transparent;color:#1f3345;text-align:center;cursor:pointer;font:inherit;line-height:1.1}
+.lineup-person .lineup-figure{height:56px;display:grid;place-items:center;position:relative;isolation:isolate}
+.lineup-figure:before{content:'';position:absolute;bottom:2px;width:50%;height:5px;border-radius:50%;background:#cbb99b;z-index:-1}
+.lineup-figure img{height:56px;max-width:100%;object-fit:contain;display:block}
+.lineup-person strong{font-size:12px;line-height:1.14;overflow-wrap:anywhere;align-self:start}
+.lineup-tag{font-size:10px;color:#60564a;line-height:1.08;overflow-wrap:anywhere;align-self:end}
+.lineup-tag.interviewed{color:#315744}.lineup-tag.marked-suspect{color:#7d3e2d}.lineup-tag.marked-clear{color:#365468}
+.lineup-person.chosen{background:#e5d7b6;border-bottom-color:#8d593d}.lineup-person:hover{background:#e9dfcc}.lineup-person:focus-visible{outline:2px solid #79455a;outline-offset:-2px}
+.lineup-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#665849}.lineup-controls button{min-height:44px}.lineup-return{min-height:44px;margin:6px 0}
+#lineup-detail{scroll-margin-top:75px}.single-dossier{grid-template-columns:1fr!important}.single-dossier .suspect-card{min-width:0}
+@media(min-width:351px) and (max-width:699px){.lineup-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.lineup-person{grid-template-rows:62px max-content 1fr}.lineup-person .lineup-figure,.lineup-figure img{height:62px}}
+@media(min-width:700px){.lineup-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}.lineup-person{grid-template-rows:95px max-content 1fr;padding:6px 5px}.lineup-person .lineup-figure,.lineup-figure img{height:95px}.lineup-person strong{font-size:14px}.lineup-tag{font-size:12px}.single-dossier{max-width:780px}.lineup-heading h3{font-size:25px}}
 </style>
 </head>
 <body>
@@ -727,8 +747,8 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="modal-root"></div>
   <script>// Bramblewick bundled build — works via file:// and https://
-const GAME_VERSION = '3.6.7';
-const SAVE_KEY = 'bramblewick_qa_367';
+const GAME_VERSION = '3.6.8';
+const SAVE_KEY = 'bramblewick_qa_368';
 const CASE_SEED_VERSION = '1.0.0';
 
 function hashString(str) {
@@ -2827,16 +2847,29 @@ function renderCase() {
 function motiveLabel(n){return n===1?'débil':n===2?'moderado':'fuerte';}
 function motiveExplanation(n){return n===1?'El asunto apenas le afectaba personalmente.':n===2?'Tenía algo que ganar o evitar, aunque no era decisivo.':'Se jugaba una consecuencia importante: dinero, reputación, puesto o una decisión relevante.';}
 function markLabel(m){return m==='clear'?'✓ Descartada':m==='suspect'?'! Vigilar':'○ Sin clasificar';}
-function renderSuspects(ac) {
-  const c=ac.caseData;
-  return `${compareCover()}<div class="suspect-grid">${c.suspects.map((s,i)=>{
-    const interviewed=ac.interviewed.includes(s.id); const mark=ac.marks[s.id]||'';
-    return `<article class="suspect-card ${mark?`mark-${mark}`:''}">
+let lineupCase='',lineupPerson='',lineupAll=false;
+function lineupState(ac,caseId,person,all){
+ const c=ac.caseData,same=caseId===c.id,selected=same&&c.suspects.some(p=>p.id===person)?person:c.suspects[0]?.id||'';
+ return {id:c.id,selected,all:same&&!!all};
+}
+function lineupFigure(s,ac,selected,all){
+ const key=residentPortraitKey(s.name,ac.caseData.suspects.map(p=>p.name)),img=CASE_CAST_367[key]||RESIDENT_3D_352[key],mark=ac.marks[s.id]||'',interviewed=ac.interviewed.includes(s.id);
+ const tag=mark?markLabel(mark):(interviewed?'✓ Entrevista':'Sin entrevistar');
+ return `<button type="button" class="lineup-person ${!all&&s.id===selected?'chosen':''}" aria-label="Ver ficha de ${esc(s.name)} · ${esc(tag)}" aria-pressed="${!all&&s.id===selected}" aria-controls="lineup-detail" data-action="lineup-select" data-id="${esc(s.id)}"><span class="lineup-figure"><img src="${img}" alt="" decoding="async"/></span><strong>${esc(s.name)}</strong><small class="lineup-tag ${mark?'marked-'+mark:interviewed?'interviewed':''}">${esc(tag)}</small></button>`;
+}
+function suspectDossier(s,ac){
+ const interviewed=ac.interviewed.includes(s.id); const mark=ac.marks[s.id]||'';
+    return `<article id="suspect-${esc(s.id)}" class="suspect-card ${mark?`mark-${mark}`:''}">
       <div class="suspect-head"><div class="suspect-name"><div class="suspect-avatar">${portrait(s)}</div><div><h3>${esc(s.name)}</h3><small>${esc(s.role)} · ${esc(s.personality)}</small></div></div><button class="btn ghost mark-btn" data-action="cycle-mark" data-id="${s.id}" title="Toca para alternar entre vigilar, descartar y sin clasificar">${markLabel(mark)}</button></div>
       <div class="suspect-facts"><div><small>Objeto que llevaba</small><span>${esc(s.item)}</span></div><div><small>Llave o credencial disponible</small><span>${esc(s.access)}</span></div><div><small>Rastro asociado</small><span>${esc(s.trace)}</span></div><div><small>Entrevista</small><span>${interviewed?'Hecha':'Pendiente'}</span></div></div>
-      ${interviewed?`<div class="statement"><strong>Vínculo con el asunto:</strong> ${esc(s.relation)}.<br><strong>Interés aparente:</strong> ${motiveLabel(s.motiveStrength)} — ${esc(motiveExplanation(s.motiveStrength))}<br><strong>${esc(interviewPresentation(ac,s.id)?.label||'Registro')}:</strong> ${esc(interviewPresentation(ac,s.id)?.text||'')}<p class="small interview-scope">El interés aparente no equivale al motivo reconstruido.</p></div>`:`<div class="btn-row"><button class="btn secondary" data-action="interview" data-id="${s.id}">Entrevistar y ver su contexto</button></div>`}
+      ${interviewed?`<div class="statement"><strong>Vínculo con el asunto:</strong> ${esc(s.relation)}.<br><strong>Interés aparente:</strong> ${motiveLabel(s.motiveStrength)} — ${esc(motiveExplanation(s.motiveStrength))}<br><strong>${esc(interviewPresentation(ac,s.id)?.label||'Registro')}:</strong> ${esc(interviewPresentation(ac,s.id)?.text||'')}<p class="small interview-scope">El interés aparente no equivale al motivo reconstruido.</p></div>`:ac.solved?'<p class="small interview-scope">No se entrevistó antes de cerrar el expediente.</p>':`<div class="btn-row"><button class="btn secondary" data-action="interview" data-id="${s.id}">Entrevistar y ver su contexto</button></div>`}
     </article>`;
-  }).join('')}</div>`;
+
+}
+function renderSuspects(ac){
+ const c=ac.caseData,st=lineupState(ac,lineupCase,lineupPerson,lineupAll);lineupCase=st.id;lineupPerson=st.selected;lineupAll=st.all;
+ const visible=st.all?c.suspects:c.suspects.filter(p=>p.id===st.selected);
+ return `<section class="suspect-lineup" aria-label="Elenco del expediente" id="suspect-lineup"><header class="lineup-heading"><div><small>FICHERO DEL DETECTIVE</small><h3>Personas del expediente</h3></div><span>${ac.interviewed.length}/${c.suspects.length} <small>entrevistadas</small></span></header><div class="lineup-strip" role="group" aria-label="Elige una ficha">${c.suspects.map(s=>lineupFigure(s,ac,st.selected,st.all)).join('')}</div><div class="lineup-controls"><button class="text-action" data-action="lineup-all" aria-pressed="${st.all}">${st.all?'Ver una ficha':'Ver todas las fichas'}</button><span>Las marcas son tuyas.</span></div></section><section id="lineup-detail" aria-label="${st.all?'Todas las fichas':'Ficha seleccionada'}"><div class="suspect-grid ${st.all?'':'single-dossier'}">${visible.map(s=>suspectDossier(s,ac)).join('')}</div>${st.all?'':'<button class="text-action lineup-return" data-action="lineup-return">↑ Volver al elenco</button>'}</section>${compareCover()}`;
 }
 function clueIllustration(cl){
   const k=cl.predicateKey||'',category=k.startsWith('route-')||k==='scene'?'location':k==='access'?'key':k==='trace'?'sample':k==='item-kind'||k.startsWith('fallback')?'object':cl.theoryType==='motive'||k==='motive'?'letter':cl.theoryType==='method'?'technical':'document';
@@ -3249,6 +3282,9 @@ document.addEventListener('click',e=>{
   else if(a==='board-jump'){const card=$$('.board-slip').find(x=>x.dataset.boardClue===btn.dataset.id);if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:'instant'});}}
   else if(a==='board-person'){const ac=activeCase();if(ac?.caseData.suspects.some(s=>s.id===btn.dataset.id)){boardPerson=btn.dataset.id;refreshBoard();$$('[data-action=board-person]').find(x=>x.dataset.id===boardPerson)?.focus({preventScroll:true});}}
   else if(a==='board-link'){const clue=btn.dataset.id,person=btn.dataset.person,kind=['fits','conflicts','unsure'].find(k=>btn.classList.contains(k));if(setBoardLink(activeCase(),person,clue,btn.dataset.stance)){effect('note');persist();refreshBoard();$$('[data-action=board-link]').find(x=>x.dataset.id===clue&&x.dataset.person===person&&x.classList.contains(kind))?.focus({preventScroll:true});}}
+  else if(a==='lineup-select'){const ac=activeCase();if(ac?.caseData.suspects.some(p=>p.id===btn.dataset.id)){lineupCase=ac.caseData.id;lineupPerson=btn.dataset.id;lineupAll=false;refreshBoard();const target=$$('[data-action="lineup-select"]').find(e=>e.dataset.id===lineupPerson);target?.focus({preventScroll:true});const detail=$('#lineup-detail');if(detail&&detail.getBoundingClientRect().top>window.innerHeight-140)detail.scrollIntoView({block:'start'});}}
+  else if(a==='lineup-all'){const ac=activeCase();if(ac){lineupAll=!lineupAll;refreshBoard();$('[data-action="lineup-all"]')?.focus({preventScroll:true});}}
+  else if(a==='lineup-return')$('#suspect-lineup')?.scrollIntoView?.({block:'start'});
   else if(a==='interview')interview(btn.dataset.id);
   else if(a==='cycle-mark')cycleMark(btn.dataset.id);
   else if(a==='open-resolution')openResolution();
