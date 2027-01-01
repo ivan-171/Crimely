@@ -126,6 +126,7 @@ for k,f in [('antiguedades',antiques_room),('te',tea_room),('panaderia',bakery_r
  if 'outdoor-only' in sys.argv and k not in ['parque','plaza','puente']:continue
  f()
  outdoor=k in ['parque','plaza','puente']
+ scene.render.film_transparent=outdoor
  cam.location=(2.8,-13.8,6.6) if outdoor else (1.9,-12.8,4.8)
  cam.rotation_euler=(Vector((0,0,1.36 if outdoor else 1.12))-cam.location).to_track_quat('-Z','Y').to_euler()
  cam.data.ortho_scale=12.8 if outdoor else 9.8
