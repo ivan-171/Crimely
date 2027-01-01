@@ -323,3 +323,6 @@ Diez recuerdos originales modelados en Blender, integrados en escenas y cuaderno
 
 ### 3.5.9
 Panorama original de las calles, de día y de noche, y mercado de invierno construido en Blender. Agenda con título y acción reales: diario nuevo, reanudar, siguiente capítulo o paseo. Los modos libres y el archivo siguen disponibles. En 320px la acción diaria aparece 34.6px antes y los tres modos se ven sin bajar. Corrección contraste historia 8.55:1 y encuadre escritorio. QA diario completo +85, recarga, tres capítulos feria +330 a 515 y siguiente estación, 46 suites.
+
+### 3.6.0
+Mesa de detective modelada en Blender, informes, reloj exacto y fichas táctiles; contexto completo desplegable y cinco pestañas visibles sin desplazamiento horizontal en móvil. Primeros controles 174px antes (en 320, de y552–652 a y378–478). Capítulo directo desde agenda, sin paso de menú adicional. 47 suites, 120 mesas de casos sin filtración de solución, prueba real del diario completo +85 y capítulo siguiente con 1/5 tras recargar 393/1280.

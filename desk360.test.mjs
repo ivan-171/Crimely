@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {generateCase,investigationDesk,defaultSave} from './engine.js';
+const src=readFileSync('game.js','utf8'),code=src.slice(src.indexOf('const DESK_ART_360='),src.indexOf('function renderCase()'));
+const {render,assets}=new Function('investigationDesk','esc','evidenceArt','clockEvidence',code+';return {render:investigationDeskArt,assets:DESK_ART_360}')(investigationDesk,x=>String(x),()=>'REPORT',x=>'CLOCK'+x);
+assert.equal(Object.keys(assets).length,2);for(let data of Object.values(assets))assert.equal(Buffer.from(data.split(',')[1],'base64').subarray(8,12).toString(),'WEBP');
+for(let seed=1;seed<=120;seed++){const c=generateCase(seed,['quick','standard','long'][seed%3]);const ac={caseData:c,solved:false,revealed:[],interviewed:[]};let h=render(ac);assert(h.includes(assets.desk)&&h.includes(assets.dossiers));assert.match(h,/data-action="desk-clue"/);assert.match(h,/data-action="desk-time"/);assert.match(h,/data-action="desk-people"/);assert(h.includes('CLOCK'+c.crimeTime));assert(!h.includes(c.solution.culpritName));assert(!h.includes(c.solution.method));assert(!h.includes(c.solution.motive));ac.solved=true;assert.equal(render(ac),'');}
+console.log('PASS 120 desk scenes, 3 original interactions and exact clock, no solution shown');

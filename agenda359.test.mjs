@@ -9,7 +9,7 @@ for(let f=0;f<=3;f++)for(let r=0;r<=2;r++)for(let solved of [false,true])for(let
  if(active==='open'){assert.equal(a.kind,'resume');assert.equal(a.route,'case');assert.match(a.detail,/^2\//);}
  else if(!solved)assert.equal(a.kind,'daily');
  else if(f===3&&r===2)assert.equal(a.kind,'walk');
- else {assert.equal(a.kind,'story');assert.equal(a.title,storyCatalog(a.route==='rail'?'rail':'festival')[a.route==='rail'?r:f].title);}
+ else {assert.equal(a.kind,'story');const episode=storyCatalog(a.route==='rail'?'rail':'festival')[a.route==='rail'?r:f];assert.equal(a.title,episode.title);assert.equal(a.storyId,episode.id);}
  if(active!=='open')assert.equal(agendaFocus(s,tomorrow,d).kind,'daily');n++;
 }
 console.log('PASS '+n+' agenda focus states, current/next day, unlocked story and save unchanged');

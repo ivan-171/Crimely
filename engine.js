@@ -1,4 +1,4 @@
-export const GAME_VERSION = '3.5.9';
+export const GAME_VERSION = '3.6.0';
 export const SAVE_KEY = 'bramblewick_mysteries_save_v1';
 const CASE_SEED_VERSION = '1.0.0';
 
@@ -957,7 +957,7 @@ export function agendaFocus(save,today,daily){
  const stories=careerGoals(save).stories;
  const lastCampaign=active?.caseData?.storyId?(active.caseData.storyCampaign==='rail'?'rail':'festival'):null;
  const next=stories.find(x=>x.campaign===lastCampaign&&x.next)||stories.find(x=>x.done>0&&x.next)||stories.find(x=>x.next);
- if(next)return {kind:'story',title:next.next.title,route:next.campaign==='rail'?'rail':'story',detail:`Capítulo ${next.next.number}/${next.total}`};
+ if(next)return {kind:'story',title:next.next.title,storyId:next.next.id,route:next.campaign==='rail'?'rail':'story',detail:`Capítulo ${next.next.number}/${next.total}`};
  return {kind:'walk',title:'Un paseo por Bramblewick',route:'village',detail:'El caso de hoy ya está resuelto.'};
 }
 

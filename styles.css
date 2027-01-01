@@ -567,3 +567,24 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 
 .story-hero .eyebrow,.story-hero .story-progress-line{color:#e3d6bc}
 @media(min-width:700px){.agency-hero .town-panorama{max-height:300px;object-fit:cover}.story-hero .town-panorama,.story-hero .festival-panorama{object-fit:cover}}
+
+/* 3.6.0: the three tools share a physical leather writing desk, not separate cards. */
+.investigation-intake{background:#eee9df;padding:10px 8px 7px;border:1px solid #cbbba6;box-shadow:none}
+.intake-case-top .eyebrow,.intake-case-top small,.desk-location-caption{color:#4d4339}
+.desk-scene-360{background-image:var(--desk-image);background-repeat:no-repeat;background-size:100% 63px;background-position:top center;gap:4px;padding-top:5px}
+.desk-scene-360 .desk-object{background:transparent;border:0;border-bottom:1px solid #bcae9c;box-shadow:none;justify-content:flex-start;align-items:center;padding:1px 3px 4px;gap:2px;min-height:89px;color:#24364b;min-width:0}
+.desk-scene-360 .desk-object svg,.desk-scene-360 .desk-object .evidence-art{width:63px;height:53px;filter:drop-shadow(0 2px 2px #17202e88)}
+.desk-scene-360 .desk-object strong{margin-top:5px;font:700 12px/1.1 Georgia,serif}
+.desk-scene-360 .desk-object small{font-size:10px;color:#514b42}
+.desk-scene-360 .desk-object:hover{background:#f7ecdb55}
+.desk-scene-360 .desk-object:focus-visible{outline:2px solid #7d302e;outline-offset:2px;background:#fff2d555}
+@media(min-width:880px){.desk-scene-360{background-size:100% 84px;padding-top:6px}.desk-scene-360 .desk-object{min-height:115px}.desk-scene-360 .desk-object svg,.desk-scene-360 .desk-object .evidence-art{height:72px;width:92px}.desk-scene-360 .desk-object strong{font-size:16px}.desk-scene-360 .desk-object small{font-size:12px}}
+@media(max-width:620px){.desk-scene-360{background-size:100% 57px;padding-top:4px}.desk-scene-360 .desk-object{min-height:84px}.desk-scene-360 .desk-object svg,.desk-scene-360 .desk-object .evidence-art{width:58px;height:48px}.desk-scene-360 .desk-object strong{font-size:12px;margin-top:5px}.desk-scene-360 .desk-object small{font-size:9px}}
+
+.case-context-360{margin:8px 0;padding:0 6px;border-bottom:1px solid #b7b9bd;color:#25354a}
+.case-context-360 summary{min-height:44px;display:list-item;padding:12px 0;cursor:pointer;font:700 13px/1.3 Georgia,serif;color:#25354a}
+.case-context-360 .case-stakes,.case-context-note{font:13px/1.35 Georgia,serif;color:#25354a}
+.case-context-360 .story-brief{margin:5px 0}
+.case-context-360 .case-context-note{font-size:12px;margin:6px 0 12px;color:#4d4339}
+@media(max-width:620px){.case-header{padding-bottom:4px}.case-header .case-goal{padding:5px 4px;margin-top:3px!important}.case-header .case-intro{font-size:13px!important;line-height:1.3;margin:4px 0 5px!important}.case-header .case-summary{margin:3px 0!important}.case-header .fact{padding:3px 4px!important}.case-context-360{margin:3px 0}.investigation-intake{margin-top:5px!important}}
+@media(max-width:420px){.case-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0!important;overflow:visible}.case-tabs button{min-width:0!important;min-height:44px!important;padding:4px 1px!important;font-size:10px!important;white-space:normal!important;line-height:1.15;overflow-wrap:normal}}
