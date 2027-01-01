@@ -483,3 +483,6 @@ Historial real de primeras resoluciones, hipótesis revisadas y siete casos reci
 
 ### 4.0.4 · Acceso desde el móvil
 Icono original Blender con cuaderno y lupa, versiones 192/512, manifiesto estable y ayuda opcional para añadir a pantalla de inicio, exportar copia antes de cambiar de navegador. Instrucciones iOS: https://support.apple.com/es-es/guide/iphone/iphea86e5236/27/ios/27. No se afirma prueba física.
+
+### 4.0.5 · Disponibilidad local
+La ayuda móvil comprueba el caché de la versión y los recursos imprescindibles antes de afirmar que están preparados para abrir sin conexión; el service worker utiliza únicamente su propio caché vigente. No promete almacenamiento permanente.

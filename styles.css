@@ -1244,4 +1244,6 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 
 .install-icon404{display:flex;align-items:center;gap:12px;padding:12px 0;border-block:1px solid #d5c6ad;margin:12px 0}.install-icon404 img{width:72px;height:72px;border-radius:16px;box-shadow:0 3px 8px #2c211e25}.install-icon404 div{display:grid;gap:4px}.install-icon404 strong{font:700 21px/1.1 Georgia,serif;color:#26394c}.install-icon404 small{font-size:12px;color:#535d59}.install-modal404 ol{padding-left:22px;font-size:14px;line-height:1.55}.install-modal404 li{margin:5px 0}.install-modal404 .btn-row{flex-wrap:wrap}
 
+.offline-ready405{padding:9px 10px;border-left:3px solid #ad8c52;background:#f2e8d9;color:#5a4930;font-size:12px}.offline-ready405.ready{border-color:#386653;background:#e8eee6;color:#285642}
+
 @media(max-width:360px){.install-modal404{padding:14px}.install-modal404 .modal-title-row h2{font-size:20px;line-height:1.13}.install-icon404{gap:9px;padding:8px 0;margin:8px 0}.install-icon404 img{width:56px;height:56px;border-radius:12px}.install-modal404 h3{margin:8px 0 4px}.install-modal404 ol{font-size:13px;line-height:1.35;margin:5px 0}.install-modal404 p{font-size:13px;line-height:1.35;margin:8px 0}.install-modal404 .btn-row{gap:5px}.install-modal404 .btn-row button{min-height:44px}}
