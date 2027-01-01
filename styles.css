@@ -816,3 +816,66 @@ html[data-quiet-motion="true"] .discovery-3d.acted image,body[data-quiet-motion=
 }
 .mosaic-piece:focus-visible,.mosaic-object:focus-visible{outline:2px solid #263d52;outline-offset:-2px;z-index:2}
 @media(max-width:420px){.mosaic-header{padding:7px 9px;margin:6px 0}.mosaic-header h1{font-size:23px;margin:2px 0}.mosaic-header p{font-size:12px;line-height:1.28;margin:3px 0}.mosaic-preview{margin:6px 0}.mosaic-header~.carillon-success{padding:9px}}
+
+/* 3.7.5: newspaper as a compact printed issue, not a stack of dashboards. */
+.gazette{background:#f7f2e7;border:1px solid #c1b399;box-shadow:0 2px 6px #49372124}
+.gazette-mast{border-color:#6f5e49;padding:4px 0}
+.gazette-top{justify-content:center;letter-spacing:.07em}
+.gazette-mast h1{color:#283342;letter-spacing:-.045em;margin:3px 0 0}
+.gazette-calendar{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:6px;min-height:44px;background:transparent;border:0;border-top:1px solid #b9a98c;color:#263545;padding:4px 2px;font:13px Georgia;cursor:pointer}
+.gazette-calendar b{font:bold 11px system-ui}
+.gazette-progress{min-height:0;margin:0;font:11px system-ui;padding:1px 2px 3px;color:#5d5144}
+.gazette-progress button{min-height:44px}
+.gazette-modes{margin:7px 0;gap:5px;border-bottom:1px solid #b9a98c;padding-bottom:5px}
+.gazette-modes button{min-height:44px;background:transparent;border:0;border-bottom:3px solid transparent;grid-template-columns:37px minmax(0,1fr);padding:3px 5px}
+.gazette-modes button[aria-pressed=true]{border:0;border-bottom:3px solid #843f4e;background:#efe5d2;padding:3px 5px}
+.gazette-modes button span{background:none;margin:0}
+.gazette-modes strong{font:bold 16px Georgia;overflow-wrap:normal}
+.gazette-modes small{font:11px/1.1 Georgia}
+.gazette-story{margin:7px 0;padding:0 0 5px}
+.gazette-story h2{color:#263545;margin:3px 0}
+.gazette-story p{font:14px/1.26 Georgia;margin:4px 0}
+.gazette-clues h3,.gazette-candidates h3{font-size:20px;margin:6px 0}
+.gazette-clipping,.sequence-clipping{background:#f1e7d4;border:1px solid #c0aa86;box-shadow:none;padding:3px 3px 5px}
+.gazette-clipping.opened,.sequence-clipping.opened{background:#faf4e9;border-color:#c0aa86;opacity:1}
+.gazette-clipping strong,.sequence-clipping strong{color:#263545}
+.gazette-card{background:#f7f2e7;border:0;border-bottom:1px solid #bbad98;box-shadow:none}
+.gazette-card.picked{outline:2px solid #843f4e;outline-offset:-2px;background:#efe5d2}
+.gazette-letter{background:#695640;color:#fff4db}
+.gazette-pick{padding:3px}
+.gazette-pick strong{font:bold 14px/1.15 Georgia}
+.gazette-pick small{margin:3px 0 2px}
+.gazette-exclude{background:transparent;border-top:1px dashed #c1af92;color:#584b40}
+.gazette-exclude:focus-visible,.gazette-calendar:focus-visible,.gazette-modes button:focus-visible,.gazette-pick:focus-visible,.sequence-ticket:focus-visible,.gazette-clipping:focus-visible,.sequence-clipping:focus-visible{outline:3px solid #843f4e;outline-offset:-2px}
+.gazette-collection{display:block;min-height:44px;margin:10px auto 0;color:#263545}
+.sequence-board{background:#e8ddc8;border:1px solid #a68a63;box-shadow:none;padding:7px}
+.sequence-head{background:transparent;border:0;padding:2px}
+.sequence-ticket{background:#f7f2e7;border:0;border-bottom:1px solid #c3b294;box-shadow:none}
+.sequence-ticket.selected{background:#e9dfc9;outline:2px solid #843f4e;outline-offset:-2px}
+.sequence-art{border:0;background:transparent}
+.sequence-position{background:#695640}
+@media(max-width:420px){
+ .gazette{padding:5px 8px 10px;margin:4px 0}
+ .gazette-mast h1{font-size:34px}
+ .gazette-top small{font-size:9px}
+ .gazette-modes button{grid-template-columns:30px minmax(0,1fr);gap:4px;min-height:46px}
+ .gazette-modes strong{font-size:14px}
+ .gazette-modes small{font-size:10px}
+ .gazette-story .eyebrow{display:none}
+ .gazette-story h2{font-size:22px}
+ .gazette-clipping{min-height:78px}
+ .gazette-clipping svg{max-height:43px}
+ .gazette-clipping small{font-size:10px;margin:2px 0}
+ .gazette-clipping strong{font-size:12px}
+ .gazette-pick svg{max-height:78px}
+ .gazette-grid{gap:4px 7px}
+ .gazette-candidates>p{font-size:13px;margin:3px 0}
+ .sequence-clipping{min-height:70px}
+ .sequence-clipping>svg{max-height:43px}
+ .sequence-clipping small{margin:2px 0}
+ .sequence-clipping strong{font-size:12px}
+ .sequence-ticket{grid-template-columns:30px 60px minmax(0,1fr);min-height:60px;padding:3px;gap:5px}
+ .sequence-art svg{max-height:49px}
+ .sequence-ticket strong{font-size:14px}
+}
+@media(min-width:700px){.gazette-mast h1{font-size:clamp(44px,6vw,58px)}}

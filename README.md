@@ -385,3 +385,8 @@ Cuatro dioramas originales Blender: butacas orientadas hacia el escenario, arte 
 - Doce objetos originales modelados en Blender y siluetas derivadas de su canal alfa; vitrina de madera y cuadro de la estación, también renderizado en Blender. Las cuatro placas reconstruyen un diorama continuo. Sin cambiar las reglas, el guardado ni la recompensa.
 - En Chrome a 320 px la acción de inicio aparece completa (y415–459, navegación y509); doce objetos de 66,75 px. Avance visible, foco en el siguiente control y retorno al principio al cambiar de fase. Ayuda opcional, sin penalizar errores.
 - 61 suites. Chrome 320/393/1280: cuatro hallazgos, error sin coste, pista, recarga 2/4, tres intercambios, cuadro completo y +45 monedas a145; recarga y mural del archivo conservados sin duplicar premio. No iPhone físico.
+
+### 3.7.5 — La Gaceta ilustrada
+- Catorce modelos originales de Blender: paquetes, maletas y mesas de café con cuatro colores reales de cada tema, periódico y recorte. Cada símbolo conserva su dibujo y etiqueta exactos; el arte no utiliza los datos de solución. Las fichas de secuencia reutilizan las miniaturas del pueblo, vecinos y vitrina.
+- Gaceta más compacta, calendario plegable, pestañas de edición, foco en siguiente nota o ficha y regreso a hoy sin perder progreso. A 320 px los recortes empiezan en y404 y terminan en y488 (antes y645–758), navegación y509.
+- 62 suites, 5.848 fichas en 731 ediciones. Chrome 320/393/1280: tres recortes, tachar y recuperar, error sin coste y respuesta correcta +12; cuatro notas, orden incorrecto y resolución real +15. Dos marcas en colección y saldo127 tras recarga; fechas anteriores, los tres temas y retorno a hoy. Índice y precaché PWA apuntan a los mismos recursos versionados. No iPhone físico.
